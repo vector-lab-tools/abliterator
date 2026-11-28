@@ -2412,7 +2412,7 @@ async function poll() {
         if (dropped) S.dropAt = Date.now();
         const recent = Date.now() - (S.dropAt || 0) < 3000;
         ro.innerHTML = recent ? `<span class="bad">Dropouts</span>` : "Playing";
-        ro.title = `A step takes ${s.step_ms_p50.toFixed(1)} ms (${s.step_ms_p95.toFixed(1)} at worst) of its ${S.frameMs}; ${s.underruns} dropouts in ${s.seconds.toFixed(0)} s; a move heard after ${L.measured_ms.length ? L.measured_ms.map(Math.round).join(", ") + " ms" : "–"}`;
+        ro.title = `A step takes ${s.step_ms_p50.toFixed(1)} ms (${s.step_ms_p95.toFixed(1)} at worst) of its ${S.frameMs}; ${s.underruns} dropout${s.underruns === 1 ? "" : "s"} in ${s.seconds.toFixed(0)} s; a move heard after ${L.measured_ms.length ? L.measured_ms.map(Math.round).join(", ") + " ms" : "–"}`;
         engMeter.set(s.level || 0, s.level_lr, s.peak_lr); hdrMeter.set(s.level || 0, s.level_lr, s.peak_lr);
       } else {
         S.lastUnderruns = undefined;
@@ -2435,7 +2435,7 @@ async function poll() {
       if (s.meters) adoptMeters(s.meters);
       adoptSpec("model", s.spec, s.playing);
       if (Date.now() > infoUntil) { $("#infotext").textContent = MOD.assign ? assignText() : ""; $("#infotext").className = ""; }
-      $("#infostatus").textContent = s.playing ? `model: ${s.seconds.toFixed(0)} s, ${s.underruns} dropouts` : `model: ${s.state}`;
+      $("#infostatus").textContent = s.playing ? `model: ${s.seconds.toFixed(0)} s, ${s.underruns} dropout${s.underruns === 1 ? "" : "s"}` : `model: ${s.state}`;
       transport();
   });
   try {
@@ -2456,7 +2456,7 @@ function drawSounds() {
     const strips = s.strips.length ? ` · ${s.strips.length} strip${s.strips.length > 1 ? "s" : ""}` : "";
     const el = h(`<div class="snd ${s.id === SND.fresh ? "fresh" : ""}" draggable="true" data-id="${esc(s.id)}" title="${esc(s.name)}\n${esc(s.preset || "")} · seed ${s.seed} · ${fmtDur(s.seconds)}${s.frozen ? " · frozen" : ""}${s.strips.length ? "\n" + esc(s.strips.join("\n")) : ""}\nDouble-click for its figures and exports; drag onto a track in the Session.">
       <button class="aud ${SND.playing === s.id ? "on" : ""}" title="Listen" aria-label="Listen">${SND.playing === s.id ? "■" : "▶"}</button>
-      <span class="sl1"><span class="sname">${esc(s.name)}</span><span class="smeta">${fmtDur(s.seconds)} · ${s.frozen ? "❄" : "◉"} ${esc(fmtMade(s.made))}${strips}</span></span>
+      <span class="sl1"><span class="sname">${esc(s.name)}</span><span class="smeta">${fmtDur(s.seconds)} · ${s.frozen ? "❄" : "◉"} ${esc(fmtMade(s.made, true))}${strips}</span></span>
       <span class="sx"><a href="/api/sounds/${esc(s.id)}.wav" download="${esc(fileName(s.name))}.wav" title="Download the Output 1-2 version as a WAV" aria-label="Download">⤓</a><button data-a="ren" title="Rename">✎</button><button data-a="del" title="Delete (moved to the trash folder)">✕</button></span></div>`);
     el.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/x-sound", s.id); e.dataTransfer.effectAllowed = "copy"; });
     el.querySelector(".aud").addEventListener("click", () => audition(s.id));
@@ -2473,9 +2473,20 @@ function drawSounds() {
   }
 }
 // a length as minutes and seconds (0:08, 5:43), with tenths under ten seconds (0:01.5)
-const fmtDur = (sec) => { const t = Math.max(0, +sec || 0), m = Math.floor(t / 60), r = t - m * 60; return t < 10 ? `0:0${r.toFixed(1)}` : `${m}:${String(Math.floor(r)).padStart(2, "0")}`; };
+const fmtDur = (sec) => {
+  const t = Math.max(0, +sec || 0);
+  if (t < 10 && Math.abs(t - Math.round(t)) > 0.05) return `0:0${t.toFixed(1)}`;
+  const n = Math.round(t);
+  return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
+};
 // when a sound was made, from the library's "20261115 22:55": "15 Nov 2026, 22:55"
-const fmtMade = (m) => { const x = /^(\d{4})(\d{2})(\d{2}) (\d{2}:\d{2})/.exec(m || ""); return x ? `${+x[3]} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+x[2] - 1]} ${x[1]}, ${x[4]}` : m || ""; };
+// short drops this year's year, for the browser's narrow rows ("28 Nov, 17:33")
+const fmtMade = (m, short = false) => {
+  const x = /^(\d{4})(\d{2})(\d{2}) (\d{2}:\d{2})/.exec(m || "");
+  if (!x) return m || "";
+  const mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+x[2] - 1];
+  return short && +x[1] === new Date().getFullYear() ? `${+x[3]} ${mon}, ${x[4]}` : `${+x[3]} ${mon} ${x[1]}, ${x[4]}`;
+};
 const fileName = (n) => n.replace(/[\/\\:*?"<>|]+/g, "-").trim() || "sound";
 function audition(id) {
   const a = $("#audition");

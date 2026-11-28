@@ -93,8 +93,8 @@ main { height: calc(100dvh - 52px - 26px); display: flex; flex-direction: column
 .snd .smeta { display: block; font: 10.5px var(--mono); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .snd .sx { display: none; gap: 2px; }
 .snd:hover .sx, .snd:focus-within .sx { display: inline-flex; }
-.snd .sx button, .br-item button { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; font-size: 10px; color: var(--text-2); cursor: pointer; padding: 0 4px; line-height: 16px; }
-.snd .sx button:hover { color: var(--accent); border-color: var(--accent); }
+.snd .sx button, .snd .sx a, .br-item button { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; font-size: 10px; color: var(--text-2); cursor: pointer; padding: 0 4px; line-height: 16px; }
+.snd .sx button:hover, .snd .sx a:hover { color: var(--accent); border-color: var(--accent); }
 .br-item { display: flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; border-radius: 5px; font-size: 12px; }
 .br-item:hover { background: var(--surface-2); }
 .br-item a { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; color: var(--text); }

@@ -2430,7 +2430,7 @@ function drawSounds() {
     const el = h(`<div class="snd ${s.id === SND.fresh ? "fresh" : ""}" draggable="true" data-id="${esc(s.id)}" title="${esc(s.name)}\n${esc(s.preset || "")} · seed ${s.seed} · ${s.seconds} s${s.frozen ? " · frozen" : ""}${s.strips.length ? "\n" + esc(s.strips.join("\n")) : ""}\nDrag onto a track in the Session.">
       <button class="aud ${SND.playing === s.id ? "on" : ""}" title="Listen" aria-label="Listen">${SND.playing === s.id ? "■" : "▶"}</button>
       <span class="sl1"><span class="sname">${esc(s.name)}</span><span class="smeta">${s.seconds} s · ${s.frozen ? "❄" : "◉"} ${esc(s.made)}${strips}</span></span>
-      <span class="sx"><button data-a="ren" title="Rename">✎</button><button data-a="del" title="Delete (moved to the trash folder)">✕</button></span></div>`);
+      <span class="sx"><a href="/api/sounds/${esc(s.id)}.wav" download="${esc(fileName(s.name))}.wav" title="Download the WAV, as heard" aria-label="Download">⤓</a><button data-a="ren" title="Rename">✎</button><button data-a="del" title="Delete (moved to the trash folder)">✕</button></span></div>`);
     el.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/x-sound", s.id); e.dataTransfer.effectAllowed = "copy"; });
     el.querySelector(".aud").addEventListener("click", () => audition(s.id));
     el.querySelector('[data-a="ren"]').addEventListener("click", async () => {
@@ -2444,6 +2444,7 @@ function drawSounds() {
     box.appendChild(el);
   }
 }
+const fileName = (n) => n.replace(/[\/\\:*?"<>|]+/g, "-").trim() || "sound";
 function audition(id) {
   const a = $("#audition");
   if (SND.playing === id) { a.pause(); SND.playing = null; drawSounds(); return; }

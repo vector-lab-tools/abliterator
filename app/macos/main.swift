@@ -8,6 +8,7 @@
 // If a server already answers on the port (one started from the source tree), the window shows that one.
 
 import Cocoa
+import UniformTypeIdentifiers
 import WebKit
 
 let port = Int(ProcessInfo.processInfo.environment["ABLITERATOR_APP_PORT"] ?? "") ?? 8775   // the override is for testing beside a running server
@@ -37,6 +38,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         let cfg = WKWebViewConfiguration()
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.userContentController.add(self, name: "setup")
+        cfg.userContentController.add(self, name: "savePanel")   // the page asks where an export goes, before it runs
+        cfg.userContentController.add(self, name: "reveal")
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -156,10 +159,30 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
 
     // The setup page's buttons: retry, open the logs folder.
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        if m.name == "savePanel", let b = m.body as? [String: Any] { savePanel(b); return }
+        if m.name == "reveal", let path = m.body as? String {
+            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]); return
+        }
         switch m.body as? String {
         case "retry": runSetup()
         case "logs": NSWorkspace.shared.open(logs)
         default: break
+        }
+    }
+
+    // A save panel for an export, answered to the page as window.__savePanel(id, path or null).
+    func savePanel(_ b: [String: Any]) {
+        let id = b["id"] as? Int ?? 0
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = b["name"] as? String ?? "clip"
+        if let ext = b["ext"] as? String, let t = UTType(filenameExtension: ext) { panel.allowedContentTypes = [t] }
+        panel.canCreateDirectories = true
+        panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+        panel.beginSheetModal(for: window) { r in
+            let path = r == .OK ? panel.url?.path : nil
+            let arg = path.flatMap { try? JSONSerialization.data(withJSONObject: [$0]) }
+                .flatMap { String(data: $0, encoding: .utf8) }.map { String($0.dropFirst().dropLast()) } ?? "null"
+            self.web.evaluateJavaScript("window.__savePanel && window.__savePanel(\(id), \(arg))")
         }
     }
 
@@ -255,8 +278,19 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
 
     // ---------------------------------------------------------------- menus
     @objc func reload() { web.reload() }
-    @objc func showData() { NSWorkspace.shared.open(support.appendingPathComponent("data")) }
-    @objc func showLogs() { NSWorkspace.shared.open(logs) }
+    @objc func showData() { openServerFolder("data", or: support.appendingPathComponent("data")) }
+    @objc func showLogs() { openServerFolder("logs", or: logs) }
+    // The folder the running server uses, from /api/paths: the window may be showing a server started from the
+    // source tree, whose files are not in Application Support. The app's own folder if the server cannot say.
+    func openServerFolder(_ key: String, or fallback: URL) {
+        var req = URLRequest(url: base.appendingPathComponent("api/paths"))
+        req.timeoutInterval = 2
+        URLSession.shared.dataTask(with: req) { data, _, _ in
+            let paths = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: String] }
+            let url = paths?[key].map { URL(fileURLWithPath: $0) } ?? fallback
+            DispatchQueue.main.async { NSWorkspace.shared.open(url) }
+        }.resume()
+    }
     @objc func site() { NSWorkspace.shared.open(URL(string: "https://vector-lab-tools.github.io/abliterator/")!) }
     // The standard About box with Credits.html (the About tab's text) as its credits. HTML comes in black, so the
     // text is given the label colour, which follows light and dark; links keep the link colour.

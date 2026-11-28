@@ -132,8 +132,8 @@ class MRT2Engine:
     def units(self) -> Dict[str, Any]:
         return self.call("units", timeout=30)
 
-    def snapshot(self, seconds: float) -> Dict[str, Any]:
-        return self.call("snapshot", timeout=20, seconds=seconds)
+    def snapshot(self, seconds: float, frm: Optional[int] = None, frm_sample: Optional[int] = None) -> Dict[str, Any]:
+        return self.call("snapshot", timeout=60, seconds=seconds, frm=frm, frm_sample=frm_sample)
 
     def set_lead(self, n: int) -> int:
         return self.call("lead", lead=n)["lead"]

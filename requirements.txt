@@ -4,6 +4,7 @@ safetensors>=0.4
 numpy>=1.26
 scipy>=1.11
 soundfile>=0.12
+lameenc>=1.9            # MP3 export (the LAME encoder; LGPL-3.0)
 sounddevice>=0.4.6
 fastapi>=0.115
 uvicorn>=0.30

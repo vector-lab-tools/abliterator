@@ -14,28 +14,34 @@ environment) and MusicGen small (engine.py). Both are loaded at start.
 """
 from __future__ import annotations
 
+import asyncio
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 import traceback
 from pathlib import Path
 from typing import Any, Dict
+from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from abliterator import ROOT, DATA, TOOL, VERSION, seed
+from abliterator import ROOT, DATA, LOGS, TOOL, VERSION, seed
 
 seed()
 from abliterator import directions as dr
 import atexit
 
 from abliterator import library
+from abliterator import soundinfo
 from abliterator.desk import Desk
 from abliterator.engine import Engine
 from abliterator.mrt2 import MRT2Engine
@@ -515,11 +521,15 @@ def sounds():
 
 @app.post("/api/sounds/snapshot")
 async def sound_snapshot(request: Request):
-    """Save the last few seconds of what the engine generated as a sound in the library."""
+    """Save the last few seconds of what the engine generated as a sound in the library, or, with from_frame,
+    everything since that frame (and from_sample, where it was heard): a recording, which may be saved after a
+    stop. Off the event loop, so a stop sent meanwhile is answered at once."""
     b = await request.json()
     seconds = max(0.5, min(60.0, float(b.get("seconds", 8))))
+    frm, fs = b.get("from_frame"), b.get("from_sample")
     try:
-        snap = active().snapshot(seconds)
+        snap = await asyncio.to_thread(active().snapshot, seconds, None if frm is None else int(frm),
+                                       None if fs is None else int(fs))
     except Exception as e:
         return err(f"Nothing saved: {e}", 409)
     snap["label"] = library.rename(snap["snapshot"], str(b.get("name") or snap.get("label", "")))["name"]
@@ -543,6 +553,94 @@ async def sound_rename(sid: str, request: Request):
         return err(str(ex), 404)
     desk.rename_sound(sid, e["name"])
     return {"sound": e, "sounds": library.sounds()}
+
+
+@app.get("/api/sounds/formats")
+def sound_formats():
+    return soundinfo.formats()
+
+
+@app.get("/api/sounds/{sid}/analysis")
+async def sound_analysis(sid: str, src: str = "heard"):
+    """The sound window's figures: level, loudness, stereo, spectrum, recipe, a waveform and a spectrogram."""
+    if not library.exists(sid):
+        return err("No such sound.", 404)
+    return await asyncio.to_thread(soundinfo.analyse, sid, src)
+
+
+EXPORTS: Dict[str, Dict[str, Any]] = {}                  # export jobs, by id
+
+
+@app.post("/api/sounds/{sid}/export")
+async def sound_export_job(sid: str, request: Request):
+    """Start an export: to dest (a path the app's save panel chose), or to a temporary file fetched from
+    /api/jobs/<id>/file. Progress is at /api/jobs/<id>."""
+    if not library.exists(sid):
+        return err("No such clip.", 404)
+    b = await request.json()
+    fmt, src, norm = str(b.get("fmt", "wav24")), str(b.get("src", "heard")), str(b.get("norm", "none"))
+    if fmt not in soundinfo.FORMATS:
+        return err(f"No format {fmt}.", 400)
+    ext = soundinfo.FORMATS[fmt][1]
+    fname = (re.sub(r'[\\/:*?"<>|]+', "-", library.name(sid)).strip() or "clip") + f".{ext}"
+    dest = b.get("dest")
+    if dest:
+        d = Path(str(dest)).expanduser()
+        if not d.is_absolute() or not d.parent.is_dir():
+            return err("Not exported: that folder is not there.", 400)
+        temp = False
+    else:
+        d = Path(tempfile.mkdtemp(prefix="abliterator-export-")) / fname
+        temp = True
+    jid = f"{int(time.time() * 1000):x}{len(EXPORTS)}"
+    job = EXPORTS[jid] = {"id": jid, "state": "running", "progress": 0.0, "file": d.name, "path": str(d) if not temp else None,
+                          "temp": temp, "error": None, "media": soundinfo.FORMATS[fmt][4]}
+    job["_dest"] = str(d)
+
+    def run():
+        try:
+            soundinfo.export_file(sid, fmt, src, norm, str(d), lambda f: job.update(progress=round(f, 3)))
+            job["state"] = "done"
+        except Exception as e:                                        # noqa: BLE001
+            job.update(state="failed", error=f"{type(e).__name__}: {e}")
+    threading.Thread(target=run, name=f"export-{jid}", daemon=True).start()
+    return {k: v for k, v in job.items() if not k.startswith("_")}
+
+
+@app.get("/api/jobs/{jid}")
+def export_job(jid: str):
+    job = EXPORTS.get(jid)
+    if job is None:
+        return err("No such export.", 404)
+    return {k: v for k, v in job.items() if not k.startswith("_")}
+
+
+@app.get("/api/jobs/{jid}/file")
+def export_job_file(jid: str):
+    """A finished export written to a temporary file, served once and then removed."""
+    job = EXPORTS.get(jid)
+    if job is None or job["state"] != "done" or not job["temp"]:
+        return err("No such export.", 404)
+    p = Path(job["_dest"])
+    data = p.read_bytes()
+    shutil.rmtree(p.parent, ignore_errors=True)
+    EXPORTS.pop(jid, None)
+    return Response(data, media_type=job["media"],
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(job['file'])}"})
+
+
+@app.get("/api/sounds/{sid}/export")
+async def sound_export(sid: str, fmt: str = "wav24", src: str = "heard", norm: str = "none"):
+    """The sound in another format, named after it, optionally normalised."""
+    if not library.exists(sid):
+        return err("No such sound.", 404)
+    try:
+        data, ext, media = await asyncio.to_thread(soundinfo.export, sid, fmt, src, norm)
+    except (ValueError, OSError, subprocess.SubprocessError) as e:
+        return err(f"Not exported: {e}", 400)
+    fname = re.sub(r'[\\/:*?"<>|]+', "-", library.name(sid)).strip() or "sound"
+    return Response(data, media_type=media,
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(fname)}.{ext}"})
 
 
 @app.post("/api/sounds/{sid}/delete")
@@ -616,6 +714,13 @@ async def desk_export(request: Request):
 
 
 NAME = re.compile(r"[A-Za-z0-9-]+")
+
+
+@app.get("/api/paths")
+def paths():
+    """Where this server keeps its files, for the app's Show Data Folder and Show Logs (the app may be showing a
+    server started from the source tree)."""
+    return {"data": str(DATA), "logs": str(LOGS)}
 
 
 @app.get("/api/exports")

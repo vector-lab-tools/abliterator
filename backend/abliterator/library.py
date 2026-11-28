@@ -37,7 +37,7 @@ def entry(sid: str, r: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     r = r if r is not None else _recipe(sid)
     pre = r.get("preset") or {}
     chain = (r.get("chain") or {}).get("strips") or (r.get("start") or {}).get("chain") or []
-    return {"id": sid, "name": r.get("name") or default_name(r), "seconds": r.get("seconds"), "engine": r.get("engine"),
+    return {"id": sid, "name": r.get("name") or default_name(r), "seconds": r.get("heard_seconds") or r.get("seconds"), "engine": r.get("engine"),
             "frozen": bool(r.get("frozen")), "preset": pre.get("name") or pre.get("id"), "seed": r.get("seed"),
             "strips": list(chain), "made": sid[:8] + " " + sid[9:11] + ":" + sid[11:13] if len(sid) >= 13 else sid,
             "sample_rate": r.get("sample_rate"), "channels": r.get("channels")}

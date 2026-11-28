@@ -46,6 +46,9 @@ header.bar { position: relative; z-index: 20; display: flex; align-items: center
 .transport:not(.viewswap) .tp.rec:disabled { opacity: 1; color: color-mix(in srgb, #ff6b5a 45%, transparent); }
 .tp.stop:not(:disabled) { color: var(--s-text); }
 .tp.rec:not(:disabled) { color: #ff6b5a; }
+.tp.rec.armed { animation: recarm 1s steps(2, jump-none) infinite; }
+.tp.rec.recording { color: #fff; background: #d8412f; border-color: #d8412f; text-shadow: 0 0 8px rgba(255,107,90,.7); }
+@keyframes recarm { 0% { opacity: 1; } 100% { opacity: .3; } }
 .tp:focus-visible { outline: 2px solid #9fb4ff; outline-offset: 1px; }
 .viewswap .tp { font-size: 12.5px; gap: 6px; grid-auto-flow: column; }
 .viewswap .tp[aria-pressed="true"] { background: rgba(255,255,255,.16); color: #fff; }
@@ -643,6 +646,37 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 .strip .qhelp { position: absolute; right: 6px; bottom: 6px; width: 17px; height: 17px; padding: 0; border-radius: 50%; border: 1px solid #3a3f4a; background: #1a1d23; color: #9aa0ac; font: 700 10px/1 var(--mono); cursor: pointer; }
 .strip .qhelp:hover, .strip .qhelp:focus-visible { color: #14161b; background: var(--gold); border-color: var(--gold); outline: none; }
 .uhbox { width: min(720px, 100%); }
+/* the sound window: a double click on a sound in the browser */
+.sndbox { width: min(920px, 100%); }
+.sndbox .sw-nm { font: 600 16px inherit; font-family: inherit; color: #fbfcfe; background: transparent; border: 1px solid transparent; border-radius: 5px; padding: 2px 6px; margin-left: -7px; min-width: 12ch; width: 34ch; max-width: 100%; flex: 0 1 auto; }
+.sndbox .sw-nm:hover { border-color: #2f343e; }
+.sndbox .sw-nm:focus { outline: none; border-color: var(--gold); background: #0e1015; }
+.sndbody .sw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.sndbody .sw-bar button, .sndbox .sw-ex select, .sndbox .sw-ex a { font: 600 11px var(--mono); background: #1c2027; color: #e4e6ec; border: 1px solid #2f343e; border-radius: 5px; padding: 3px 8px; cursor: pointer; text-decoration: none; }
+.sndbody .sw-bar button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.sndbody .sw-bar .sw-play { width: 30px; }
+.sndbody canvas { display: block; width: 100%; background: #0b0d11; border: 1px solid #22262e; border-radius: 6px; cursor: pointer; }
+.sndbody .sw-wave { height: 110px; }
+.sndbody .sw-spec { height: 150px; margin-top: 6px; image-rendering: pixelated; }
+.sndbody .sw-ltas { height: 70px; margin-top: 6px; cursor: default; }
+.sndbody .sw-cap { font: 10.5px var(--mono); color: #8f95a1; margin: 2px 0 0; display: flex; justify-content: space-between; }
+.sndbody .sw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 22px; margin-top: 10px; }
+.sndbody .sw-grid h4 { grid-column: 1 / -1; margin: 10px 0 2px; }
+.sndbody .sw-grid dl { grid-template-columns: max-content 1fr; }
+.sndbody .sw-strips { font: 11px var(--mono); color: #cfd3dc; margin: 2px 0 0; padding-left: 16px; overflow-wrap: anywhere; }
+.sndbox .sethead .uht { flex: 1; min-width: 0; }
+.sndbox .sethead .uht span { white-space: nowrap; }
+.sndbox .sw-ex { display: flex; gap: 6px; align-items: center; margin: 0 10px 0 8px; flex: 0 0 auto; }
+.sndbox .sw-ex select { max-width: 150px; }
+.sndbox .sw-ex a { border-color: var(--gold); color: var(--gold); white-space: nowrap; }
+.sndbox .sw-ex a:hover, .sndbox .sw-ex .sw-dl:hover { background: var(--gold); color: #14161b; }
+.sndbox .sw-ex .sw-dl { font: 600 11px var(--mono); background: #1c2027; border: 1px solid var(--gold); color: var(--gold); border-radius: 5px; padding: 3px 8px; cursor: pointer; white-space: nowrap; }
+.sndbox .sw-prog { display: inline-flex; align-items: center; gap: 8px; font: 11px var(--mono); color: #cfd3dc; white-space: nowrap; }
+.sndbox .sw-prog[hidden] { display: none; }
+.sndbox .sw-bar-o { width: 120px; height: 6px; border-radius: 3px; background: #262a32; overflow: hidden; }
+.sndbox .sw-bar-o i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .15s linear; }
+.sndbox .sw-reveal { font: 600 10px var(--mono); background: #22262e; color: #cfd3dc; border: 1px solid #3a3f4a; border-radius: 4px; padding: 1px 6px; cursor: pointer; margin-left: 4px; }
+.sndbody .sw-note { color: #8f95a1; font-size: 11.5px; margin: 6px 0 0; }
 .uht { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; }
 .uht b { font-size: 16px; color: #fbfcfe; }
 .uht span { font: 11px var(--mono); color: #8f95a1; }

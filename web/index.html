@@ -13,14 +13,14 @@
   <div class="brand" id="brand" role="button" tabindex="0" title="About Abliterator"><img src="mark.svg" alt=""><span>Abliterator</span></div>
   <div class="transport viewswap" role="group" aria-label="View">
     <button class="tp" id="vw-make" aria-pressed="true" title="Synth: play the model, apply vector bending with the Steer and the model-layer units, and save what it plays as sounds">☰ Synth</button>
-    <button class="tp" id="vw-ses" aria-pressed="false" title="Session: trigger and layer the saved sounds on eight tracks">▦ Session</button>
+    <button class="tp" id="vw-ses" aria-pressed="false" title="Session: trigger and layer the saved clips on eight tracks">▦ Session</button>
     <button class="tp" id="vw-tune" aria-pressed="false" title="Tune: listen across each control's range and set where it is musical; the knobs then keep to it">◎ Tune</button>
     <button class="tp" id="vw-listen" aria-pressed="false" title="Listen: watch what you hear as a spectrogram, the model and the tracks each on a lane">≋ Listen</button>
   </div>
   <div class="transport" role="group" aria-label="Transport">
     <button class="tp play" id="play" title="Play" aria-label="Play" disabled>▶</button>
     <button class="tp stop" id="stop" title="Stop" aria-label="Stop" disabled>■</button>
-    <button class="tp rec" id="snapbtn" title="Save the last seconds the model played as a sound" aria-label="Save the last seconds" disabled>◉</button>
+    <button class="tp rec" id="snapbtn" title="Record. Press before ▶ to record from the start, or while it plays to record from now; press again, or ■, to save the recording as a clip" aria-label="Record" aria-pressed="false" disabled>◉</button>
   </div>
   <div class="modelchip" id="modelchip" aria-live="polite">connecting…</div>
   <div class="loads"><span title="CPU load: the share of this computer's processor (all its cores) that Abliterator, the server and the model's process, is using">CPU load <b id="om-cpu">–</b></span><span title="GPU load: the model's time to make a frame against the frame's length, taking the slower of its slowest 5% over ten seconds and its slowest step in the last two. Over 100% a step ran longer than a frame lasts; the Buffer's frames in hand cover it, and the engine adds a frame or two by itself when other programs load the computer.">GPU load <b id="om-load">–</b></span></div>
@@ -31,6 +31,12 @@
   <div class="setbox uhbox">
     <div class="sethead"><div class="uht"></div><button class="icon-btn uhclose" title="Close (Esc)">✕</button></div>
     <div class="setbody uhbody"></div>
+  </div>
+</div>
+<div class="setpanel" id="sndwin" role="dialog" aria-modal="true" aria-label="Clip" hidden>
+  <div class="setbox sndbox">
+    <div class="sethead"><div class="uht"></div><div class="sw-ex"></div><button class="icon-btn sndclose" title="Close (Esc)">✕</button></div>
+    <div class="setbody sndbody"></div>
   </div>
 </div>
 <div class="setpanel" id="setpanel" role="dialog" aria-modal="true" aria-label="Settings" hidden>
@@ -44,11 +50,11 @@
   <div id="mid">
     <aside id="browser" aria-label="Browser">
       <div class="br-head">
-        <input type="search" id="brsearch" placeholder="Search sounds" aria-label="Search the sounds">
+        <input type="search" id="brsearch" placeholder="Search clips" aria-label="Search the clips">
         <button class="br-fold" id="brfold" title="Fold the browser away" aria-label="Fold the browser">◂</button>
       </div>
       <div class="br-body">
-        <details open><summary>Sounds<span class="n" id="nsounds"></span></summary><div id="sounds"></div></details>
+        <details open><summary>Clips<span class="n" id="nsounds"></span></summary><div id="sounds"></div></details>
         <details><summary>Sessions</summary><div id="sessions"></div></details>
         <details><summary>Exports</summary><div id="exports"></div></details>
       </div>
@@ -71,7 +77,7 @@
                 <label class="pchk" id="mg-only" hidden><input type="checkbox" id="cfg"> Guidance ×3 (MusicGen; over budget here)</label>
                 <div class="engsave">
                   <div class="saverow">
-                  <button class="pb" id="snapsave" disabled title="Save the last seconds the model made as a sound (dropouts are not in them); rename it in the library with ✎"><svg class="isave" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h9l2 2v9h-11z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 2.5v3.5h5.5V2.5M5 13.5V9.5h6v4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg> Save last <select id="snaplen"><option>4</option><option selected>8</option><option>16</option><option>30</option><option>60</option></select> s</button>
+                  <button class="pb" id="snapsave" disabled title="Save the last seconds the model made as a clip (dropouts are not in them); rename it in the library with ✎"><svg class="isave" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h9l2 2v9h-11z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 2.5v3.5h5.5V2.5M5 13.5V9.5h6v4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg> Save last <select id="snaplen"><option>4</option><option selected>8</option><option>16</option><option>30</option><option>60</option></select> s</button>
                   </div>
                 </div>
               </div>
@@ -153,7 +159,7 @@
       <!-- ================================================================ SESSION -->
       <section id="v-session" hidden>
         <div class="card">
-          <h2>Session <span class="aside">drag a sound from the browser onto a track; click a clip to start it, click it again to stop</span></h2>
+          <h2>Session <span class="aside">drag a clip from the browser onto a track; click a clip to start it, click it again to stop</span></h2>
           <div class="sess-wrap"><div class="sess" id="sess"></div></div>
           <div class="row" style="margin-top:14px">
             <button class="b small primary" id="dplay">▶ Start every track</button>

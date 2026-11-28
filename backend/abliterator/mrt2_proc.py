@@ -733,6 +733,8 @@ class Proc:
         self.measured: "collections.deque" = collections.deque(maxlen=20)
         self.moves: List[Dict[str, Any]] = []
         self.recorded: List[np.ndarray] = []
+        self.heard: List[Tuple[np.ndarray, float]] = []   # the output section's sound as it went to the card, each block with its volume
+        self.heard_n = 0                                  # samples in heard
         self.scope_hist: collections.deque = collections.deque()   # the scope's last SCOPE_S seconds as played: after Speed, before the output section
         self.scope_n = 0                                             # samples in scope_hist
         self.field_blocks: "collections.deque" = collections.deque(maxlen=2)
@@ -969,6 +971,8 @@ class Proc:
                 self.master.update(self.master_base)
                 self.master_modded = False
             y = self.master.process(x)
+            self.heard.append((y, float(self.master.volume)))   # kept as played, so a save is only a write
+            self.heard_n += len(y)
             resumed = self.conceal.gaps > 0
             out[:] = self.conceal.good(y)
             self.spectro.feed(y)
@@ -1114,7 +1118,7 @@ class Proc:
              "diag": {"status_ms_p50": round(float(np.median(self.status_ms)), 1) if self.status_ms else None, "status_ms_max": round(max(self.status_ms), 1) if self.status_ms else None,
                       "slow_steps": list(self.slow)[-12:], "gc": list(self.gcs)[-20:]},
              "mlp_width": int(self.components[(0, "mlp")].weight.shape[1]) if getattr(self, "components", None) else None,
-             "freezing": self.freezing, "cpu_s": time.process_time()}   # this process's CPU seconds, all threads
+             "freezing": self.freezing, "frames_recorded": len(self.recorded), "samples_heard": self.heard_n, "cpu_s": time.process_time()}   # this process's CPU seconds, all threads
         if self.playing:
             sm = np.array(self.step_ms) if self.step_ms else np.zeros(1)
             now = self.stream.time
@@ -1239,31 +1243,50 @@ class Proc:
             out.append(z / max(float(base["volume"]), 1e-6) if unity else z)
         return np.concatenate(out) if out else y
 
-    def snapshot(self, seconds: float) -> Dict[str, Any]:
-        """The last `seconds` of what the engine generated (not what the sound card played, so
-        dropouts are not in it), with a recipe that regenerates it: the session's start, the moves
-        before its end, and its frame range."""
+    def heard_from(self, s0: int = 0, unity: bool = True) -> np.ndarray:
+        """The output section's sound as it was played, from sample s0; with unity, divided by the volume each block
+        had (the sound as the output section made it). The same samples post_of renders offline, since every stage
+        runs in fixed steps from the start of the take; a dropout's cover is not in it."""
+        parts, at = [], 0
+        for y, v in list(self.heard):
+            n = len(y)
+            if at + n > s0:
+                part = y[max(0, s0 - at):]
+                parts.append(part / max(v, 1e-6) if unity else part)
+            at += n
+        return np.concatenate(parts) if parts else np.zeros((0, CHANNELS), np.float32)
+
+    def snapshot(self, seconds: float, frm: Optional[int] = None, frm_sample: Optional[int] = None) -> Dict[str, Any]:
+        """The last `seconds` of the take, or everything from model frame `frm` (and heard sample `frm_sample`) on,
+        a recording, with a recipe that regenerates it: the session's start, the moves before its end, and its frame
+        range. The model's output is written as generated and the heard sound as it was played (no render), so it
+        is quick, and runs beside the engine's loop, after a stop too."""
         import secrets
         import soundfile as sf
         rec = list(self.recorded)
         if not rec:
             raise RuntimeError("nothing has been played yet")
         to = len(rec)
-        n = max(1, min(to, int(round(seconds * 1000 / FRAME_MS))))
-        fr = to - n
+        if frm is None:
+            n = max(1, min(to, int(round(seconds * 1000 / FRAME_MS))))
+            fr = to - n
+        else:
+            fr = max(0, min(int(frm), to - 1))
+            n = to - fr
         pre = np.concatenate(rec[fr:to])
         moves = [m for m in list(self.moves) if m["frame"] < to]
         SNAPSHOTS.mkdir(parents=True, exist_ok=True)
         sid = time.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(2)
         sf.write(SNAPSHOTS / f"{sid}.wav", pre, SR, subtype="FLOAT")
-        heard = self.post_of(np.concatenate(rec[:to]), self.start["master"], moves, 0, self.start.get("mod"), unity=True)
-        w = self.last_where                              # slowed: where the snapshot's frames came out
-        heard = heard[w[fr]:w[to]] if w else heard[fr * HOP:to * HOP]
+        total = self.heard_n
+        s0 = int(frm_sample) if frm_sample is not None else total - int(round(seconds * SR))
+        heard = self.heard_from(max(0, s0))
         sf.write(SNAPSHOTS / f"{sid}.heard.wav", heard, SR, subtype="FLOAT")
         recipe = {
             "format": "abliterator.snapshot.v1", "tool": {"name": TOOL, "version": VERSION},
             "id": sid, "engine": "mrt2", "model": self.info(), "preset": self.preset, "seed": self.seed,
             "start": self.start, "moves": moves, "frames": [fr, to], "seconds": round(n * FRAME_MS / 1000, 2),
+            "heard_seconds": round(len(heard) / SR, 2),
             "sample_rate": SR, "channels": CHANNELS, "audio": f"{sid}.wav",
             "audio_is": "the model's output, before the master chain and any track effects; 32-bit float",
             "heard": f"{sid}.heard.wav", "heard_is": HEARD_IS,
@@ -1272,7 +1295,7 @@ class Proc:
                       "with the start and the moves, and the frame range is kept",
         }
         (SNAPSHOTS / f"{sid}.json").write_text(json.dumps(recipe, indent=1))
-        return {"snapshot": sid, "seconds": recipe["seconds"], "sample_rate": SR, "channels": CHANNELS,
+        return {"snapshot": sid, "seconds": recipe["heard_seconds"], "sample_rate": SR, "channels": CHANNELS,
                 "label": f"{self._style_name()} · seed {self.seed}"}
 
     def _style_name(self) -> str:
@@ -1334,8 +1357,7 @@ class Proc:
         SESSIONS.mkdir(parents=True, exist_ok=True)
         name = time.strftime("%Y%m%d-%H%M%S")
         pre = np.concatenate(self.recorded)
-        sf.write(SESSIONS / f"{name}.wav", pre, SR, subtype="FLOAT")
-        sf.write(SESSIONS / f"{name}.post.wav", self.post_of(pre, self.start["master"], self.moves, 0, self.start.get("mod")), SR, subtype="FLOAT")
+        post = self.heard_from(0, unity=False)                       # as played
         recipe = {
             "format": "abliterator.session.v1",
             "tool": {"name": TOOL, "version": VERSION},
@@ -1346,11 +1368,16 @@ class Proc:
             "start": self.start,
             "moves": self.moves,
             "frames": len(self.recorded), "audio": f"{name}.wav", "audio_is": "the model's output, before the master chain",
-            "audio_post": f"{name}.post.wav", "audio_post_is": "after the master chain, computed offline from the moves",
+            "audio_post": f"{name}.post.wav", "audio_post_is": "after the output section, as it was played",
             "underruns": self.underruns,
             "environment": {"mlx": mx.__version__},
         }
-        (SESSIONS / f"{name}.json").write_text(json.dumps(recipe, indent=1))
+
+        def write():                                             # a long take is hundreds of MB: written after ■ answers
+            sf.write(SESSIONS / f"{name}.wav", pre, SR, subtype="FLOAT")
+            sf.write(SESSIONS / f"{name}.post.wav", post, SR, subtype="FLOAT")
+            (SESSIONS / f"{name}.json").write_text(json.dumps(recipe, indent=1))   # last, so a listed session is whole
+        threading.Thread(target=write, name="save-session").start()
         return name
 
 
@@ -1395,8 +1422,13 @@ def reader(p: Proc):
                 send({"id": rid, "ok": True, "units": units.catalogue(), "capabilities": sorted(units.CAPABILITIES)})
             elif cmd == "freeze":
                 p.tasks.put((lambda m=m: p.freeze(m["preset"], int(m.get("seed", 1)), float(m.get("seconds", 20))), rid))
-            elif cmd == "snapshot":
-                send({"id": rid, "ok": True, **p.snapshot(float(m.get("seconds", 8)))})
+            elif cmd == "snapshot":                      # in a thread of its own, so a stop is read while it renders
+                def snap(m=m, rid=rid):
+                    try:
+                        send({"id": rid, "ok": True, **p.snapshot(float(m.get("seconds", 8)), m.get("frm"), m.get("frm_sample"))})
+                    except Exception as e:
+                        send({"id": rid, "ok": False, "error": f"{type(e).__name__}: {e}"})
+                threading.Thread(target=snap, daemon=True).start()
             elif cmd == "lead":
                 p.lead = max(1, min(12, int(m["lead"])))
                 send({"id": rid, "ok": True, "lead": p.lead})

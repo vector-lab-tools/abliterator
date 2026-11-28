@@ -2,7 +2,7 @@
 //
 // The page is a control surface. The backend plays the sound through the sound card; this page sends
 // moves and polls the engine's and the desk's state a few times a second.
-// Four views: Synth, Session, Tune and Listen. The browser on the left holds the saved sounds for all of them.
+// Four views: Synth, Session, Tune and Listen. The browser on the left holds the saved clips for all of them.
 "use strict";
 const $ = (s) => document.querySelector(s);
 const PAGE_ERR = { last: 0 };
@@ -563,6 +563,7 @@ $("#brrail").addEventListener("click", () => $("#browser").classList.remove("fol
 
 // ================================================================ MAKE
 const S = { presets: [], dirs: [], ranges: {}, doses: {}, preset: null, playing: false, engine: null, frameMs: 40, status: {}, sampling: {}, master: {} };
+const REC = { armed: false, on: false, from: 0, fromSample: 0, busy: false, stopping: false };   // the record button (see paintRec)
 function range() { return S.ranges[$("#full").checked ? "full" : "musical"] || [-0.4, 0.4]; }
 
 let pendingDoses = null, sendTimer = null, dosesTouched = 0;
@@ -717,7 +718,7 @@ const engKnobs = [
 ];
 const speedKnob = knob({ label: "Speed", min: 0.125, max: 1, log: true, step: 0.005, reset: 1, get: () => +(S.master.speed ?? 1), put: (v) => sendMaster({ speed: +v.toFixed(3) }),
   fmt: (v) => ({ 1: "1×", 0.5: "½×", 0.25: "¼×", 0.125: "⅛×" }[+v.toFixed(3)] || `${v.toFixed(2)}×`),
-  tip: "how fast the model's sound is played, from 1× down to ⅛×. The model writes only as fast as it is used. A saved sound replays its speed exactly" });
+  tip: "how fast the model's sound is played, from 1× down to ⅛×. The model writes only as fast as it is used. A saved clip replays its speed exactly" });
 const SPEED_MODES = [["off", "Off", "plays at 1×; Speed keeps its setting"], ["tape", "Tape", "pitch falls with speed, as a slowed tape"],
   ["stretch", "Stretch", "pitch kept: a phase vocoder with locked phases"], ["smear", "Smear", "pitch kept, washed out over 0.34 s windows: for very slow ambient"]];
 const modeAt = () => Math.max(0, SPEED_MODES.findIndex(([k]) => k === (S.master.speed_mode || "tape")));
@@ -761,7 +762,7 @@ const outToggles = [toggle("Bypass", () => !S.master.on, (v) => sendMaster({ on:
   toggle("Limiter", () => !!S.master.limit, (v) => sendMaster({ limit: v })), toggle("De-click", () => !!S.master.declick, (v) => sendMaster({ declick: v }))];
 outToggles[3].title = "De-click: redraws the few-sample bursts a unit can make the model write (Quantise at low bits makes them), across 1.3 ms of look-ahead; drum attacks are left as they are";
 outToggles[0].title = "Bypass: the model straight to Volume, skipping auto level, the effects, Dynamics, Width/Spread, the low-pass and the limiter";
-outToggles[1].title = "Auto level: holds the loudness steady (−20 dBFS) while the controls move, so a move is heard as a change of sound more than of level. Saved sounds keep it.";
+outToggles[1].title = "Auto level: holds the loudness steady (−20 dBFS) while the controls move, so a move is heard as a change of sound more than of level. Saved clips keep it.";
 const leadKnob = knob({ label: "Buffer", min: 1, max: 12, int: true, reset: 2, get: () => +(S.status.lead || 2), put: (v) => { S.status.lead = v; api("/api/lead", { lead: v }).catch(fail); }, fmt: (v) => `${(v + (S.status.lead_boost || 0)) * S.frameMs} ms`, tip: "frames made ahead of the sound card: shorter answers sooner and risks dropouts. Shown in gold when the engine has added frames by itself after a step ran long (given back one at a time after a quiet minute); the readout is then the total" });
 outKnobs.forEach((k) => $("#outknobs").appendChild(k));
 const widenKnobs = [
@@ -1103,7 +1104,9 @@ document.addEventListener("keydown", (e) => {
 });
 $("#stop").addEventListener("click", async () => {
   if (view === "session") return deskCall("/api/desk/stop");
+  REC.armed = false; paintRec();
   try { const r = await api("/api/stop", {}); listSessions(); if (r.saved) info(`stopped; the session is saved as ${r.saved}`, "ok"); } catch (e) { fail(e); }
+  finishRecording();                                    // after the stop, so ■ answers at once; the take is kept
 });
 function transport() {
   const s = S.status;
@@ -1117,7 +1120,10 @@ function transport() {
     $("#stop").disabled = !live && !D.state?.playing;
     $("#play").classList.toggle("on", live);
   }
-  $("#snapbtn").disabled = !s.playing;
+  if (REC.armed && s.playing) { REC.armed = false; REC.on = true; REC.from = 0; REC.fromSample = 0; }   // armed before ▶: from the first frame
+  if (REC.on && !s.playing && !REC.stopping) finishRecording();               // the take ended some other way
+  $("#snapbtn").disabled = s.state !== "ready" || REC.busy;
+  paintRec();
   $("#snapsave").disabled = !s.playing;
 }
 
@@ -1126,11 +1132,32 @@ async function saveLast() {
   try {
     const r = await api("/api/sounds/snapshot", { seconds: +$("#snaplen").value, name: "" });
     SND.list = r.sounds; SND.fresh = r.snapshot.snapshot; drawSounds();
-    info(`saved “${r.snapshot.label}” (${r.snapshot.seconds} s)`, "ok");
+    info(`saved “${r.snapshot.label}” (${fmtDur(r.snapshot.seconds)})`, "ok");
   } catch (e) { fail(e); }
 }
 $("#snapsave").addEventListener("click", (e) => { if (e.target.tagName !== "SELECT") saveLast(); });
-$("#snapbtn").addEventListener("click", saveLast);
+// recording: armed before ▶ it takes the whole take from its first frame; pressed while playing, from that
+// frame. Pressing it again, or ■, saves everything since as a sound. The engine renders the save beside its loop.
+function paintRec() {
+  const b = $("#snapbtn");
+  b.classList.toggle("armed", REC.armed); b.classList.toggle("recording", REC.on);
+  b.setAttribute("aria-pressed", String(REC.armed || REC.on));
+}
+async function finishRecording() {
+  if (!REC.on) return;
+  REC.on = false; REC.busy = true; REC.stopping = true; paintRec();
+  try {
+    const r = await api("/api/sounds/snapshot", { from_frame: REC.from, from_sample: REC.fromSample, name: "" });
+    SND.list = r.sounds; SND.fresh = r.snapshot.snapshot; drawSounds();
+    info(`recorded “${r.snapshot.label}” (${fmtDur(r.snapshot.seconds)})`, "ok");
+  } catch (e) { fail(e); }
+  REC.busy = false; REC.stopping = false; transport();
+}
+$("#snapbtn").addEventListener("click", () => {
+  if (REC.on) return finishRecording();
+  if (!S.status.playing) { REC.armed = !REC.armed; paintRec(); info(REC.armed ? "record armed: it starts with ▶" : "record off"); return; }
+  REC.on = true; REC.from = S.status.frames_recorded || 0; REC.fromSample = S.status.samples_heard || 0; paintRec(); info("recording");
+});
 
 // the scope: the last three seconds the model made; a click flips between the two channels' mix
 // and left and right, one above the other
@@ -1797,7 +1824,7 @@ function fxHelp(type, opener) {
     ${H.how ? `<h4>How it works</h4><p class="uh-help">${esc(H.how)}</p>` : ""}
     <h4>Parameters</h4>
     <table class="uh-params"><thead><tr><th>Parameter</th><th>Range</th><th>What it does</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="uh-help">Every effect here is written for this instrument in numpy and scipy, and gives the same output whatever block size the sound card asks for, so a saved sound renders as it was heard. Switching it on or off crossfades it; the light on its card bypasses it, and its name drags it to another place. The ▾ menu by its name lists its presets and your own (Save preset… keeps the card's settings, × deletes one) and removes it; a card clicked is selected, and Delete or Backspace removes it too. Each knob takes modulation.</p>
+    <p class="uh-help">Every effect here is written for this instrument in numpy and scipy, and gives the same output whatever block size the sound card asks for, so a saved clip renders as it was heard. Switching it on or off crossfades it; the light on its card bypasses it, and its name drags it to another place. The ▾ menu by its name lists its presets and your own (Save preset… keeps the card's settings, × deletes one) and removes it; a card clicked is selected, and Delete or Backspace removes it too. Each knob takes modulation.</p>
     <p class="uh-links"><a href="${SITE}effects.html#${H.at || "each"}" target="_blank" rel="noopener">More on the Effects page ↗</a></p>`;
   box.hidden = false;
   box._opener = opener;
@@ -2417,22 +2444,23 @@ async function poll() {
   setTimeout(poll, S.playing ? 120 : 250);            // quicker while playing, so the waveform, meters and stereo field keep up
 }
 
-// ================================================================ THE BROWSER: saved sounds
+// ================================================================ THE BROWSER: saved clips
 const SND = { list: [], fresh: null, playing: null };
 function drawSounds() {
   const q = $("#brsearch").value.trim().toLowerCase();
   const list = SND.list.filter((s) => !q || `${s.name} ${s.preset} ${s.strips.join(" ")}`.toLowerCase().includes(q));
   $("#nsounds").textContent = SND.list.length ? SND.list.length : "";
   const box = $("#sounds");
-  box.innerHTML = list.length ? "" : `<div class="br-none">${SND.list.length ? "No sound matches." : "None yet. Play the model and save the last seconds (◉)."}</div>`;
+  box.innerHTML = list.length ? "" : `<div class="br-none">${SND.list.length ? "No clip matches." : "None yet. Record with ◉, or save the last seconds."}</div>`;
   for (const s of list) {
     const strips = s.strips.length ? ` · ${s.strips.length} strip${s.strips.length > 1 ? "s" : ""}` : "";
-    const el = h(`<div class="snd ${s.id === SND.fresh ? "fresh" : ""}" draggable="true" data-id="${esc(s.id)}" title="${esc(s.name)}\n${esc(s.preset || "")} · seed ${s.seed} · ${s.seconds} s${s.frozen ? " · frozen" : ""}${s.strips.length ? "\n" + esc(s.strips.join("\n")) : ""}\nDrag onto a track in the Session.">
+    const el = h(`<div class="snd ${s.id === SND.fresh ? "fresh" : ""}" draggable="true" data-id="${esc(s.id)}" title="${esc(s.name)}\n${esc(s.preset || "")} · seed ${s.seed} · ${fmtDur(s.seconds)}${s.frozen ? " · frozen" : ""}${s.strips.length ? "\n" + esc(s.strips.join("\n")) : ""}\nDouble-click for its figures and exports; drag onto a track in the Session.">
       <button class="aud ${SND.playing === s.id ? "on" : ""}" title="Listen" aria-label="Listen">${SND.playing === s.id ? "■" : "▶"}</button>
-      <span class="sl1"><span class="sname">${esc(s.name)}</span><span class="smeta">${s.seconds} s · ${s.frozen ? "❄" : "◉"} ${esc(s.made)}${strips}</span></span>
-      <span class="sx"><a href="/api/sounds/${esc(s.id)}.wav" download="${esc(fileName(s.name))}.wav" title="Download the WAV, as heard" aria-label="Download">⤓</a><button data-a="ren" title="Rename">✎</button><button data-a="del" title="Delete (moved to the trash folder)">✕</button></span></div>`);
+      <span class="sl1"><span class="sname">${esc(s.name)}</span><span class="smeta">${fmtDur(s.seconds)} · ${s.frozen ? "❄" : "◉"} ${esc(fmtMade(s.made))}${strips}</span></span>
+      <span class="sx"><a href="/api/sounds/${esc(s.id)}.wav" download="${esc(fileName(s.name))}.wav" title="Download the Output 1-2 version as a WAV" aria-label="Download">⤓</a><button data-a="ren" title="Rename">✎</button><button data-a="del" title="Delete (moved to the trash folder)">✕</button></span></div>`);
     el.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/x-sound", s.id); e.dataTransfer.effectAllowed = "copy"; });
     el.querySelector(".aud").addEventListener("click", () => audition(s.id));
+    el.addEventListener("dblclick", (e) => { if (!e.target.closest("button, a")) openSound(s); });
     el.querySelector('[data-a="ren"]').addEventListener("click", async () => {
       const n = prompt("Name", s.name); if (n === null) return;
       try { SND.list = (await api(`/api/sounds/${s.id}`, { name: n })).sounds; drawSounds(); refreshDesk(); } catch (e) { fail(e); }
@@ -2444,6 +2472,10 @@ function drawSounds() {
     box.appendChild(el);
   }
 }
+// a length as minutes and seconds (0:08, 5:43), with tenths under ten seconds (0:01.5)
+const fmtDur = (sec) => { const t = Math.max(0, +sec || 0), m = Math.floor(t / 60), r = t - m * 60; return t < 10 ? `0:0${r.toFixed(1)}` : `${m}:${String(Math.floor(r)).padStart(2, "0")}`; };
+// when a sound was made, from the library's "20261115 22:55": "15 Nov 2026, 22:55"
+const fmtMade = (m) => { const x = /^(\d{4})(\d{2})(\d{2}) (\d{2}:\d{2})/.exec(m || ""); return x ? `${+x[3]} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+x[2] - 1]} ${x[1]}, ${x[4]}` : m || ""; };
 const fileName = (n) => n.replace(/[\/\\:*?"<>|]+/g, "-").trim() || "sound";
 function audition(id) {
   const a = $("#audition");
@@ -2452,6 +2484,218 @@ function audition(id) {
 }
 $("#audition").addEventListener("ended", () => { SND.playing = null; drawSounds(); });
 $("#brsearch").addEventListener("input", drawSounds);
+
+// the sound window, on a double click: the sound drawn, its figures (/api/sounds/<id>/analysis) and exports
+const SWIN = { src: "heard", a: null, s: null, fmts: null, fmt: "wav24", norm: "none", raf: 0 };
+const fmtDb = (v, u = "dB") => (v === null || v === undefined ? "–" : Math.abs(v) < 0.05 ? `0.0 ${u}` : `${v > 0 ? "+" : ""}${(+v).toFixed(1)} ${u}`);
+const fmtHz = (v) => (v === null || v === undefined ? "–" : v >= 1000 ? `${(v / 1000).toFixed(2)} kHz` : `${Math.round(v)} Hz`);
+async function openSound(s, src) {
+  const box = $("#sndwin"), body = box.querySelector(".sndbody");
+  SWIN.s = s; SWIN.src = src || "heard";
+  box.querySelector(".uht").innerHTML = `<input class="sw-nm" value="${esc(s.name)}" aria-label="Name" title="Rename: type, then Enter" spellcheck="false"><span>${esc(fmtMade(s.made))}</span>`;
+  const nm = box.querySelector(".sw-nm");
+  const rename = async () => {
+    const n = nm.value.trim();
+    if (!n || n === SWIN.s.name || nm._busy === n) { if (!n) nm.value = SWIN.s.name; return; }
+    nm._busy = n;
+    try {
+      SND.list = (await api(`/api/sounds/${encodeURIComponent(s.id)}`, { name: n })).sounds; drawSounds(); refreshDesk();
+      SWIN.s = SND.list.find((q) => q.id === s.id) || { ...SWIN.s, name: n };
+      nm.value = SWIN.s.name;
+      if (SWIN.a) { SWIN.a.name = SWIN.s.name; const dl = $("#sndwin .sw-dl"); if (dl) dl.download = dl.download.replace(/^.*(\.[a-z0-9]+)$/, `${fileName(SWIN.s.name)}$1`); }
+    } catch (e) { fail(e); nm.value = SWIN.s.name; }
+    nm._busy = null;
+  };
+  nm.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); rename(); nm.blur(); } else if (e.key === "Escape") { e.stopPropagation(); nm.value = SWIN.s.name; nm.blur(); } });
+  nm.addEventListener("blur", rename);
+  if (box.hidden) { box._opener = document.activeElement; box.hidden = false; }
+  box.querySelector(".sethead .sw-ex").innerHTML = "";
+  // the window at once, with what the list already knows; the drawings and figures follow
+  body.innerHTML = `<div class="sw-bar"><button class="sw-play" title="Listen">${SND.playing === s.id ? "■" : "▶"}</button>
+    <span class="sw-note">${fmtDur(s.seconds)} · reading the sound…</span></div>
+    <canvas class="sw-wave"></canvas><canvas class="sw-spec"></canvas>`;
+  body.querySelector(".sw-play").addEventListener("click", () => audition(s.id));
+  try {
+    if (!SWIN.fmts) SWIN.fmts = await api("/api/sounds/formats");
+    SWIN.a = await api(`/api/sounds/${encodeURIComponent(s.id)}/analysis?src=${SWIN.src}`);
+  } catch (e) { body.innerHTML = `<p class="sw-note">${esc(e.message)}</p>`; return; }
+  drawSoundWin();
+  box.querySelector(".sndclose").focus();
+}
+// where an export goes, asked before it runs: the app's save panel, a browser's own, or (without either) a download
+// at the end. Then the export runs on the server as a job, with its progress drawn in the window's top bar.
+const SAVEP = { n: 0, wait: {} };
+window.__savePanel = (id, path) => { const r = SAVEP.wait[id]; delete SAVEP.wait[id]; if (r) r(path); };
+function askWhere(name, ext) {
+  const mh = window.webkit?.messageHandlers?.savePanel;
+  if (!mh) return Promise.resolve(undefined);                    // no panel here
+  const id = ++SAVEP.n;
+  return new Promise((res) => { SAVEP.wait[id] = res; mh.postMessage({ id, name, ext }); });
+}
+async function exportClip(a) {
+  const ex = $("#sndwin .sethead .sw-ex"), x = SWIN.fmts.formats.find((q) => q.key === SWIN.fmt), ext = x ? x.ext : "wav";
+  const name = `${fileName(SWIN.s.name)}.${ext}`;
+  let dest = await askWhere(name, ext), handle = null;
+  if (dest === null) return;                                     // the panel was cancelled
+  if (dest === undefined && window.showSaveFilePicker) {
+    try { handle = await window.showSaveFilePicker({ suggestedName: name }); } catch (e) { return; }
+  }
+  const prog = ex.querySelector(".sw-prog"), bar = prog.querySelector("i"), txt = prog.querySelector(".sw-prog-t"), btn = ex.querySelector(".sw-dl");
+  const show = (f, t) => { bar.style.width = `${Math.round(f * 100)}%`; txt.textContent = t; };
+  btn.hidden = true; prog.hidden = false; show(0, "Exporting 0%");
+  try {
+    let job = await api(`/api/sounds/${encodeURIComponent(a.id)}/export`, { fmt: SWIN.fmt, src: a.source, norm: SWIN.norm, dest: dest || null });
+    while (job.state === "running") {
+      show(job.progress, `Exporting ${Math.round(job.progress * 100)}%`);
+      await new Promise((r) => setTimeout(r, 150));
+      job = await api(`/api/jobs/${job.id}`);
+    }
+    if (job.state !== "done") throw new Error(job.error || "the export failed");
+    if (!dest) {
+      show(1, "Saving…");
+      const blob = await (await fetch(`/api/jobs/${job.id}/file`)).blob();
+      if (handle) { const w = await handle.createWritable(); await w.write(blob); await w.close(); }
+      else { const u = URL.createObjectURL(blob), l = Object.assign(document.createElement("a"), { href: u, download: name }); l.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    }
+    show(1, `Saved ${job.file}`);
+    info(`exported “${job.file}”${dest ? ` to ${dest.replace(/\/[^/]*$/, "")}` : ""}`, "ok");
+    if (dest && window.webkit?.messageHandlers?.reveal) {
+      txt.innerHTML = `Saved ${esc(job.file)} <button class="sw-reveal" title="Show in Finder">Show</button>`;
+      txt.querySelector(".sw-reveal").addEventListener("click", () => window.webkit.messageHandlers.reveal.postMessage(dest));
+    }
+    setTimeout(() => { if (prog.isConnected) { prog.hidden = true; btn.hidden = false; } }, 6000);
+  } catch (e) { fail(e); prog.hidden = true; btn.hidden = false; }
+}
+function closeSound() {
+  const box = $("#sndwin");
+  if (box.hidden) return;
+  box.hidden = true; cancelAnimationFrame(SWIN.raf);
+  if (box._opener && box._opener.isConnected) box._opener.focus();
+}
+function drawSoundWin() {
+  const a = SWIN.a, body = $("#sndwin .sndbody"), L = a.level, st = a.stereo, sp = a.spectrum, r = a.recipe, f = a.file;
+  const dl = (rows) => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+  const pair = (arr, u) => arr.map((v) => fmtDb(v, u)).join(" · ");
+  body.innerHTML = `
+    <div class="sw-bar">
+      <button class="sw-play" title="Listen">${SND.playing === a.id ? "■" : "▶"}</button>
+      ${a.has_heard ? `<button data-src="heard" aria-pressed="${a.source === "heard"}" title="Output 1-2: after the effects, the output section and Speed, as it was played, at full level">Output 1-2</button><button data-src="model" aria-pressed="${a.source === "model"}" title="Pre-Effect: the model's own audio, before the effects, the output section and Speed">Pre-Effect</button>` : ""}
+      <span class="sw-note">${fmtDur(f.seconds)} · ${f.sample_rate / 1000} kHz · ${f.channels === 2 ? "stereo" : `${f.channels} ch`} · ${esc(f.format)} · ${(f.bytes / 1048576).toFixed(1)} MB</span>
+    </div>
+    <canvas class="sw-wave" title="Click to listen from there"></canvas>
+    <canvas class="sw-spec" title="Click to listen from there"></canvas>
+    <div class="sw-cap"><span>0:00</span><span>left over right, drawn to the peak; spectrogram 30 Hz to 20 kHz, log scale, top 90 dB</span><span>${fmtDur(f.seconds)}</span></div>
+    <div class="sw-grid">
+      <h4>Level and loudness</h4>
+      ${dl([["Peak, L · R", pair(L.peak_dbfs_ch, "dBFS")], ["True peak", fmtDb(L.true_peak_dbtp, "dBTP")], ["RMS, L · R", pair(L.rms_dbfs_ch, "dBFS")], ["Crest factor", fmtDb(L.crest_db)]])}
+      ${dl([["Integrated", fmtDb(L.integrated_lufs, "LUFS")], ["Short-term max", fmtDb(L.short_term_max_lufs, "LUFS")], ["Momentary max", fmtDb(L.momentary_max_lufs, "LUFS")], ["Loudness range", L.lra_lu === null ? "–" : `${L.lra_lu.toFixed(1)} LU`]])}
+      ${dl([["Clipped samples", L.clipped_samples], ["Silent 40 ms frames", `${(L.silent_share * 100).toFixed(1)}%`], ["DC offset, L · R", L.dc_offset.map((v) => v.toExponential(1)).join(" · ")]])}
+      <h4>Stereo and spectrum</h4>
+      ${st.correlation === undefined ? dl([["Channels", f.channels]]) : dl([["Correlation", st.correlation === null ? "–" : st.correlation.toFixed(2)], ["Side against mid", fmtDb(st.side_mid_db)], ["Balance, L against R", fmtDb(st.balance_db)], ["Summed to mono", fmtDb(st.mono_sum_db)]])}
+      ${dl([["Centroid", fmtHz(sp.centroid_hz)], ["85% roll-off", fmtHz(sp.rolloff85_hz)], ["Flatness", sp.flatness.toFixed(3)], ["Flux", sp.flux.toFixed(2)]])}
+      <div><canvas class="sw-ltas"></canvas><div class="sw-cap"><span>40 Hz</span><span>long-term spectrum</span><span>20 kHz</span></div></div>
+      <h4>How it was made</h4>
+      ${dl([["Preset", esc(r.preset || "–")], ["Prompt", esc(r.prompt || "–")], ["Seed", r.seed ?? "–"], ["Model", esc(r.model || r.engine || "–")]])}
+      ${dl([["Speed", r.speed && +r.speed !== 1 ? `${(+r.speed).toFixed(2)}× ${esc(r.speed_mode || "")}` : "1×"], ["Model frames", r.frames ? `${r.frames[0]} to ${r.frames[1]}, ${fmtDur(r.model_seconds)}` : "–"], ["Moves", r.moves], ["Made with", r.made_with ? `Abliterator ${esc(r.made_with)}` : "–"]])}
+      ${r.strips.length ? `<div style="grid-column: 1 / -1"><dl><dt>Model layers</dt><dd>${r.strips.length}</dd></dl><ul class="sw-strips">${r.strips.map((x) => `<li>${esc(x.length > 160 ? `${x.slice(0, 160)}…` : x)}</li>`).join("")}</ul></div>` : ""}
+    </div>`;
+  const ex = $("#sndwin .sethead .sw-ex");                // the export, in the top bar beside ✕
+  ex.innerHTML = `<select class="sw-fmt" aria-label="Format">${SWIN.fmts.formats.map((x) => `<option value="${x.key}"${x.key === SWIN.fmt ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select>
+    <select class="sw-norm" aria-label="Level" title="Loudness targets are integrated LUFS (ITU-R BS.1770-4), kept under −1 dBTP">${SWIN.fmts.norms.map((x) => `<option value="${x.key}"${x.key === SWIN.norm ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select>
+    <button class="sw-dl" title="Asks where to save, then exports the ${a.source === "heard" ? "Output 1-2" : "Pre-Effect"} version; 16-bit and MP3 are dithered">⤓ Export</button>
+    <span class="sw-prog" hidden><span class="sw-bar-o"><i></i></span><span class="sw-prog-t"></span></span>`;
+  const upd = () => { SWIN.fmt = ex.querySelector(".sw-fmt").value; SWIN.norm = ex.querySelector(".sw-norm").value; };
+  ex.querySelector(".sw-dl").addEventListener("click", () => exportClip(a));
+  ex.querySelector(".sw-fmt").addEventListener("change", upd);
+  ex.querySelector(".sw-norm").addEventListener("change", upd);
+  upd();
+  body.querySelectorAll("[data-src]").forEach((b) => b.addEventListener("click", () => openSound(SWIN.s, b.dataset.src)));
+  body.querySelector(".sw-play").addEventListener("click", () => audition(a.id));
+  const seek = (e) => {
+    const cv = e.currentTarget, t = ((e.clientX - cv.getBoundingClientRect().left) / cv.clientWidth) * f.seconds;
+    const au = $("#audition");
+    if (SND.playing !== a.id) audition(a.id);
+    const go = () => { au.currentTime = Math.max(0, Math.min(f.seconds, t)); };
+    if (au.readyState >= 1) go(); else au.addEventListener("loadedmetadata", go, { once: true });
+  };
+  body.querySelector(".sw-wave").addEventListener("click", seek);
+  body.querySelector(".sw-spec").addEventListener("click", seek);
+  drawLtas(body.querySelector(".sw-ltas"), sp.ltas);
+  cancelAnimationFrame(SWIN.raf);
+  let last = "";
+  const tick = () => {                                  // redrawn only when the playhead moves or the window is resized
+    if ($("#sndwin").hidden) return;
+    const wv = body.querySelector(".sw-wave"), t = SND.playing === a.id ? $("#audition").currentTime : null;
+    const key = `${t}|${wv.clientWidth}`;
+    if (key !== last) {
+      last = key;
+      drawWave(wv, a.envelope, t, f.seconds);
+      drawSwSpec(body.querySelector(".sw-spec"), a.spectrogram, t, f.seconds);
+      body.querySelector(".sw-play").textContent = SND.playing === a.id ? "■" : "▶";
+    }
+    SWIN.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function fitCanvas(cv) {
+  const d = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return cv.getContext("2d");
+}
+function playhead(g, cv, t, secs) {
+  if (t === null) return;
+  const x = (t / secs) * cv.width;
+  g.fillStyle = "#f3a33b"; g.fillRect(Math.round(x), 0, Math.max(1, Math.round(window.devicePixelRatio || 1)), cv.height);
+}
+function drawWave(cv, env, t, secs) {
+  const g = fitCanvas(cv);
+  if (!env._off || env._off.width !== cv.width || env._off.height !== cv.height) {     // drawn once at this size
+    const off = document.createElement("canvas"); off.width = cv.width; off.height = cv.height;
+    paintWave(off, env); env._off = off;
+  }
+  g.clearRect(0, 0, cv.width, cv.height); g.drawImage(env._off, 0, 0);
+  playhead(g, cv, t, secs);
+}
+function paintWave(cv, env) {
+  const g = cv.getContext("2d"), w = cv.width, hh = cv.height, nc = env.max.length, lane = hh / nc;
+  const pk = Math.max(1e-6, ...env.max.flat(), ...env.min.flat().map((v) => -v));   // drawn to the sound's own peak
+  g.clearRect(0, 0, w, hh);
+  for (let c = 0; c < nc; c++) {
+    const hi = env.max[c], lo = env.min[c], n = hi.length, mid = lane * c + lane / 2, k = ((lane / 2) * 0.92) / pk;
+    g.strokeStyle = "#1c2028"; g.beginPath(); g.moveTo(0, mid); g.lineTo(w, mid); g.stroke();
+    g.fillStyle = c ? "#3fb6d9" : "#5ec8e8";
+    for (let x = 0; x < w; x++) {
+      const i = Math.min(n - 1, Math.floor((x / w) * n)), y1 = mid - hi[i] * k, y2 = mid - lo[i] * k;
+      g.fillRect(x, y1, 1, Math.max(1, y2 - y1));
+    }
+  }
+}
+function drawSwSpec(cv, sp, t, secs) {
+  const g = fitCanvas(cv);
+  if (!sp._img || sp._img.width !== sp.cols) {
+    const off = document.createElement("canvas"); off.width = sp.cols; off.height = sp.rows;
+    const og = off.getContext("2d"), img = og.createImageData(sp.cols, sp.rows);
+    for (let c = 0; c < sp.cols; c++) for (let r = 0; r < sp.rows; r++) {
+      const v = sp.data[c][r], o = ((sp.rows - 1 - r) * sp.cols + c) * 4;
+      img.data[o] = SPC_LUT[v * 3]; img.data[o + 1] = SPC_LUT[v * 3 + 1]; img.data[o + 2] = SPC_LUT[v * 3 + 2]; img.data[o + 3] = 255;
+    }
+    og.putImageData(img, 0, 0); sp._img = off;
+  }
+  g.imageSmoothingEnabled = false;
+  g.drawImage(sp._img, 0, 0, cv.width, cv.height);
+  playhead(g, cv, t, secs);
+}
+function drawLtas(cv, ltas) {
+  const g = fitCanvas(cv), w = cv.width, hh = cv.height, top = Math.max(...ltas), n = ltas.length, bw = w / n;
+  g.clearRect(0, 0, w, hh);
+  ltas.forEach((v, i) => {
+    const y = Math.max(0, Math.min(1, (v - (top - 60)) / 60)) * (hh - 2);
+    g.fillStyle = "#c9a227"; g.fillRect(i * bw + 1, hh - y, Math.max(1, bw - 2), y);
+  });
+}
+$("#sndwin .sndclose").addEventListener("click", closeSound);
+$("#sndwin").addEventListener("click", (e) => { if (e.target.id === "sndwin") closeSound(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSound(); });
 async function pollSounds() {
   try {
     const r = await api("/api/sounds");
@@ -2515,9 +2759,9 @@ function drawSession() {
       });
       col.appendChild(el);
     });
-    const add = h(`<button class="slot" title="Put a saved sound on this track">+</button>`);
-    add.addEventListener("click", () => menu(add, SND.list.length ? [{ head: `Onto ${t.name}` }, ...SND.list.slice(0, 40).map((s) => ({ label: s.name, sub: `${s.seconds} s · ${s.frozen ? "frozen" : "saved while playing"}`, run: () => putSound(t.i, s.id) }))]
-      : [{ head: "No sounds yet" }, { label: "Make some first", sub: "In ☰ Synth, play the model and save the last seconds", disabled: true }]));
+    const add = h(`<button class="slot" title="Put a saved clip on this track">+</button>`);
+    add.addEventListener("click", () => menu(add, SND.list.length ? [{ head: `Onto ${t.name}` }, ...SND.list.slice(0, 40).map((s) => ({ label: s.name, sub: `${fmtDur(s.seconds)} · ${s.frozen ? "frozen" : "saved while playing"}`, run: () => putSound(t.i, s.id) }))]
+      : [{ head: "No clips yet" }, { label: "Make some first", sub: "In ☰ Synth, record with ◉", disabled: true }]));
     col.appendChild(add);
     const stop = h(`<button class="slot stop" title="Stop this track">■</button>`);
     stop.disabled = !t.live;
@@ -2618,7 +2862,7 @@ $("#dstop").addEventListener("click", () => deskCall("/api/desk/stop"));
 async function doExport(body) {
   try {
     const r = await api("/api/desk/export", body);
-    info(`exported ${r.export} (${r.seconds} s, peak ${r.peak.toFixed(2)})`, "ok");
+    info(`exported ${r.export} (${fmtDur(r.seconds)}, peak ${r.peak.toFixed(2)})`, "ok");
     listExports();
   } catch (e) { fail(e); }
 }

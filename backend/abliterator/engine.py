@@ -229,7 +229,8 @@ class Engine:
              "model": self.mg.info() if self.mg else None, "lead": self.lead, "lead_range": [4, 25], "frame_ms": 20,
              "block": self.block,
              "doses": dict(self.steer.doses) if self.steer else {}, "master": self.master.settings(),
-             "chain": [], "chain_report": [], "scopes": [], "spec": self.spectro.payload()}
+             "chain": [], "chain_report": [], "scopes": [], "spec": self.spectro.payload(),
+             "frames_recorded": len(self.recorded)}
         if s["model"] is not None:
             s["model"] = {**s["model"], "steer_layer": self.steer_layer, "codec": "EnCodec"}
         if self.playing:
@@ -248,16 +249,21 @@ class Engine:
             s["latency"] = self.latency()
         return s
 
-    def snapshot(self, seconds: float) -> Dict[str, Any]:
-        """The last `seconds` of what the engine generated, with its recipe (MusicGen: not yet replayable)."""
+    def snapshot(self, seconds: float, frm: Optional[int] = None, frm_sample: Optional[int] = None) -> Dict[str, Any]:
+        """The last `seconds` of what the engine generated, or everything from frame `frm` on, with its recipe
+        (MusicGen: not yet replayable)."""
         import secrets
         import soundfile as sf
         rec = list(self.recorded)
         if not rec:
             raise RuntimeError("nothing has been played yet")
         to = len(rec)
-        n = max(1, min(to, int(round(seconds * SR / HOP))))
-        fr = to - n
+        if frm is None:
+            n = max(1, min(to, int(round(seconds * SR / HOP))))
+            fr = to - n
+        else:
+            fr = max(0, min(int(frm), to - 1))
+            n = to - fr
         SNAPSHOTS.mkdir(parents=True, exist_ok=True)
         sid = time.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(2)
         sf.write(SNAPSHOTS / f"{sid}.wav", np.concatenate(rec[fr:to]), SR, subtype="FLOAT")

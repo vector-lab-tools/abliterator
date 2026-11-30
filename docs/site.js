@@ -332,7 +332,13 @@
     host.appendChild(b);
     var card = { el: b, s: s, cv: b.querySelector("canvas") };
     soundCards.push(card);
-    b.addEventListener("click", function () { play(s.src, s.label, card, false); });
+    b.addEventListener("click", function (e) {
+      if (e.target !== card.cv) { play(s.src, s.label, card, false); return; }
+      var f = (e.clientX - card.cv.getBoundingClientRect().left) / card.cv.clientWidth;      // on the waveform: play from there
+      if (current.owner !== card || !playing()) play(s.src, s.label, card, false);
+      var go = function () { try { player.currentTime = f * (player.duration || s.seconds || 0); } catch (x) {} };
+      if (player.readyState >= 1) go(); else player.addEventListener("loadedmetadata", go, { once: true });
+    });
   });
   function paintCards() {
     soundCards.forEach(function (c) {

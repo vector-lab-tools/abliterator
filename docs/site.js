@@ -369,9 +369,58 @@
       var prog = current.owner === c && player.duration ? player.currentTime / player.duration : 0;
       if (on || c.lastProg !== prog || !c.painted) { drawPeaks(c.cv, c.s.peaks, prog); c.lastProg = prog; c.painted = true; }
     });
+    paintPieces();                                      // the tracks above are drawn with the cards
   }
   listeners.push(paintCards);
   window.addEventListener("resize", function () { soundCards.forEach(function (c) { c.painted = false; }); paintCards(); });
+
+  /* ---------- the pieces: finished takes, from docs/pieces.json (bench/site_media.py --pieces-only) ---------- */
+  var pieceCards = [], tracks = window.PIECES || [];
+  function mmss(t) { t = Math.round(t || 0); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
+  var phost = document.getElementById("pieces");
+  if (phost) tracks.forEach(function (p) {
+    if (window.SPECS && p.spec) window.SPECS[p.src] = p.spec;          // the deck's picture where the browser gives no copy
+    var d = document.createElement("div");
+    d.className = "piece";
+    d.innerHTML = (p.cover ? '<img class="pc-cover" alt="">' : "") +
+      '<div class="pc-main"><div class="pc-top"><button type="button" class="pb">▶</button>' +
+      '<div class="pc-names"><span class="pc-by"></span><b class="pc-title"></b></div><span class="pc-date"></span></div>' +
+      '<div class="pc-wave"><canvas aria-hidden="true"></canvas><span class="pc-at">0:00</span><span class="pc-len"></span></div>' +
+      '<p class="pc-notes"></p></div>';
+    if (p.cover) { var im = d.querySelector(".pc-cover"); im.src = p.cover; im.alt = "Cover of " + p.title + (p.by ? " by " + p.by : ""); }
+    d.querySelector(".pc-title").textContent = p.title;
+    d.querySelector(".pc-by").textContent = p.by || "";
+    var dt = p.date ? new Date(p.date + "T12:00:00") : null;
+    d.querySelector(".pc-date").textContent = dt ? dt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : (p.year || "");
+    d.querySelector(".pc-len").textContent = mmss(p.seconds);
+    if (p.notes) d.querySelector(".pc-notes").textContent = p.notes; else d.querySelector(".pc-notes").remove();
+    var label = p.title + (p.by ? " · " + p.by : "");
+    d.querySelector(".pb").setAttribute("aria-label", "Play " + label);
+    phost.appendChild(d);
+    var card = { el: d, s: p, cv: d.querySelector("canvas") };
+    pieceCards.push(card);
+    d.querySelector(".pb").addEventListener("click", function () { play(p.src, label, card, false); });
+    card.cv.addEventListener("click", function (e) {                   // a click on the waveform plays from there
+      var f = (e.clientX - card.cv.getBoundingClientRect().left) / card.cv.clientWidth;
+      if (current.owner !== card || !playing()) play(p.src, label, card, false);
+      var go = function () { try { player.currentTime = f * (player.duration || p.seconds); } catch (x) {} };
+      if (player.readyState >= 1) go(); else player.addEventListener("loadedmetadata", go, { once: true });
+    });
+  });
+  function paintPieces() {
+    pieceCards.forEach(function (c) {
+      var on = current.owner === c && playing();
+      if (c.el.classList.contains("on") !== on) c.el.classList.toggle("on", on);
+      var pbt = on ? (isLoading() ? "…" : "❚❚") : "▶", pbe = c.el.querySelector(".pb");
+      if (pbe.textContent !== pbt) pbe.textContent = pbt;
+      var prog = current.owner === c && player.duration ? player.currentTime / player.duration : 0;
+      if (on || c.lastProg !== prog || !c.painted) {
+        drawPeaks(c.cv, c.s.peaks, prog); c.lastProg = prog; c.painted = true;
+        c.el.querySelector(".pc-at").textContent = mmss(current.owner === c ? player.currentTime : 0);
+      }
+    });
+  }
+  window.addEventListener("resize", function () { pieceCards.forEach(function (c) { c.painted = false; }); paintPieces(); });
 
   // Lookback's mix, step by step
   var lbHost = document.getElementById("lookback"), lbBtns = [];

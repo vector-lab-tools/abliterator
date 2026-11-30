@@ -17,8 +17,8 @@
   <meta property="og:url" content="https://vector-lab-tools.github.io/abliterator/">
   <meta property="og:image" content="https://vector-lab-tools.github.io/abliterator/img/share.png">
   <script>(function(){try{var t=localStorage.getItem('abl-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="style.css?v=c40f464e">
-  <link rel="stylesheet" href="audio.css?v=75a41c3f">
+  <link rel="stylesheet" href="style.css?v=fe8a2e95">
+  <link rel="stylesheet" href="audio.css?v=5b3d1358">
 </head>
 <body>
 <!-- Written by hand. Copyright (C) 2026 David M. Berry. SPDX-License-Identifier: GPL-3.0-or-later -->
@@ -118,12 +118,15 @@
   <section class="section wrap reveal" id="listen">
     <span class="num">02</span>
     <h2>Listen</h2>
-    <p>Sounds saved from the instrument on this machine, made while it was being built. On each card are the preset, its prompt, the seed and any model-layer units. What you hear is the model's output before the effects, although the instrument now saves a sound as it was heard, after them. The scope and the spectrum above the cards follow whatever is playing. Where the browser allows it, as Chrome and Firefox do, this is your browser's own analysis of the sound; elsewhere it is a waveform and spectrogram drawn when the site was built. Every sound here is a recording. This is because a web page cannot run the model, which plays live only in the instrument on a Mac with Apple silicon.</p>
+    <p>Tracks made with the instrument, played and recorded live, newest first, and below them short sounds saved from it on this machine while it was being built. Click a track's waveform to listen from there. On each sound's card are the preset, its prompt, the seed and any model-layer units. What you hear is the model's output before the effects, although the instrument now saves a sound as it was heard, after them. The scope and the spectrum above the cards follow whatever is playing. Where the browser allows it, as Chrome and Firefox do, this is your browser's own analysis of the sound; elsewhere it is a waveform and spectrogram drawn when the site was built. Every sound here is a recording. This is because a web page cannot run the model, which plays live only in the instrument on a Mac with Apple silicon.</p>
     <div class="scope-deck" id="scope-deck">
       <canvas id="live-scope" aria-label="Oscilloscope of the sound playing"></canvas>
       <canvas id="live-spec" aria-label="Spectrum of the sound playing"></canvas>
       <div class="scope-label"><span id="now-playing">nothing playing</span><span class="raw">scope · spectrum, 40 Hz to 20 kHz</span></div>
     </div>
+    <h3 class="listen-h">Recently dropped tracks</h3>
+    <div class="pieces" id="pieces"></div>
+    <h3 class="listen-h">Example sounds</h3>
     <div class="sounds" id="sounds"></div>
     <p class="viz-cap" style="margin-top:0.6rem">Magenta RT 2 small, 8-bit MLX, 48 kHz stereo, on an Apple M5 with 24 GB. The model writes quietly (−28 to −41 dBFS), so for this page each sound is raised to about −20 dBFS with a limiter, and every sweep render in the figures below by the same 12 dB. MP3 at 160 kbit/s; the instrument saves WAV.</p>
   </section>
@@ -450,6 +453,7 @@
 <audio id="player" preload="none"></audio>
 <script src="spec-index.js?v=389787bb"></script>
 <script src="media.js?v=e1db11f7"></script>
-<script src="site.js?v=f8f63539"></script>
+<script src="pieces-media.js?v=a549e8ca"></script>
+<script src="site.js?v=4cbea7ee"></script>
 </body>
 </html>

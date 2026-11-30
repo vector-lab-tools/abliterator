@@ -261,6 +261,59 @@ def spectrograms():
     print(f"{len(index)} spectrograms", file=sys.stderr)
 
 
+def pieces():
+    """The finished pieces in docs/pieces.json (written by hand: id, title, by, year, file, and notes if wanted): for each, its
+    length, waveform peaks and a spectrogram picture (docs/spec/piece-<id>.webp, at most 1600 columns, in the
+    page's colours), into docs/pieces-media.js. The MP3s are used as they are."""
+    import tempfile
+    src = json.loads((DOCS / "pieces.json").read_text())
+    lut = np.zeros((256, 3), np.uint8)
+    for v in range(256):
+        t = v / 255
+        i = next(k for k in range(1, len(SP_STOPS)) if t <= SP_STOPS[k][0] or k == len(SP_STOPS) - 1)
+        (t0, c0), (t1, c1) = SP_STOPS[i - 1], SP_STOPS[i]
+        k = min(1.0, max(0.0, (t - t0) / (t1 - t0)))
+        lut[v] = [round(c0[j] + k * (c1[j] - c0[j])) for j in range(3)]
+    sr = 48000
+    win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(SP_N) / (SP_N - 1))
+    ws = win.sum()
+    edges = SP_FLO * (SP_FHI / SP_FLO) ** (np.arange(SP_ROWS + 1) / SP_ROWS)
+    lo = np.maximum(1, np.floor(edges[:-1] / sr * SP_N)).astype(int)
+    hi = np.minimum(np.maximum(np.floor(edges[:-1] / sr * SP_N).astype(int) + 1, np.ceil(edges[1:] / sr * SP_N).astype(int)), SP_N // 2)
+    out = []
+    for p in src:
+        f = DOCS / p["file"]
+        if not f.exists():
+            print(f"missing {f}", file=sys.stderr)
+            continue
+        raw = subprocess.run([FFMPEG, "-loglevel", "error", "-i", str(f), "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"],
+                             check=True, capture_output=True).stdout
+        x = np.frombuffer(raw, np.float32).astype(np.float64)
+        n = 600
+        k = max(1, len(x) // n)
+        pk = np.abs(x[: k * n].reshape(n, k)).max(axis=1)
+        hop = max(SP_HOP, (len(x) - SP_N) // 1600 + 1)                  # a long piece in at most 1600 columns
+        frames = max(1, (len(x) - SP_N) // hop + 1)
+        cols = []
+        for a in range(0, frames, 256):                                  # in blocks, so memory stays small
+            idx = np.arange(SP_N)[None, :] + hop * np.arange(a, min(frames, a + 256))[:, None]
+            X = np.fft.rfft(x[np.minimum(idx, len(x) - 1)] * win, axis=1)[:, : SP_N // 2]
+            P = (X.real ** 2 + X.imag ** 2) * 4 / ws ** 2
+            cols.append(np.stack([P[:, a2:b2].max(axis=1) for a2, b2 in zip(lo, hi)], axis=1))
+        m = np.concatenate(cols)
+        v = np.clip((10 * np.log10(m + 1e-14) - (SP_TOP - SP_RANGE)) / SP_RANGE * 255, 0, 255).astype(np.uint8)
+        img = lut[v.T[::-1]]
+        (DOCS / "spec").mkdir(exist_ok=True)
+        with tempfile.NamedTemporaryFile(suffix=".png") as tmp:
+            _png(tmp.name, np.ascontiguousarray(img))
+            subprocess.run(["cwebp", "-quiet", "-q", "88", tmp.name, "-o", str(DOCS / "spec" / f"piece-{p['id']}.webp")], check=True)
+        out.append({**p, "src": p["file"], "seconds": round(len(x) / sr, 2), "peaks": [round(float(q), 3) for q in pk],
+                    "spec": {"img": f"spec/piece-{p['id']}.webp", "frames": frames, "seconds": round(len(x) / sr, 3)}})
+    (DOCS / "pieces-media.js").write_text("// Made by bench/site_media.py --pieces-only from docs/pieces.json. Do not edit by hand.\n"
+                                          "window.PIECES = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    print(f"{len(out)} pieces", file=sys.stderr)
+
+
 def units_params_only():
     """Refreshes each unit's settings in docs/units-media.js (example line, placements, parameters with this host's
     defaults, measured ranges and ⚠ marks) from the instrument's catalogue, keeping the sweeps and their clips."""
@@ -288,7 +341,11 @@ def main():
     a.add_argument("--design-only", action="store_true")
     a.add_argument("--spectrograms-only", action="store_true")
     a.add_argument("--params-only", action="store_true", help="refresh the units' settings in units-media.js, keeping the sweeps")
+    a.add_argument("--pieces-only", action="store_true", help="the pieces in docs/pieces.json, into docs/pieces-media.js")
     args = a.parse_args()
+    if args.pieces_only:
+        pieces()
+        return
     if args.params_only:
         units_params_only()
         return

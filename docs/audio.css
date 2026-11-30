@@ -19,6 +19,37 @@
 @media (max-width: 640px) { .scope-deck { grid-template-columns: 1fr; } .scope-deck canvas + canvas { border-left: 0; border-top: 1px solid var(--line-soft); } }
 
 /* the sound cards */
+/* the tracks, above the sounds: cover art, then the names, date and waveform, as on a track page */
+.pieces { display: grid; gap: 0.9rem; margin: 0 0 1.4rem; }
+.piece { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 1rem; align-items: start; padding: 0.85rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.piece.on { border-color: var(--accent); box-shadow: var(--glow); }
+.piece .pc-cover { width: 168px; height: 168px; object-fit: cover; border-radius: 4px; display: block; }
+.piece .pc-main { min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.piece .pc-top { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; }
+.piece .pb { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--accent); color: var(--bg);
+  font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.piece .pb:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.piece .pc-names { min-width: 0; display: flex; flex-direction: column; }
+.piece .pc-by { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim); }
+.piece .pc-title { font-size: 1.2rem; color: var(--bright); font-weight: 600; line-height: 1.25; }
+.piece .pc-date { font-family: var(--mono); font-size: 0.66rem; color: var(--ink-dim); align-self: start; white-space: nowrap; }
+.piece .pc-wave { position: relative; }
+.piece canvas { width: 100%; height: 72px; display: block; cursor: pointer; }
+.piece .pc-at, .piece .pc-len { position: absolute; bottom: 4px; font-family: var(--mono); font-size: 0.62rem; padding: 0 4px; border-radius: 2px;
+  background: var(--bg); color: var(--ink); opacity: 0.85; pointer-events: none; }
+.piece .pc-at { left: 0; color: var(--accent); }
+.piece .pc-len { right: 0; }
+.piece .pc-notes { margin: 0; font-size: 0.86rem; color: var(--ink); }
+@media (max-width: 560px) {
+  .piece { grid-template-columns: 92px minmax(0, 1fr); gap: 0.7rem; }
+  .piece .pc-cover { width: 92px; height: 92px; }
+  .piece .pc-top { grid-template-columns: 40px minmax(0, 1fr); }
+  .piece .pb { width: 40px; height: 40px; }
+  .piece .pc-date { display: none; }
+  .piece canvas { height: 56px; }
+}
+.listen-h { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 1.2rem 0 0.6rem; }
 .sounds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0.9rem; }
 .snd { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0.2rem 0.75rem; align-items: center; padding: 0.75rem 0.85rem 0.7rem;
   border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; text-align: left; color: var(--ink); font: inherit; width: 100%; }

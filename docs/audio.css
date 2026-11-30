@@ -19,13 +19,6 @@
 @media (max-width: 640px) { .scope-deck { grid-template-columns: 1fr; } .scope-deck canvas + canvas { border-left: 0; border-top: 1px solid var(--line-soft); } }
 
 /* the sound cards */
-/* the deck's Wave and Bars switch, in its label row */
-.deck-mode { display: inline-flex; gap: 2px; margin-left: auto; margin-right: 0.8rem; }
-.deck-mode button { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; cursor: pointer;
-  background: transparent; color: var(--ink-dim); border: 1px solid var(--line); border-radius: 3px; }
-.deck-mode button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-.deck-mode button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-
 /* the tracks, above the sounds: cover art, then the names, date and waveform, as on a track page */
 .pieces { display: grid; gap: 0.9rem; margin: 0 0 1.4rem; }
 .piece { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 1rem; align-items: start; padding: 0.85rem;

@@ -263,10 +263,7 @@
   // where the browser gives no copy of the sound (Safari), the deck shows the playing clip's
   // waveform and its spectrogram from the site's build, with a playhead
   var cannedImg = {};
-  // the scope as Wave (the sound's line) or Bars (the playing clip's waveform as bars, filled to the playhead),
-  // chosen on the deck and kept in this browser; without a copy of the sound (Safari) it is always Bars
-  var deckMode = "bars";                                     // Bars unless Wave was picked
-  try { deckMode = localStorage.getItem("abl-deck") === "wave" ? "wave" : "bars"; } catch (e) { /* private window */ }
+  // the scope as bars: the playing clip's waveform, filled to the playhead
   function drawScopeBars(t) {
     var acc = css("--accent"), dim = css("--fig-dim"), prog = player && player.duration && playing() ? player.currentTime / player.duration : 0;
     var c = fitCanvas(scopeCv), g = c.g, W = c.w, H = c.h;
@@ -299,26 +296,8 @@
   function drawDeck(t) {
     if (!scopeCv || !deckVis) return;
     if (!analyser && playing()) { drawCannedDeck(); return; }
-    var acc = css("--accent"), dim = css("--fig-dim"), line = css("--fig-line"), on = analyser && playing();
-    var c = fitCanvas(scopeCv), g = c.g, W = c.w, H = c.h, mid = H / 2;
-    if (deckMode === "bars") drawScopeBars(t); else {
-    g.clearRect(0, 0, W, H);
-    g.strokeStyle = line; g.lineWidth = 1;
-    for (var gx = 0; gx <= W; gx += W / 10) { g.beginPath(); g.moveTo(gx, 0); g.lineTo(gx, H); g.stroke(); }
-    for (var gy = 0; gy <= H; gy += H / 6) { g.beginPath(); g.moveTo(0, gy); g.lineTo(W, gy); g.stroke(); }
-    g.beginPath();
-    if (on) {
-      analyser.getFloatTimeDomainData(tbuf);
-      var start = 0; for (var i = 1; i < tbuf.length / 2; i++) if (tbuf[i - 1] < 0 && tbuf[i] >= 0) { start = i; break; }   // trigger on a rising zero
-      var span = Math.min(2048, tbuf.length - start), peak = 0.02;
-      for (i = 0; i < span; i++) peak = Math.max(peak, Math.abs(tbuf[start + i]));
-      var gain = Math.min(8, 0.8 / peak);
-      for (i = 0; i < span; i++) { var x = i / (span - 1) * W, y = mid - tbuf[start + i] * gain * (H * 0.45); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
-    } else {
-      for (var j = 0; j <= 200; j++) { var xx = j / 200 * W, yy = mid + (reduced ? 0 : Math.sin(j * 0.9 + t / 90) * 0.6 + Math.sin(j * 2.3 - t / 50) * 0.4); if (j) g.lineTo(xx, yy); else g.moveTo(xx, yy); }
-    }
-    g.strokeStyle = on ? acc : dim; g.lineWidth = on ? 1.6 : 1; g.stroke();
-    }
+    var acc = css("--accent"), dim = css("--fig-dim"), on = analyser && playing();
+    drawScopeBars(t);
     // the spectrum, 40 Hz to 20 kHz on a log axis
     var s = fitCanvas(specCv), h = s.g, SW = s.w, SH = s.h, nb = 72, bw = SW / nb;
     h.clearRect(0, 0, SW, SH);
@@ -342,18 +321,6 @@
     }
     h.globalAlpha = 1; h.fillStyle = dim; h.font = "9px " + css("--mono");
     [100, 1000, 10000].forEach(function (f) { var x = Math.log(f / 40) / Math.log(500) * SW; h.fillText(hz(f), x + 3, 11); h.fillRect(x, 0, 1, 14); });
-  }
-
-  var deckSw = document.getElementById("deck-mode");
-  if (deckSw) {
-    var paintSw = function () { deckSw.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.m === deckMode)); }); };
-    deckSw.addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      deckMode = b.dataset.m; paintSw();
-      try { localStorage.setItem("abl-deck", deckMode); } catch (x) { /* private window */ }
-      drawDeck(performance.now());
-    });
-    paintSw();
   }
 
   /* ---------- the sounds ---------- */

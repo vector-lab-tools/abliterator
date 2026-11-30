@@ -274,10 +274,64 @@
       h2.fillStyle = "#fff"; h2.fillRect(prog * SW, 0, 1.5, SH);
     }
   }
+  // the panel shows the spectrum as bars, or, after a click, as a spectrogram scrolling from right to left in the
+  // site's colours (40 Hz at the foot to 20 kHz at the top); the choice is kept in this browser
+  var deckView = "bars", gram = null, GRAM_LUT = null;
+  try { if (localStorage.getItem("abl-deck-view") === "gram") deckView = "gram"; } catch (e) { /* private window */ }
+  function gramLut() {
+    var st = [[0, [7, 9, 12]], [0.3, [32, 30, 92]], [0.55, [123, 47, 190]], [0.78, [227, 164, 60]], [1, [255, 248, 228]]], lut = new Uint8ClampedArray(256 * 3);
+    for (var v = 0; v < 256; v++) {
+      var x = v / 255, i = 1; while (i < st.length - 1 && x > st[i][0]) i++;
+      var a = st[i - 1], b = st[i], k = clamp((x - a[0]) / (b[0] - a[0]), 0, 1);
+      for (var c = 0; c < 3; c++) lut[v * 3 + c] = a[1][c] + k * (b[1][c] - a[1][c]);
+    }
+    return lut;
+  }
+  function drawGram(on) {
+    var s = fitCanvas(specCv), h = s.g, SW = s.w, SH = s.h, dim = css("--fig-dim");
+    if (!GRAM_LUT) GRAM_LUT = gramLut();
+    if (!gram || gram.width !== SW || gram.height !== SH) {
+      gram = document.createElement("canvas"); gram.width = SW; gram.height = SH;
+      var g0 = gram.getContext("2d"); g0.fillStyle = "#07090c"; g0.fillRect(0, 0, SW, SH);
+    }
+    var gg = gram.getContext("2d");
+    if (on) {
+      analyser.getFloatFrequencyData(fbuf);
+      var col = Math.max(1, Math.round(SW / 600)), sr = actx ? actx.sampleRate : 48000, bins = analyser.frequencyBinCount;
+      gg.drawImage(gram, -col, 0);
+      var img = gg.createImageData(col, SH);
+      for (var y = 0; y < SH; y++) {
+        var f0 = 40 * Math.pow(500, 1 - (y + 1) / SH), f1 = 40 * Math.pow(500, 1 - y / SH);
+        var k0 = Math.floor(f0 / (sr / 2) * bins), k1 = Math.max(k0 + 1, Math.ceil(f1 / (sr / 2) * bins)), m = -200;
+        for (var k = k0; k < k1 && k < bins; k++) m = Math.max(m, fbuf[k]);
+        var v = Math.round(clamp((m + 100) / 80, 0, 1) * 255);
+        for (var x = 0; x < col; x++) { var o = (y * col + x) * 4; img.data[o] = GRAM_LUT[v * 3]; img.data[o + 1] = GRAM_LUT[v * 3 + 1]; img.data[o + 2] = GRAM_LUT[v * 3 + 2]; img.data[o + 3] = 255; }
+      }
+      gg.putImageData(img, SW - col, 0);
+    }
+    h.drawImage(gram, 0, 0);
+    h.fillStyle = dim; h.font = "9px " + css("--mono");
+    [100, 1000, 10000].forEach(function (f) { var yy = (1 - Math.log(f / 40) / Math.log(500)) * SH; h.fillRect(0, yy, 10, 1); h.fillText(hz(f), 13, yy + 3); });
+  }
+  function deckLabel() {
+    var r = document.querySelector("#scope-deck .raw");
+    if (r) r.textContent = (deckView === "gram" ? "spectrogram" : "spectrum") + ", 40 Hz to 20 kHz · click for " + (deckView === "gram" ? "bars" : "spectrogram");
+  }
+  if (specCv) {
+    specCv.style.cursor = "pointer";
+    specCv.title = "Click to switch between the spectrum's bars and a spectrogram";
+    specCv.addEventListener("click", function () {
+      deckView = deckView === "gram" ? "bars" : "gram";
+      try { localStorage.setItem("abl-deck-view", deckView); } catch (e) { /* private window */ }
+      deckLabel(); drawDeck(performance.now());
+    });
+    deckLabel();
+  }
   function drawDeck(t) {
     if (!specCv || !deckVis) return;
     if (!analyser && playing()) { drawCannedDeck(); return; }
     var acc = css("--accent"), dim = css("--fig-dim"), on = analyser && playing();
+    if (deckView === "gram") { drawGram(on); return; }
     // the spectrum, 40 Hz to 20 kHz on a log axis
     var s = fitCanvas(specCv), h = s.g, SW = s.w, SH = s.h, nb = 72, bw = SW / nb;
     h.clearRect(0, 0, SW, SH);

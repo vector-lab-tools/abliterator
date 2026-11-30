@@ -896,9 +896,9 @@ function followFx() {
   }
   if (changed) { MOD.spec.routes = routes; sendMod(); drawTiles(); }
 }
-const FX_GROUPS = [["Space", ["reverb", "plate", "hall", "delay", "shimmer"]], ["Modulation", ["chorus", "phaser", "flanger", "tremolo", "pan"]], ["Tone", ["peq", "eq", "eq8", "filter", "tape", "resonator"]], ["Pitch and time", ["pitch", "freqshift", "freeze"]], ["Distortion", ["drive", "crush", "abliterated"]], ["Dynamics and stereo", ["compressor", "trim"]], ["Repair", ["declick"]]];
+const FX_GROUPS = [["Space", ["reverb", "plate", "hall", "delay", "shimmer"]], ["Modulation", ["chorus", "phaser", "flanger", "tremolo", "pan"]], ["Tone", ["peq", "eq", "filter", "tape", "resonator"]], ["Pitch and time", ["pitch", "freqshift", "freeze"]], ["Distortion", ["drive", "crush", "abliterated"]], ["Dynamics and stereo", ["compressor", "trim"]], ["Repair", ["declick"]]];
 const FX_WHAT = { phaser: "a chain of allpass filters swept by an LFO, with feedback", flanger: "a short delay swept by an LFO, with feedback", tremolo: "the level swung by an LFO", compressor: "turns the loud parts down above a threshold, by a ratio", resonator: "tuned comb filters that ring at a root note and a chord", freqshift: "moves every frequency up or down by the same number of hertz", pitch: "a delay-line pitch shifter with two crossfaded read heads", shimmer: "a reverb whose tail is pitch-shifted on each pass", freeze: "a spectral hold of the last moment of sound", trim: "gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter", abliterated: "heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer", reverb: "an eight-line feedback delay network", plate: "Dattorro's plate: a dense, bright tail", hall: "a larger network whose delays drift slowly at random",
-  delay: "repeats, with feedback and ping-pong", chorus: "a modulated short delay", drive: "saturation with a tone control", pan: "places the sound left or right, or swings it with an auto-pan", tape: "a tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss", eq: "three bands", eq8: "a low cut, six bands and a high cut", peq: "eight bands to drag over the live spectrum: cuts, shelves, bells and a notch", filter: "low-, high- or band-pass with resonance", crush: "fewer bits and a lower rate", declick: "redraws the few-sample bursts a unit can make the model write" };
+  delay: "repeats, with feedback and ping-pong", chorus: "a modulated short delay", drive: "saturation with a tone control", pan: "places the sound left or right, or swings it with an auto-pan", tape: "a tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss", eq: "three bands", eq8: "the earlier EQ 8: a low cut, six fixed bells and a high cut, kept so saved work plays as it did", peq: "eight bands to drag over the live spectrum: cuts, shelves, bells and a notch", filter: "low-, high- or band-pass with resonance", crush: "fewer bits and a lower rate", declick: "redraws the few-sample bursts a unit can make the model write" };
 function addFx(type, slot = PFX.slots.length) {
   if (PFX.slots.length >= PFX.max) return;
   PFX.slots.splice(slot, 0, { id: ++PFX.uid, type, on: true, params: fxDefaults(type) });
@@ -974,7 +974,7 @@ function fxGraph(type, p) {
   }
   return "";
 }
-// The Parametric EQ's card: the selected band's Freq, Gain and Q on the left; the response over the effect's own output
+// EQ 8's card (type "peq"): the selected band's Freq, Gain and Q on the left; the response over the effect's own output
 // spectrum in the middle, each band a numbered point to drag (across for frequency, up and down for gain; the wheel for
 // Q; a double click turns it on or off); Scale and Gain on the right; the eight bands' switches and types below.
 const PEQ_KINDS = [["LC48", "Low cut, 48 dB an octave"], ["LC12", "Low cut, 12 dB an octave"], ["LoSh", "Low shelf"], ["Bell", "Bell"], ["Notch", "Notch"], ["HiSh", "High shelf"], ["HC12", "High cut, 12 dB an octave"], ["HC48", "High cut, 48 dB an octave"]];
@@ -993,6 +993,16 @@ function peqBandDb(p, b, f) {
 function buildPeq(el, i, sl, T) {
   const id = fxId(sl), def = Object.fromEntries(T.params.map((q) => [q.key, q.default])), byKey = Object.fromEntries(T.params.map((q) => [q.key, q]));
   const P = () => ({ ...def, ...PFX.slots[i].params });
+  // as heard: each modulated param where its sources have it now (as the knobs' dots), within its range
+  const pre = `pfx:${i}:`, modded = () => MOD.spec.routes.some((r) => r.tgt.startsWith(pre));
+  const E = () => {
+    const p = P(); if (!modded()) return p;
+    const t = modTime(), q = { ...p };
+    for (const k of new Set(MOD.spec.routes.filter((r) => r.tgt.startsWith(pre)).map((r) => r.tgt.slice(pre.length)))) {
+      const b = byKey[k]; if (b) q[k] = Math.max(b.min, Math.min(b.max, effOf(pre + k, +p[k], t)));
+    }
+    return q;
+  };
   const put = (k, v) => { PFX.slots[i].params[k] = v; PFX.touched = Date.now(); flushFx(); draw(); paintBands(); side.forEach((x) => x.paint?.()); };
   el.classList.add("peq");
   el.querySelector(".fxg")?.remove(); el.querySelector(".fxb")?.remove();
@@ -1040,7 +1050,7 @@ function buildPeq(el, i, sl, T) {
     if (!cv.isConnected) return;
     const d = devicePixelRatio || 1, W = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const g = cv.getContext("2d"), p = P(), fs = Math.round(9 * d);
+    const g = cv.getContext("2d"), p = E(), p0 = P(), fs = Math.round(9 * d);
     g.clearRect(0, 0, W, H); g.fillStyle = "#0b0d11"; g.fillRect(0, 0, W, H);
     const tgt = PFX.leds[id]?.spec;
     if (tgt) shown.spec = shown.spec ? shown.spec.map((v, k) => v * 0.6 + tgt[k] * 0.4) : tgt.slice();
@@ -1063,6 +1073,10 @@ function buildPeq(el, i, sl, T) {
     for (let b = 1; b <= 8; b++) {                               // the points
       const k = +p[`b${b}type`], on = !!+p[`b${b}on`], gainy = k === 2 || k === 3 || k === 5;
       const x = X(+p[`b${b}freq`], W), y = Y(gainy ? +p[`b${b}gain`] * (+p.scale) / 100 : 0, H), r = 7 * d;
+      const x0 = X(+p0[`b${b}freq`], W), y0 = Y(gainy ? +p0[`b${b}gain`] * (+p0.scale) / 100 : 0, H);
+      if (Math.hypot(x - x0, y - y0) > 1.5 * d) {                // modulated: a faint ring where the knobs set it
+        g.beginPath(); g.arc(x0, y0, r, 0, 2 * Math.PI); g.strokeStyle = "rgba(227,164,60,0.35)"; g.lineWidth = 1 * d; g.stroke();
+      }
       g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI);
       if (b === sel) { g.fillStyle = on ? "#e3a43c" : "#6b5427"; g.fill(); } else { g.fillStyle = "#0b0d11"; g.fill(); g.strokeStyle = on ? "#e3a43c" : "#5a606c"; g.lineWidth = 1.5 * d; g.stroke(); g.lineWidth = 1; }
       g.fillStyle = b === sel ? "#14161b" : on ? "#e3a43c" : "#7a808c"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `600 ${fs}px ui-monospace, Menlo, monospace`;
@@ -1100,6 +1114,7 @@ function buildPeq(el, i, sl, T) {
   }, { passive: false });
   cv.title = "Drag a point: across for frequency, up and down for gain. The wheel over a point sets its Q; a double click turns its band on or off.";
   PFX.leds[id] = PFX.leds[id] || {}; PFX.leds[id].peq = { draw };
+  MODKNOBS.add({ get isConnected() { return cv.isConnected; }, paint: draw, paintMod: () => { if (modded()) draw(); } });   // moves with its modulation
   sideKnobs(); paintBands();
   requestAnimationFrame(draw);
   PFX.ctl.push({ paint: () => { draw(); paintBands(); } });
@@ -1932,7 +1947,7 @@ const FX_HELP = {
   eq: { at: "each", how: "Three RBJ biquads: a low shelf at 200 Hz, a bell at the frequency you set, and a high shelf at 5 kHz. It draws its response curve.",
     p: { low: "the shelf below 200 Hz, cut or boost", mid: "the bell, cut or boost", freq: "the bell's centre", high: "the shelf above 5 kHz, cut or boost" } },
   peq: { at: "peq", how: "Eight bands, each switched on with its numbered button and given a type below the display: a low or high cut at 48 dB an octave (eight-pole Butterworth) or 12 dB (one pole pair, with the band's Q as its resonance), a low or high shelf, a bell, or a notch. Drag a band's point across the display for its frequency and up or down for its gain; the wheel over a point sets its Q, and a double click turns the band on or off. The selected band's Freq, Gain and Q are the knobs on the left. Scale multiplies every band's gain (100% as set, 0% flat, 200% doubled), and Gain sets the output. Behind the curve is the spectrum of what the EQ puts out, measured as it plays, so you can see where the mix is thin, such as missing highs, and correct it.", "p": { scale: "every band's gain together: 100% as set, 0% flat, 200% doubled", gain: "the output level, -24 to +12 dB" } },
-  eq8: { at: "eq8", how: "A Butterworth low cut, six bells at fixed centres (60 Hz, 150 Hz, 400 Hz, 1 kHz, 2.5 kHz and 6 kHz, each about 1.2 octaves wide) and a Butterworth high cut. It draws its response curve.",
+  eq8: { at: "eq8", how: "The earlier EQ 8, no longer on the add menu and kept so clips and sessions made with it play as they did. A Butterworth low cut, six bells at fixed centres (60 Hz, 150 Hz, 400 Hz, 1 kHz, 2.5 kHz and 6 kHz, each about 1.2 octaves wide) and a Butterworth high cut. It draws its response curve.",
     p: { lowcut: "everything below this falls away", b60: "the bell at 60 Hz", b150: "the bell at 150 Hz", b400: "the bell at 400 Hz", b1k: "the bell at 1 kHz", b2k5: "the bell at 2.5 kHz", b6k: "the bell at 6 kHz", highcut: "everything above this falls away", slope: "how steep the cuts are, 12 or 24 dB an octave" } },
   filter: { at: "each", how: "One RBJ biquad, low-pass, high-pass or band-pass. It draws its response curve.",
     p: { mode: "low-pass, high-pass or band-pass", cutoff: "where it acts", res: "how sharp the peak at the cutoff is (Q)" } },

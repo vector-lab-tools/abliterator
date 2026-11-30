@@ -81,7 +81,7 @@ TYPES: Dict[str, Dict[str, Any]] = {
                                            ("mix", "Mix", 0.0, 1.0, 1.0, "lin", "")]},
     "eq": {"label": "EQ", "params": [("low", "Low", -12.0, 12.0, 0.0, "lin", "dB"), ("mid", "Mid", -12.0, 12.0, 0.0, "lin", "dB"),
                                      ("freq", "Mid freq", 200.0, 5000.0, 1000.0, "log", "Hz"), ("high", "High", -12.0, 12.0, 0.0, "lin", "dB")]},
-    "eq8": {"label": "EQ 8", "params": [("lowcut", "Low cut", 20.0, 2000.0, 20.0, "log", "Hz")]
+    "eq8": {"label": "EQ 8 classic", "params": [("lowcut", "Low cut", 20.0, 2000.0, 20.0, "log", "Hz")]
             + [(k, l, -15.0, 15.0, 0.0, "lin", "dB") for k, l in EQ8_BANDS]
             + [("highcut", "High cut", 1000.0, 20000.0, 20000.0, "log", "Hz"), ("slope", "Slope", 0.0, 1.0, 1.0, "choice:12 dB,24 dB", "")]},
     "filter": {"label": "Filter", "params": [("mode", "Mode", 0.0, 2.0, 0.0, "choice:LP,HP,BP", ""), ("cutoff", "Cutoff", 40.0, 18000.0, 2000.0, "log", "Hz"),
@@ -1159,7 +1159,7 @@ class Rack:
         """For the page, per effect in the chain: Drive's and Tape's peak drive into the curve since last
         read (above 1 it bends, above 3 it is flat at the top); Pan's position now, -1 left to 1 right; the
         Compressor's largest gain reduction since last read, in dB; De-click's bursts redrawn since it was
-        added; the Parametric EQ's output spectrum (96 bands, 20 Hz to 20 kHz, dB). Reading resets the peak and the reduction."""
+        added; EQ 8's output spectrum (96 bands, 20 Hz to 20 kHz, dB). Reading resets the peak and the reduction."""
         out = []
         for s, f in zip(self.slots, self.fx):
             r: Dict[str, Any] = {"id": s.get("id"), "type": s["type"]}

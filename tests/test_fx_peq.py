@@ -1,7 +1,7 @@
 # Abliterator
 # Copyright (C) 2026 David M. Berry
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Parametric EQ: flat by default, each band type doing what it says, Scale and Gain, the same output whatever
+"""EQ 8 (type peq, the parametric EQ): flat by default, each band type doing what it says, Scale and Gain, the same output whatever
 the block size, and a spectrum reading of what it puts out."""
 import numpy as np
 import pytest

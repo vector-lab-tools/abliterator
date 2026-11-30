@@ -2,7 +2,7 @@
 # Copyright (C) 2026 David M. Berry
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-Parametric EQ: eight bands, each switched on or off, with a type (low cut 48 or 12 dB an octave, low shelf, bell,
+EQ 8 (type "peq", a parametric EQ): eight bands, each switched on or off, with a type (low cut 48 or 12 dB an octave, low shelf, bell,
 notch, high shelf, high cut 12 or 48 dB), a frequency, a gain and a Q; Scale multiplies every band's gain (100% as
 set, 0% flat, 200% doubled); Gain sets the output. The bands are RBJ biquads (postfx._biquad); a 48 dB cut is four
 Butterworth sections (eighth order), and a 12 dB cut one section whose Q is the band's. Every band keeps four
@@ -103,7 +103,7 @@ def reading(f: ParamEQ) -> Dict[str, Any]:
     return {"spec": [round(float(v), 1) for v in f.spec]}
 
 
-TYPES_NEW = {"peq": {"label": "Parametric EQ", "params": PARAMS}}
+TYPES_NEW = {"peq": {"label": "EQ 8", "params": PARAMS}}
 CLASSES_NEW = {"peq": ParamEQ}
 JUMPS_NEW = {"peq": {f"b{i}type" for i in range(1, 9)} | {f"b{i}on" for i in range(1, 9)}}
 

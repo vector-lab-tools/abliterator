@@ -842,7 +842,7 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 .fxs { --fxc: #3fb6d9; display: flex; flex-direction: column; min-width: 0; background: #20242b; border: 1px solid #2c303a; border-radius: 8px; padding: 6px 8px 7px; }
 .fxs.tone { --fxc: #f3a33b; }
 .fxs.off > :not(.fxh) { opacity: .38; }
-/* the Parametric EQ's card: knobs, a display with its bands, knobs */
+/* EQ 8's card (type peq): knobs, a display with its bands, knobs */
 .fxs.peq { min-width: 560px; }
 .peq-body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: start; margin-top: 4px; }
 .peq-l, .peq-r { display: flex; flex-direction: column; gap: 2px; align-items: center; }

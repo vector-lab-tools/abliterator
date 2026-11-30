@@ -4085,6 +4085,155 @@
      "broken": 0
     }
    }
+  ],
+  "peq": [
+   {
+    "name": "Air Lift",
+    "params": {
+     "b4type": 5,
+     "b4freq": 10000.0,
+     "b4gain": 4.0,
+     "b4q": 0.71
+    },
+    "tip": "A high shelf from 10 kHz up 4 dB: air on a dull mix",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 1.14,
+     "level_mean": -0.13,
+     "centroid_mean_pct": 7.7,
+     "side_mid_mean": 0.41,
+     "lr_mean": -0.0,
+     "swing_mean": 0.01,
+     "gap_mean": -0.04,
+     "rms_max": -19.98,
+     "peak_max": 0.583,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Mix Sparkle",
+    "params": {
+     "b2freq": 300.0,
+     "b2gain": -2.0,
+     "b2q": 1.0,
+     "b4type": 5,
+     "b4freq": 6000.0,
+     "b4gain": 3.0
+    },
+    "tip": "300 Hz down 2 dB, a shelf from 6 kHz up 3 dB",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 1.46,
+     "level_mean": -0.71,
+     "centroid_mean_pct": 3.0,
+     "side_mid_mean": 0.21,
+     "lr_mean": -0.01,
+     "swing_mean": 0.0,
+     "gap_mean": -0.15,
+     "rms_max": -20.16,
+     "peak_max": 0.555,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Clean Low End",
+    "params": {
+     "b1type": 0,
+     "b1freq": 40.0,
+     "b2freq": 250.0,
+     "b2gain": -3.0,
+     "b2q": 1.4
+    },
+    "tip": "Rumble below 40 Hz cut, 250 Hz down 3 dB",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 0.82,
+     "level_mean": -1.08,
+     "centroid_mean_pct": 0.1,
+     "side_mid_mean": 0.12,
+     "lr_mean": -0.01,
+     "swing_mean": 0.0,
+     "gap_mean": -0.44,
+     "rms_max": -20.3,
+     "peak_max": 0.491,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Warm Low",
+    "params": {
+     "b2type": 2,
+     "b2freq": 150.0,
+     "b2gain": 3.0,
+     "b8on": 1,
+     "b8type": 6,
+     "b8freq": 14000.0
+    },
+    "tip": "A low shelf from 150 Hz up 3 dB, the top rolled off from 14 kHz",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 2.49,
+     "level_mean": 1.74,
+     "centroid_mean_pct": -11.1,
+     "side_mid_mean": -0.81,
+     "lr_mean": -0.01,
+     "swing_mean": -0.03,
+     "gap_mean": -0.41,
+     "rms_max": -17.36,
+     "peak_max": 0.674,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Presence",
+    "params": {
+     "b3freq": 3000.0,
+     "b3gain": 3.0,
+     "b3q": 1.0
+    },
+    "tip": "3 kHz up 3 dB: leads and voices forward",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 0.88,
+     "level_mean": -0.11,
+     "centroid_mean_pct": 5.0,
+     "side_mid_mean": 0.14,
+     "lr_mean": -0.0,
+     "swing_mean": 0.0,
+     "gap_mean": -0.01,
+     "rms_max": -19.98,
+     "peak_max": 0.549,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Soft Top",
+    "params": {
+     "b8on": 1,
+     "b8type": 6,
+     "b8freq": 8000.0
+    },
+    "tip": "The top rolled off from 8 kHz at 12 dB an octave",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 5.67,
+     "level_mean": -0.13,
+     "centroid_mean_pct": -0.8,
+     "side_mid_mean": -0.74,
+     "lr_mean": 0.0,
+     "swing_mean": -0.02,
+     "gap_mean": -0.05,
+     "rms_max": -20.02,
+     "peak_max": 0.493,
+     "heard_on": 11,
+     "broken": 0
+    }
+   }
   ]
  }
 }

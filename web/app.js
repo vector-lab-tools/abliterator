@@ -301,7 +301,7 @@ function menu(anchor, items, cls = "") {
       return;
     }
     const ck = "check" in it;
-    const b = h(`<button role="${ck ? "menuitemcheckbox" : "menuitem"}"${ck ? ` aria-checked="${!!it.check}"` : ""}>${ck ? `<i class="am-ck">${it.check ? "✓" : ""}</i>` : ""}<b>${esc(it.label)}</b>${it.sub ? `<span>${esc(it.sub)}</span>` : ""}</button>`);
+    const b = h(`<button role="${ck ? "menuitemcheckbox" : "menuitem"}"${ck ? ` aria-checked="${!!it.check}"` : ""}>${ck ? `<i class="am-ck">${it.check ? "✓" : ""}</i>` : ""}${it.icon ? `<i class="am-ic">${it.icon}</i>` : ""}<b>${esc(it.label)}</b>${it.sub ? `<span>${esc(it.sub)}</span>` : ""}</button>`);
     if (it.title) b.title = it.title;
     if (it.danger) b.classList.add("am-danger");
     b.disabled = !!it.disabled;
@@ -896,9 +896,9 @@ function followFx() {
   }
   if (changed) { MOD.spec.routes = routes; sendMod(); drawTiles(); }
 }
-const FX_GROUPS = [["Space", ["reverb", "plate", "hall", "delay", "shimmer"]], ["Modulation", ["chorus", "phaser", "flanger", "tremolo", "pan"]], ["Tone", ["eq", "eq8", "filter", "tape", "resonator"]], ["Pitch and time", ["pitch", "freqshift", "freeze"]], ["Distortion", ["drive", "crush", "abliterated"]], ["Dynamics and stereo", ["compressor", "trim"]], ["Repair", ["declick"]]];
+const FX_GROUPS = [["Space", ["reverb", "plate", "hall", "delay", "shimmer"]], ["Modulation", ["chorus", "phaser", "flanger", "tremolo", "pan"]], ["Tone", ["peq", "eq", "eq8", "filter", "tape", "resonator"]], ["Pitch and time", ["pitch", "freqshift", "freeze"]], ["Distortion", ["drive", "crush", "abliterated"]], ["Dynamics and stereo", ["compressor", "trim"]], ["Repair", ["declick"]]];
 const FX_WHAT = { phaser: "a chain of allpass filters swept by an LFO, with feedback", flanger: "a short delay swept by an LFO, with feedback", tremolo: "the level swung by an LFO", compressor: "turns the loud parts down above a threshold, by a ratio", resonator: "tuned comb filters that ring at a root note and a chord", freqshift: "moves every frequency up or down by the same number of hertz", pitch: "a delay-line pitch shifter with two crossfaded read heads", shimmer: "a reverb whose tail is pitch-shifted on each pass", freeze: "a spectral hold of the last moment of sound", trim: "gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter", abliterated: "heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer", reverb: "an eight-line feedback delay network", plate: "Dattorro's plate: a dense, bright tail", hall: "a larger network whose delays drift slowly at random",
-  delay: "repeats, with feedback and ping-pong", chorus: "a modulated short delay", drive: "saturation with a tone control", pan: "places the sound left or right, or swings it with an auto-pan", tape: "a tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss", eq: "three bands", eq8: "a low cut, six bands and a high cut", filter: "low-, high- or band-pass with resonance", crush: "fewer bits and a lower rate", declick: "redraws the few-sample bursts a unit can make the model write" };
+  delay: "repeats, with feedback and ping-pong", chorus: "a modulated short delay", drive: "saturation with a tone control", pan: "places the sound left or right, or swings it with an auto-pan", tape: "a tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss", eq: "three bands", eq8: "a low cut, six bands and a high cut", peq: "eight bands to drag over the live spectrum: cuts, shelves, bells and a notch", filter: "low-, high- or band-pass with resonance", crush: "fewer bits and a lower rate", declick: "redraws the few-sample bursts a unit can make the model write" };
 function addFx(type, slot = PFX.slots.length) {
   if (PFX.slots.length >= PFX.max) return;
   PFX.slots.splice(slot, 0, { id: ++PFX.uid, type, on: true, params: fxDefaults(type) });
@@ -944,6 +944,7 @@ function biquadDb(kind, f0, q, g, f) {
   else if (kind === "hp") { b = [(1 + cw) / 2, -(1 + cw), (1 + cw) / 2]; a = [1 + al, -2 * cw, 1 - al]; }
   else if (kind === "bp") { b = [al, 0, -al]; a = [1 + al, -2 * cw, 1 - al]; }
   else if (kind === "peak") { b = [1 + al * A, -2 * cw, 1 - al * A]; a = [1 + al / A, -2 * cw, 1 - al / A]; }
+  else if (kind === "notch") { b = [1, -2 * cw, 1]; a = [1 + al, -2 * cw, 1 - al]; }
   else { const s2 = 2 * Math.sqrt(A) * al, lo = kind === "lowshelf", sg = lo ? 1 : -1;
     b = [A * ((A + 1) - sg * (A - 1) * cw + s2), sg * 2 * A * ((A - 1) - sg * (A + 1) * cw), A * ((A + 1) - sg * (A - 1) * cw - s2)];
     a = [(A + 1) + sg * (A - 1) * cw + s2, -sg * 2 * ((A - 1) + sg * (A + 1) * cw), (A + 1) + sg * (A - 1) * cw - s2]; }
@@ -973,6 +974,136 @@ function fxGraph(type, p) {
   }
   return "";
 }
+// The Parametric EQ's card: the selected band's Freq, Gain and Q on the left; the response over the effect's own output
+// spectrum in the middle, each band a numbered point to drag (across for frequency, up and down for gain; the wheel for
+// Q; a double click turns it on or off); Scale and Gain on the right; the eight bands' switches and types below.
+const PEQ_KINDS = [["LC48", "Low cut, 48 dB an octave"], ["LC12", "Low cut, 12 dB an octave"], ["LoSh", "Low shelf"], ["Bell", "Bell"], ["Notch", "Notch"], ["HiSh", "High shelf"], ["HC12", "High cut, 12 dB an octave"], ["HC48", "High cut, 48 dB an octave"]];
+const PEQ_BW8 = [0.5098, 0.6013, 0.9, 2.5629];
+// each type's shape, drawn small, as on the band's button and in its menu (the page's own markup, not from a file)
+const PEQ_ICON = ["M2,11 L7,2 L22,2", "M2,10 C6,9 7,2 11,2 L22,2", "M2,3 L7,3 C10,3 11,8 14,8 L22,8", "M2,8 L7,8 C9,8 10,2 12,2 C14,2 15,8 17,8 L22,8",
+  "M2,4 L10,4 L12,11 L14,4 L22,4", "M2,8 L10,8 C13,8 14,3 17,3 L22,3", "M2,2 L13,2 C17,2 18,9 22,10", "M2,2 L17,2 L22,11"]
+  .map((d) => `<svg viewBox="0 0 24 12" width="24" height="12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+const PEQ = { sel: {}, view: {} };
+function peqBandDb(p, b, f) {
+  if (!+p[`b${b}on`]) return 0;
+  const k = +p[`b${b}type`], f0 = +p[`b${b}freq`], q = +p[`b${b}q`], g = +p[`b${b}gain`] * (+p.scale) / 100;
+  if (k === 0 || k === 7) return PEQ_BW8.reduce((a, bq) => a + biquadDb(k === 0 ? "hp" : "lp", f0, bq, 0, f), 0);
+  return biquadDb(["hp", "hp", "lowshelf", "peak", "notch", "highshelf", "lp", "lp"][k], f0, q, g, f);
+}
+function buildPeq(el, i, sl, T) {
+  const id = fxId(sl), def = Object.fromEntries(T.params.map((q) => [q.key, q.default])), byKey = Object.fromEntries(T.params.map((q) => [q.key, q]));
+  const P = () => ({ ...def, ...PFX.slots[i].params });
+  const put = (k, v) => { PFX.slots[i].params[k] = v; PFX.touched = Date.now(); flushFx(); draw(); paintBands(); side.forEach((x) => x.paint?.()); };
+  el.classList.add("peq");
+  el.querySelector(".fxg")?.remove(); el.querySelector(".fxb")?.remove();
+  const body = h(`<div class="peq-body"><div class="peq-l"></div><div class="peq-m"><canvas class="peq-cv"></canvas><div class="peq-bands"></div></div><div class="peq-r"></div></div>`);
+  el.querySelector(".fxk").replaceWith(body);
+  const cv = body.querySelector(".peq-cv"), left = body.querySelector(".peq-l"), right = body.querySelector(".peq-r"), bands = body.querySelector(".peq-bands");
+  let sel = PEQ.sel[id] || 1, side = [];
+  const hzFmt = (v) => (v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 1 : 2)}k` : `${v < 100 ? v.toFixed(1) : Math.round(v)}`);
+  function sideKnobs() {
+    left.innerHTML = ""; side = side.filter((x) => !x.band);
+    for (const [key, label, fmt] of [["freq", "Freq", (v) => `${hzFmt(v)} Hz`], ["gain", "Gain", (v) => `${v >= 0 ? "+" : ""}${v.toFixed(1)} dB`], ["q", "Q", (v) => v.toFixed(2)]]) {
+      const q = byKey[`b${sel}${key}`], tg = `pfx:${i}:${q.key}`;
+      MODTGT[tg] = { label: `${T.label} band ${sel} ${label}`, min: q.min, max: q.max, log: q.scale === "log" };
+      const k = knob({ label: `${label} ${sel}`, min: q.min, max: q.max, log: q.scale === "log", step: q.scale === "log" ? undefined : (q.max - q.min) / 300, reset: q.default, get: () => +P()[q.key], put: (v) => put(q.key, v), fmt, mod: tg });
+      k.band = true; left.appendChild(k); side.push(k); PFX.ctl.push(k);
+    }
+  }
+  for (const [key, label, fmt] of [["scale", "Scale", (v) => `${Math.round(v)}%`], ["gain", "Gain", (v) => `${v >= 0 ? "+" : ""}${v.toFixed(1)} dB`]]) {
+    const q = byKey[key], tg = `pfx:${i}:${key}`;
+    MODTGT[tg] = { label: `${T.label} ${label}`, min: q.min, max: q.max };
+    const k = knob({ label, min: q.min, max: q.max, int: q.scale === "int", step: q.scale === "int" ? 1 : (q.max - q.min) / 300, reset: q.default, get: () => +P()[key], put: (v) => put(key, v), fmt, mod: tg });
+    right.appendChild(k); side.push(k); PFX.ctl.push(k);
+  }
+  for (let b = 1; b <= 8; b++) {
+    const box = h(`<div class="peq-band"><button type="button" class="peq-shape" aria-haspopup="menu"></button><button type="button" class="peq-on" aria-label="Band ${b} on">${b}</button></div>`);
+    const se = box.querySelector(".peq-shape"), on = box.querySelector(".peq-on");
+    se.addEventListener("click", () => menu(se, [{ head: `Band ${b}` }, ...PEQ_KINDS.map(([, t], j) => ({ label: t, icon: PEQ_ICON[j], check: j === +P()[`b${b}type`], run: () => { put(`b${b}type`, j); pick(b); } }))]));
+    on.addEventListener("click", () => { put(`b${b}on`, +P()[`b${b}on`] ? 0 : 1); pick(b); });
+    bands.appendChild(box);
+  }
+  function paintBands() {
+    const p = P();
+    bands.querySelectorAll(".peq-band").forEach((box, j) => {
+      const b = j + 1, k = +p[`b${b}type`], sh = box.querySelector(".peq-shape");
+      if (sh.dataset.k !== String(k)) { sh.dataset.k = String(k); sh.innerHTML = `${PEQ_ICON[k]}<i>▾</i>`; sh.title = `Band ${b}: ${PEQ_KINDS[k][1]}`; sh.setAttribute("aria-label", sh.title); }
+      box.querySelector(".peq-on").setAttribute("aria-pressed", String(!!+p[`b${b}on`])); box.classList.toggle("sel", b === sel); box.classList.toggle("off", !+p[`b${b}on`]);
+    });
+  }
+  function pick(b) { sel = PEQ.sel[id] = b; sideKnobs(); paintBands(); draw(); }
+  // the display: 20 Hz to 20 kHz across, ±15 dB for the curve, the output spectrum behind it (−90 to 0 dB)
+  const X = (f, W) => Math.log(f / 20) / Math.log(1000) * W, F = (x, W) => 20 * 1000 ** (x / W);
+  const Y = (db, H) => H / 2 - db / 15 * (H / 2 - 8), DB = (y, H) => (H / 2 - y) / (H / 2 - 8) * 15;
+  const shown = PEQ.view[id] || (PEQ.view[id] = { spec: null });
+  function draw() {
+    if (!cv.isConnected) return;
+    const d = devicePixelRatio || 1, W = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext("2d"), p = P(), fs = Math.round(9 * d);
+    g.clearRect(0, 0, W, H); g.fillStyle = "#0b0d11"; g.fillRect(0, 0, W, H);
+    const tgt = PFX.leds[id]?.spec;
+    if (tgt) shown.spec = shown.spec ? shown.spec.map((v, k) => v * 0.6 + tgt[k] * 0.4) : tgt.slice();
+    if (shown.spec) {                                            // the output's spectrum, filled
+      const n = shown.spec.length; g.beginPath(); g.moveTo(0, H);
+      shown.spec.forEach((v, k) => g.lineTo((k + 0.5) / n * W, H - Math.max(0, Math.min(1, (v + 90) / 90)) * H));
+      g.lineTo(W, H); g.closePath(); g.fillStyle = "rgba(160,166,178,0.28)"; g.fill();
+    }
+    g.font = `${fs}px ui-monospace, Menlo, monospace`; g.fillStyle = "#5a606c"; g.strokeStyle = "#232730"; g.lineWidth = 1;
+    for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) { const x = Math.round(X(f, W)) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (const f of [100, 1000, 10000]) g.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, X(f, W) + 3 * d, H - 4 * d);
+    for (const db of [-12, -6, 6, 12]) { const y = Math.round(Y(db, H)) + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.fillText(`${db > 0 ? "+" : ""}${db}`, 3 * d, y - 2 * d); }
+    g.strokeStyle = "#3a404c"; g.beginPath(); g.moveTo(0, Math.round(Y(0, H)) + 0.5); g.lineTo(W, Math.round(Y(0, H)) + 0.5); g.stroke();
+    g.beginPath();                                               // the response, all bands together
+    for (let x = 0; x <= W; x += 2 * d) {
+      const f = F(x, W); let db = 0; for (let b = 1; b <= 8; b++) db += peqBandDb(p, b, f);
+      const y = Math.max(1, Math.min(H - 1, Y(db, H))); x ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.strokeStyle = "#6fc3df"; g.lineWidth = 2 * d; g.stroke(); g.lineWidth = 1;
+    for (let b = 1; b <= 8; b++) {                               // the points
+      const k = +p[`b${b}type`], on = !!+p[`b${b}on`], gainy = k === 2 || k === 3 || k === 5;
+      const x = X(+p[`b${b}freq`], W), y = Y(gainy ? +p[`b${b}gain`] * (+p.scale) / 100 : 0, H), r = 7 * d;
+      g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI);
+      if (b === sel) { g.fillStyle = on ? "#e3a43c" : "#6b5427"; g.fill(); } else { g.fillStyle = "#0b0d11"; g.fill(); g.strokeStyle = on ? "#e3a43c" : "#5a606c"; g.lineWidth = 1.5 * d; g.stroke(); g.lineWidth = 1; }
+      g.fillStyle = b === sel ? "#14161b" : on ? "#e3a43c" : "#7a808c"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `600 ${fs}px ui-monospace, Menlo, monospace`;
+      g.fillText(String(b), x, y + 0.5 * d); g.textAlign = "start"; g.textBaseline = "alphabetic"; g.font = `${fs}px ui-monospace, Menlo, monospace`;
+    }
+  }
+  const at = (e) => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; return [(e.clientX - r.left) * d, (e.clientY - r.top) * d, cv.width, cv.height]; };
+  function hit(e) {
+    const [x, y, W, H] = at(e), p = P(); let best = 0, bd = 1e9;
+    for (let b = 1; b <= 8; b++) {
+      const k = +p[`b${b}type`], gy = k === 2 || k === 3 || k === 5;
+      const dx = X(+p[`b${b}freq`], W) - x, dy = Y(gy ? +p[`b${b}gain`] * (+p.scale) / 100 : 0, H) - y, dd = dx * dx + dy * dy;
+      if (dd < bd) { bd = dd; best = b; }
+    }
+    return bd < (14 * (devicePixelRatio || 1)) ** 2 ? best : 0;
+  }
+  cv.addEventListener("pointerdown", (e) => {
+    const b = hit(e); if (!b) return;
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); pick(b);
+    const k = +P()[`b${b}type`], gy = k === 2 || k === 3 || k === 5, sc = Math.max(0.01, +P().scale / 100);
+    const move = (ev) => {
+      const [x, y, W, H] = at(ev);
+      PFX.slots[i].params[`b${b}freq`] = Math.max(20, Math.min(20000, F(Math.max(0, Math.min(W, x)), W)));
+      if (gy) PFX.slots[i].params[`b${b}gain`] = Math.max(-15, Math.min(15, Math.round(DB(y, H) / sc * 10) / 10));
+      PFX.touched = Date.now(); flushFx(); draw(); side.forEach((x2) => x2.paint?.());
+    };
+    const up = () => { cv.removeEventListener("pointermove", move); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up); };
+    cv.addEventListener("pointermove", move); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  });
+  cv.addEventListener("dblclick", (e) => { const b = hit(e); if (b) { put(`b${b}on`, +P()[`b${b}on`] ? 0 : 1); pick(b); } });
+  cv.addEventListener("wheel", (e) => {
+    const b = hit(e) || sel; e.preventDefault();
+    const q = +P()[`b${b}q`] * Math.exp(-e.deltaY * 0.002);
+    put(`b${b}q`, Math.max(0.1, Math.min(18, q))); pick(b);
+  }, { passive: false });
+  cv.title = "Drag a point: across for frequency, up and down for gain. The wheel over a point sets its Q; a double click turns its band on or off.";
+  PFX.leds[id] = PFX.leds[id] || {}; PFX.leds[id].peq = { draw };
+  sideKnobs(); paintBands();
+  requestAnimationFrame(draw);
+  PFX.ctl.push({ paint: () => { draw(); paintBands(); } });
+}
 const fxMenu = (btn, slot) => menu(btn, [{ where: whereIn(slot, PFX.slots.length, "effect") }, ...FX_GROUPS.flatMap(([title, ts]) => [{ head: title },
   ...ts.filter((t) => PFX.types[t]).map((t) => ({ label: PFX.types[t].label, sub: FX_WHAT[t] || "", run: () => addFx(t, slot) }))])]);
 function drawFx() {
@@ -997,6 +1128,7 @@ function drawFx() {
     selectable(el, `fx${i}:${sl.type}`, () => removeFx(sl, i));     // by place: the slots are rebuilt from the engine's state
     el.querySelector(".qhelp").addEventListener("click", (e) => { e.stopPropagation(); fxHelp(sl.type, e.currentTarget); });
     sortable(el, el.querySelector(".fxn"), row, i, (from, to) => { moved(PFX.slots, from, to); PFX.touched = Date.now(); flushFx(); drawFx(); });
+    if (sl.type === "peq") { buildPeq(el, i, sl, T); row.appendChild(el); return; }
     const svg = el.querySelector(".fxg svg");
     const params = () => { const o = {}; for (const q of T.params) o[q.key] = +(PFX.slots[i].params[q.key] ?? q.default); return o; };
     const paintG = () => { if (svg) svg.innerHTML = fxGraph(sl.type, params()); };
@@ -1065,6 +1197,7 @@ function paintFxLeds(s) {
   for (const r of (s.playing && s.stages && s.stages.fx) || []) if (r.id != null) by[r.id] = r;
   const now = Date.now();
   for (const [id, m] of Object.entries(PFX.leds || {})) {
+    if (m.peq) { m.spec = by[id]?.spec || null; m.peq.draw(); continue; }
     if (m.count) { if (by[id]?.fixed != null) m.count.textContent = by[id].fixed; continue; }
     if (m.pan) { m.pan.style.left = `${(((by[id]?.pos ?? 0) + 1) / 2 * 100).toFixed(1)}%`; continue; }
     if (m.gr) { const g = by[id]?.gr ?? 0; m.gr.forEach((c, j) => c.classList.toggle("on", g >= GR_CELLS[j])); m.grv.textContent = g >= 0.05 ? `−${g.toFixed(1)}` : "0.0"; continue; }
@@ -1798,6 +1931,7 @@ const FX_HELP = {
     p: { drive: "how hard the tape is driven, 1 to 16 times into the curve", wow: "slow pitch wobble, two slow sines at unrelated rates (about ±2% at 1)", flutter: "faster wobble near 7 Hz (about ±1.3% at 1)", noise: "tape hiss, from −84 to −50 dBFS", mix: "the tape against the dry sound, delayed to match so they do not comb", speed: "3.75, 7.5, 15 or 30 inches a second: the slower, the larger and lower the head bump and the earlier the treble falls" } },
   eq: { at: "each", how: "Three RBJ biquads: a low shelf at 200 Hz, a bell at the frequency you set, and a high shelf at 5 kHz. It draws its response curve.",
     p: { low: "the shelf below 200 Hz, cut or boost", mid: "the bell, cut or boost", freq: "the bell's centre", high: "the shelf above 5 kHz, cut or boost" } },
+  peq: { at: "peq", how: "Eight bands, each switched on with its numbered button and given a type below the display: a low or high cut at 48 dB an octave (eight-pole Butterworth) or 12 dB (one pole pair, with the band's Q as its resonance), a low or high shelf, a bell, or a notch. Drag a band's point across the display for its frequency and up or down for its gain; the wheel over a point sets its Q, and a double click turns the band on or off. The selected band's Freq, Gain and Q are the knobs on the left. Scale multiplies every band's gain (100% as set, 0% flat, 200% doubled), and Gain sets the output. Behind the curve is the spectrum of what the EQ puts out, measured as it plays, so you can see where the mix is thin, such as missing highs, and correct it.", "p": { scale: "every band's gain together: 100% as set, 0% flat, 200% doubled", gain: "the output level, -24 to +12 dB" } },
   eq8: { at: "eq8", how: "A Butterworth low cut, six bells at fixed centres (60 Hz, 150 Hz, 400 Hz, 1 kHz, 2.5 kHz and 6 kHz, each about 1.2 octaves wide) and a Butterworth high cut. It draws its response curve.",
     p: { lowcut: "everything below this falls away", b60: "the bell at 60 Hz", b150: "the bell at 150 Hz", b400: "the bell at 400 Hz", b1k: "the bell at 1 kHz", b2k5: "the bell at 2.5 kHz", b6k: "the bell at 6 kHz", highcut: "everything above this falls away", slope: "how steep the cuts are, 12 or 24 dB an octave" } },
   filter: { at: "each", how: "One RBJ biquad, low-pass, high-pass or band-pass. It draws its response curve.",

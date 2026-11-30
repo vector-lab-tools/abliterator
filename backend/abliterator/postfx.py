@@ -1159,7 +1159,7 @@ class Rack:
         """For the page, per effect in the chain: Drive's and Tape's peak drive into the curve since last
         read (above 1 it bends, above 3 it is flat at the top); Pan's position now, -1 left to 1 right; the
         Compressor's largest gain reduction since last read, in dB; De-click's bursts redrawn since it was
-        added. Reading resets the peak and the reduction."""
+        added; the Parametric EQ's output spectrum (96 bands, 20 Hz to 20 kHz, dB). Reading resets the peak and the reduction."""
         out = []
         for s, f in zip(self.slots, self.fx):
             r: Dict[str, Any] = {"id": s.get("id"), "type": s["type"]}
@@ -1173,6 +1173,8 @@ class Rack:
                 f.gr = 0.0
             elif isinstance(f, Declicker):
                 r["fixed"] = f.dc.repaired
+            elif s["type"] == "peq":
+                r["spec"] = [round(float(v), 1) for v in f.spec]             # its output's spectrum, for the curve's backdrop
             out.append(r)
         return out
 
@@ -1272,4 +1274,4 @@ def _register(m) -> None:
     PRESETS.update({t: v for t, v in _file_presets().items() if t in m.TYPES_NEW})
 
 
-from . import fx_mod, fx_time, fx_tone  # noqa: E402,F401
+from . import fx_mod, fx_peq, fx_time, fx_tone  # noqa: E402,F401

@@ -125,7 +125,7 @@
   // elsewhere it shows the clip's spectrogram from the site's build with a playhead.
   var tapNode = null, tapTrack = null;
   function ensureCtx() {
-    if (!player || !document.getElementById("live-scope")) return;
+    if (!player || !document.getElementById("live-spec")) return;
     var cap = player.captureStream || player.mozCaptureStream;
     if (!cap) return;
     try {
@@ -258,32 +258,13 @@
   }
 
   // the live scope and spectrum over the sounds
-  var scopeCv = document.getElementById("live-scope"), specCv = document.getElementById("live-spec"), deckVis = false, peaksHold = [];
-  if (scopeCv) visibleObs(scopeCv, function (v) { deckVis = v; });
+  var specCv = document.getElementById("live-spec"), deckVis = false, peaksHold = [];
+  if (specCv) visibleObs(specCv, function (v) { deckVis = v; });
   // where the browser gives no copy of the sound (Safari), the deck shows the playing clip's
   // waveform and its spectrogram from the site's build, with a playhead
   var cannedImg = {};
-  // the scope as bars: the playing clip's waveform, filled to the playhead
-  function drawScopeBars(t) {
-    var acc = css("--accent"), dim = css("--fig-dim"), prog = player && player.duration && playing() ? player.currentTime / player.duration : 0;
-    var c = fitCanvas(scopeCv), g = c.g, W = c.w, H = c.h;
-    g.clearRect(0, 0, W, H);
-    var pk = playing() && current.owner && current.owner.s && current.owner.s.peaks;
-    if (pk) {
-      var mx = 0.001; pk.forEach(function (p) { mx = Math.max(mx, p); });
-      for (var i = 0; i < pk.length; i++) { var h = pk[i] / mx * (H - 10), on = i / pk.length < prog; g.fillStyle = on ? acc : dim; g.globalAlpha = on ? 0.95 : 0.5; g.fillRect(i * W / pk.length, (H - h) / 2, Math.max(1, W / pk.length - 1), h); }
-      g.globalAlpha = 1;
-      g.fillStyle = css("--bright"); g.fillRect(prog * W, 0, 1.5, H);
-    } else {                                                   // idle: a low row of bars, breathing unless motion is reduced
-      var n = 96;
-      g.fillStyle = dim; g.globalAlpha = 0.45;
-      for (var j = 0; j < n; j++) { var hh = 3 + (reduced ? 0 : 3 * (1 + Math.sin(j * 0.55 + (t || 0) / 300))); g.fillRect(j * W / n, (H - hh) / 2, Math.max(1, W / n - 1.5), hh); }
-      g.globalAlpha = 1;
-    }
-  }
   function drawCannedDeck() {
     var prog = player.duration ? player.currentTime / player.duration : 0;
-    drawScopeBars(0);
     var s2 = fitCanvas(specCv), h2 = s2.g, SW = s2.w, SH = s2.h, rec = window.SPECS && window.SPECS[current.src];
     h2.fillStyle = "#07090c"; h2.fillRect(0, 0, SW, SH);
     if (rec) {
@@ -294,10 +275,9 @@
     }
   }
   function drawDeck(t) {
-    if (!scopeCv || !deckVis) return;
+    if (!specCv || !deckVis) return;
     if (!analyser && playing()) { drawCannedDeck(); return; }
     var acc = css("--accent"), dim = css("--fig-dim"), on = analyser && playing();
-    drawScopeBars(t);
     // the spectrum, 40 Hz to 20 kHz on a log axis
     var s = fitCanvas(specCv), h = s.g, SW = s.w, SH = s.h, nb = 72, bw = SW / nb;
     h.clearRect(0, 0, SW, SH);

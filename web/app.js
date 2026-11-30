@@ -996,6 +996,8 @@ function peqBandDb(p, b, f) {
 function buildPeq(el, i, sl, T) {
   const id = fxId(sl), def = Object.fromEntries(T.params.map((q) => [q.key, q.default])), byKey = Object.fromEntries(T.params.map((q) => [q.key, q]));
   const P = () => ({ ...def, ...PFX.slots[i].params });
+  for (const q of T.params) if (q.scale === "log" || q.scale === "lin" || q.scale === "int")   // every band's knobs can be modulated, shown or not
+    MODTGT[`pfx:${i}:${q.key}`] = { label: `${T.label} ${q.label}`, min: q.min, max: q.max, log: q.scale === "log" };
   // as heard: each modulated param where its sources have it now (as the knobs' dots), within its range
   const pre = `pfx:${i}:`, modded = () => MOD.spec.routes.some((r) => r.tgt.startsWith(pre));
   const E = () => {

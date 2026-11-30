@@ -263,17 +263,30 @@
   // where the browser gives no copy of the sound (Safari), the deck shows the playing clip's
   // waveform and its spectrogram from the site's build, with a playhead
   var cannedImg = {};
-  function drawCannedDeck() {
-    var acc = css("--accent"), dim = css("--fig-dim"), prog = player.duration ? player.currentTime / player.duration : 0;
+  // the scope as Wave (the sound's line) or Bars (the playing clip's waveform as bars, filled to the playhead),
+  // chosen on the deck and kept in this browser; without a copy of the sound (Safari) it is always Bars
+  var deckMode = "wave";
+  try { deckMode = localStorage.getItem("abl-deck") === "bars" ? "bars" : "wave"; } catch (e) { /* private window */ }
+  function drawScopeBars(t) {
+    var acc = css("--accent"), dim = css("--fig-dim"), prog = player && player.duration && playing() ? player.currentTime / player.duration : 0;
     var c = fitCanvas(scopeCv), g = c.g, W = c.w, H = c.h;
     g.clearRect(0, 0, W, H);
-    var pk = current.owner && current.owner.s && current.owner.s.peaks;
+    var pk = playing() && current.owner && current.owner.s && current.owner.s.peaks;
     if (pk) {
       var mx = 0.001; pk.forEach(function (p) { mx = Math.max(mx, p); });
       for (var i = 0; i < pk.length; i++) { var h = pk[i] / mx * (H - 10), on = i / pk.length < prog; g.fillStyle = on ? acc : dim; g.globalAlpha = on ? 0.95 : 0.5; g.fillRect(i * W / pk.length, (H - h) / 2, Math.max(1, W / pk.length - 1), h); }
       g.globalAlpha = 1;
-    } else { g.strokeStyle = acc; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke(); }
-    g.fillStyle = "#fff"; g.fillRect(prog * W, 0, 1.5, H);
+      g.fillStyle = css("--bright"); g.fillRect(prog * W, 0, 1.5, H);
+    } else {                                                   // idle: a low row of bars, breathing unless motion is reduced
+      var n = 96;
+      g.fillStyle = dim; g.globalAlpha = 0.45;
+      for (var j = 0; j < n; j++) { var hh = 3 + (reduced ? 0 : 3 * (1 + Math.sin(j * 0.55 + (t || 0) / 300))); g.fillRect(j * W / n, (H - hh) / 2, Math.max(1, W / n - 1.5), hh); }
+      g.globalAlpha = 1;
+    }
+  }
+  function drawCannedDeck() {
+    var prog = player.duration ? player.currentTime / player.duration : 0;
+    drawScopeBars(0);
     var s2 = fitCanvas(specCv), h2 = s2.g, SW = s2.w, SH = s2.h, rec = window.SPECS && window.SPECS[current.src];
     h2.fillStyle = "#07090c"; h2.fillRect(0, 0, SW, SH);
     if (rec) {
@@ -288,6 +301,7 @@
     if (!analyser && playing()) { drawCannedDeck(); return; }
     var acc = css("--accent"), dim = css("--fig-dim"), line = css("--fig-line"), on = analyser && playing();
     var c = fitCanvas(scopeCv), g = c.g, W = c.w, H = c.h, mid = H / 2;
+    if (deckMode === "bars") drawScopeBars(t); else {
     g.clearRect(0, 0, W, H);
     g.strokeStyle = line; g.lineWidth = 1;
     for (var gx = 0; gx <= W; gx += W / 10) { g.beginPath(); g.moveTo(gx, 0); g.lineTo(gx, H); g.stroke(); }
@@ -304,6 +318,7 @@
       for (var j = 0; j <= 200; j++) { var xx = j / 200 * W, yy = mid + (reduced ? 0 : Math.sin(j * 0.9 + t / 90) * 0.6 + Math.sin(j * 2.3 - t / 50) * 0.4); if (j) g.lineTo(xx, yy); else g.moveTo(xx, yy); }
     }
     g.strokeStyle = on ? acc : dim; g.lineWidth = on ? 1.6 : 1; g.stroke();
+    }
     // the spectrum, 40 Hz to 20 kHz on a log axis
     var s = fitCanvas(specCv), h = s.g, SW = s.w, SH = s.h, nb = 72, bw = SW / nb;
     h.clearRect(0, 0, SW, SH);
@@ -327,6 +342,18 @@
     }
     h.globalAlpha = 1; h.fillStyle = dim; h.font = "9px " + css("--mono");
     [100, 1000, 10000].forEach(function (f) { var x = Math.log(f / 40) / Math.log(500) * SW; h.fillText(hz(f), x + 3, 11); h.fillRect(x, 0, 1, 14); });
+  }
+
+  var deckSw = document.getElementById("deck-mode");
+  if (deckSw) {
+    var paintSw = function () { deckSw.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.m === deckMode)); }); };
+    deckSw.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      deckMode = b.dataset.m; paintSw();
+      try { localStorage.setItem("abl-deck", deckMode); } catch (x) { /* private window */ }
+      drawDeck(performance.now());
+    });
+    paintSw();
   }
 
   /* ---------- the sounds ---------- */

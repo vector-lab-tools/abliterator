@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://vector-lab-tools.github.io/abliterator/img/share.png">
   <script>(function(){try{var t=localStorage.getItem('abl-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="stylesheet" href="style.css?v=fe8a2e95">
-  <link rel="stylesheet" href="audio.css?v=5b3d1358">
+  <link rel="stylesheet" href="audio.css?v=de015a70">
 </head>
 <body>
 <!-- Written by hand. Copyright (C) 2026 David M. Berry. SPDX-License-Identifier: GPL-3.0-or-later -->
@@ -122,7 +122,7 @@
     <div class="scope-deck" id="scope-deck">
       <canvas id="live-scope" aria-label="Oscilloscope of the sound playing"></canvas>
       <canvas id="live-spec" aria-label="Spectrum of the sound playing"></canvas>
-      <div class="scope-label"><span id="now-playing">nothing playing</span><span class="raw">scope · spectrum, 40 Hz to 20 kHz</span></div>
+      <div class="scope-label"><span id="now-playing">nothing playing</span><span class="deck-mode" id="deck-mode" role="group" aria-label="Scope display"><button type="button" data-m="wave" aria-pressed="true">Wave</button><button type="button" data-m="bars" aria-pressed="false">Bars</button></span><span class="raw">scope · spectrum, 40 Hz to 20 kHz</span></div>
     </div>
     <h3 class="listen-h">Latest drops</h3>
     <div class="pieces" id="pieces"></div>
@@ -454,6 +454,6 @@
 <script src="spec-index.js?v=389787bb"></script>
 <script src="media.js?v=e1db11f7"></script>
 <script src="pieces-media.js?v=a549e8ca"></script>
-<script src="site.js?v=4cbea7ee"></script>
+<script src="site.js?v=2e944ae2"></script>
 </body>
 </html>

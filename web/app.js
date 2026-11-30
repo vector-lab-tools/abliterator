@@ -585,7 +585,9 @@ function sendSampling(d) { Object.assign(S.sampling, d); Object.assign(sampPendi
 
 async function loadPresets() {
   const j = await api("/api/presets");
-  const keep = $("#preset").value;
+  // the menu keeps its choice across a reload: what is playing, else the last preset chosen in this browser
+  let stored = ""; try { stored = localStorage.getItem("aa-preset") || ""; } catch (e) { /* private window */ }
+  const keep = (S.status.playing && S.status.preset) || $("#preset").value || stored;
   S.presets = j.presets; S.dirs = j.directions; S.ranges = j.ranges;
   try { Object.assign(CAL, await api("/api/calibration")); } catch (e) { /* none yet */ }
   const groups = [];
@@ -597,6 +599,7 @@ async function loadPresets() {
 function pickPreset(keepSeed) {
   S.preset = S.presets.find((p) => p.id === $("#preset").value) || S.presets[0];
   if (!S.preset) return;
+  try { localStorage.setItem("aa-preset", S.preset.id); } catch (e) { /* private window */ }
   if (!keepSeed) { $("#seed").value = S.preset.seeds[0]; seedKnob.paint?.(); }
   $("#prompt").textContent = `“${S.preset.prompt}”`; $("#prompt").title = S.preset.prompt;   // two lines at most; the whole prompt on hover
   $("#pdel").hidden = !S.preset.user;

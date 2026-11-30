@@ -145,7 +145,7 @@
       }
     } catch (e) { analyser = null; }
   }
-  function notify() { listeners.forEach(function (f) { f(); }); var np = document.getElementById("now-playing"); if (np) np.textContent = playing() ? current.label : "nothing playing"; }
+  function notify() { listeners.forEach(function (f) { f(); }); var np = document.getElementById("now-playing"); if (np) np.textContent = playing() ? current.label : current.src && player && player.currentTime > 0 && !player.ended ? "paused · " + current.label : "nothing playing"; }
   function playing() { return player && !player.paused && !player.ended; }
   // A click on the clip that is playing, or still loading (the MP3 is fetched on the first click,
   // and its button shows … meanwhile), stops it. Esc stops whatever is playing.
@@ -171,10 +171,12 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && playing() && !(document.getElementById("lightbox") && !document.getElementById("lightbox").hidden)) stop();
   });
-  function play(src, label, owner, loop) {
+  function play(src, label, owner, loop, pausable) {
     if (!player) return;
     wake();
-    if (current.src === src && current.owner === owner && playing()) { stop(); return; }
+    var same = current.src === src && current.owner === owner;
+    if (same && playing()) { if (pausable) { player.pause(); notify(); } else stop(); return; }
+    if (same && pausable && player.currentTime > 0 && !player.ended) { start(); notify(); return; }   // carry on from the pause
     current = { src: src, label: label, owner: owner };
     player.loop = !!loop;
     if (player.getAttribute("src") !== src) { player.preload = "auto"; player.src = src; }
@@ -387,9 +389,9 @@
     var card = { el: b, s: s, cv: b.querySelector("canvas") };
     soundCards.push(card);
     b.addEventListener("click", function (e) {
-      if (e.target !== card.cv) { play(s.src, s.label, card, false); return; }
+      if (e.target !== card.cv) { play(s.src, s.label, card, false, true); return; }
       var f = (e.clientX - card.cv.getBoundingClientRect().left) / card.cv.clientWidth;      // on the waveform: play from there
-      if (current.owner !== card || !playing()) play(s.src, s.label, card, false);
+      if (current.owner !== card || !playing()) play(s.src, s.label, card, false, true);
       var go = function () { try { player.currentTime = f * (player.duration || s.seconds || 0); } catch (x) {} };
       if (player.readyState >= 1) go(); else player.addEventListener("loadedmetadata", go, { once: true });
     });
@@ -417,7 +419,7 @@
     var d = document.createElement("div");
     d.className = "piece";
     d.innerHTML = (p.cover ? '<img class="pc-cover" alt="">' : "") +
-      '<div class="pc-main"><div class="pc-top"><button type="button" class="pb">▶</button>' +
+      '<div class="pc-main"><div class="pc-top"><button type="button" class="pb">▶</button><button type="button" class="ps" aria-label="Stop" title="Stop, back to the start">■</button>' +
       '<div class="pc-names"><span class="pc-by"></span><b class="pc-title"></b></div><span class="pc-date"></span></div>' +
       '<div class="pc-wave"><canvas aria-hidden="true"></canvas><span class="pc-at">0:00</span><span class="pc-len"></span></div>' +
       '<p class="pc-notes"></p></div>';
@@ -433,10 +435,11 @@
     phost.appendChild(d);
     var card = { el: d, s: p, cv: d.querySelector("canvas") };
     pieceCards.push(card);
-    d.querySelector(".pb").addEventListener("click", function () { play(p.src, label, card, false); });
+    d.querySelector(".pb").addEventListener("click", function () { play(p.src, label, card, false, true); });
+    d.querySelector(".ps").addEventListener("click", function () { if (current.owner === card) { stop(); card.painted = false; paintPieces(); } });
     card.cv.addEventListener("click", function (e) {                   // a click on the waveform plays from there
       var f = (e.clientX - card.cv.getBoundingClientRect().left) / card.cv.clientWidth;
-      if (current.owner !== card || !playing()) play(p.src, label, card, false);
+      if (current.owner !== card || !playing()) play(p.src, label, card, false, true);
       var go = function () { try { player.currentTime = f * (player.duration || p.seconds); } catch (x) {} };
       if (player.readyState >= 1) go(); else player.addEventListener("loadedmetadata", go, { once: true });
     });

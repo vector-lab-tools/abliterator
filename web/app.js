@@ -675,6 +675,8 @@ $("#centre").addEventListener("click", () => { const d = {}; S.dirs.forEach((x) 
 // Engine
 $("#preset").addEventListener("change", () => {
   pickPreset(false);
+  // a preset brings its sampling (Strength, Temperature, Top-k): its own where it gives them, the model's otherwise
+  if (S.engine === "mrt2") { sendSampling({ guidance: 3, temperature: 1.3, top_k: 40, ...(S.preset.mrt2 || {}) }); engKnobs.forEach((k) => k.paint?.()); }
   if (S.playing && S.engine === "mrt2") api("/api/control", { preset: S.preset.id }).catch(fail);
 });
 // a typed prompt: the server keeps it under Your prompts and embeds it

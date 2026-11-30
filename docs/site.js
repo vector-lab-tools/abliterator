@@ -265,8 +265,8 @@
   var cannedImg = {};
   // the scope as Wave (the sound's line) or Bars (the playing clip's waveform as bars, filled to the playhead),
   // chosen on the deck and kept in this browser; without a copy of the sound (Safari) it is always Bars
-  var deckMode = "wave";
-  try { deckMode = localStorage.getItem("abl-deck") === "bars" ? "bars" : "wave"; } catch (e) { /* private window */ }
+  var deckMode = "bars";                                     // Bars unless Wave was picked
+  try { deckMode = localStorage.getItem("abl-deck") === "wave" ? "wave" : "bars"; } catch (e) { /* private window */ }
   function drawScopeBars(t) {
     var acc = css("--accent"), dim = css("--fig-dim"), prog = player && player.duration && playing() ? player.currentTime / player.duration : 0;
     var c = fitCanvas(scopeCv), g = c.g, W = c.w, H = c.h;

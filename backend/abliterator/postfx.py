@@ -1175,6 +1175,8 @@ class Rack:
                 r["fixed"] = f.dc.repaired
             elif s["type"] == "peq":
                 r["spec"] = [round(float(v), 1) for v in f.spec]             # its output's spectrum, for the curve's backdrop
+            elif s["type"] == "synth":
+                r.update(fx_synth.reading(f))                                # the notes it is playing, and the input's loudness
             out.append(r)
         return out
 
@@ -1274,4 +1276,4 @@ def _register(m) -> None:
     PRESETS.update({t: v for t, v in _file_presets().items() if t in m.TYPES_NEW})
 
 
-from . import fx_mod, fx_peq, fx_time, fx_tone  # noqa: E402,F401
+from . import fx_mod, fx_peq, fx_synth, fx_time, fx_tone  # noqa: E402,F401

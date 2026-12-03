@@ -899,8 +899,8 @@ function followFx() {
   }
   if (changed) { MOD.spec.routes = routes; sendMod(); drawTiles(); }
 }
-const FX_GROUPS = [["Space", ["reverb", "plate", "hall", "delay", "shimmer"]], ["Modulation", ["chorus", "phaser", "flanger", "tremolo", "pan"]], ["Tone", ["peq", "eq", "filter", "tape", "resonator"]], ["Pitch and time", ["pitch", "freqshift", "freeze"]], ["Distortion", ["drive", "crush", "abliterated"]], ["Dynamics and stereo", ["compressor", "trim"]], ["Repair", ["declick"]]];
-const FX_WHAT = { phaser: "a chain of allpass filters swept by an LFO, with feedback", flanger: "a short delay swept by an LFO, with feedback", tremolo: "the level swung by an LFO", compressor: "turns the loud parts down above a threshold, by a ratio", resonator: "tuned comb filters that ring at a root note and a chord", freqshift: "moves every frequency up or down by the same number of hertz", pitch: "a delay-line pitch shifter with two crossfaded read heads", shimmer: "a reverb whose tail is pitch-shifted on each pass", freeze: "a spectral hold of the last moment of sound", trim: "gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter", abliterated: "heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer", reverb: "an eight-line feedback delay network", plate: "Dattorro's plate: a dense, bright tail", hall: "a larger network whose delays drift slowly at random",
+const FX_GROUPS = [["Instrument", ["synth"]], ["Space", ["reverb", "plate", "hall", "delay", "shimmer"]], ["Modulation", ["chorus", "phaser", "flanger", "tremolo", "pan"]], ["Tone", ["peq", "eq", "filter", "tape", "resonator"]], ["Pitch and time", ["pitch", "freqshift", "freeze"]], ["Distortion", ["drive", "crush", "abliterated"]], ["Dynamics and stereo", ["compressor", "trim"]], ["Repair", ["declick"]]];
+const FX_WHAT = { synth: "a subtractive synth voice that plays along: detuned saws, squares or sines through a Moog-style ladder filter, on the notes it hears in its input or at a frequency you set, changing slowly", phaser: "a chain of allpass filters swept by an LFO, with feedback", flanger: "a short delay swept by an LFO, with feedback", tremolo: "the level swung by an LFO", compressor: "turns the loud parts down above a threshold, by a ratio", resonator: "tuned comb filters that ring at a root note and a chord", freqshift: "moves every frequency up or down by the same number of hertz", pitch: "a delay-line pitch shifter with two crossfaded read heads", shimmer: "a reverb whose tail is pitch-shifted on each pass", freeze: "a spectral hold of the last moment of sound", trim: "gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter", abliterated: "heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer", reverb: "an eight-line feedback delay network", plate: "Dattorro's plate: a dense, bright tail", hall: "a larger network whose delays drift slowly at random",
   delay: "repeats, with feedback and ping-pong", chorus: "a modulated short delay", drive: "saturation with a tone control", pan: "places the sound left or right, or swings it with an auto-pan", tape: "a tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss", eq: "three bands", eq8: "the earlier EQ 8: a low cut, six fixed bells and a high cut, kept so saved work plays as it did", peq: "eight bands to drag over the live spectrum: cuts, shelves, bells and a notch", filter: "low-, high- or band-pass with resonance", crush: "fewer bits and a lower rate", declick: "redraws the few-sample bursts a unit can make the model write" };
 function addFx(type, slot = PFX.slots.length) {
   if (PFX.slots.length >= PFX.max) return;
@@ -934,6 +934,7 @@ const FX_ROWS = {
   pitch: [["shift", "fine", "window"], ["feedback", "mix"]],
   shimmer: [["decay", "shimmer"], ["damp", "mix"]],
   freeze: [["blur", "drift", "mix"]],
+  synth: [["hz", "cutoff", "reso", "drive"], ["glide", "hold", "swell", "follow"], ["detune", "width", "level"], ["voices", "octave"]],
 };
 const FX_SPACE = new Set(["reverb", "plate", "hall", "delay", "shimmer"]);
 const FX_NARROW = new Set(["drive", "pan", "declick"]);     // a knob a row, on a narrow card
@@ -1165,6 +1166,10 @@ function drawFx() {
       const m = h(`<div class="fxpan" title="Where the sound sits now, left to right, the auto-pan included"><span>L</span><div class="track"><i></i></div><span>R</span></div>`);
       el.querySelector(".fxk").before(m); PFX.leds[fxId(sl)] = { pan: m.querySelector(".track i") };
     }
+    if (sl.type === "synth") {
+      const c = h(`<div class="fxcount" title="The notes the synth is playing now, taken from what reaches its slot"><span>notes</span><b>–</b></div>`);
+      el.querySelector(".fxk").before(c); PFX.leds[fxId(sl)] = { notes: c.querySelector("b") };
+    }
     if (sl.type === "declick") {
       const c = h(`<div class="fxcount" title="Bursts redrawn since this De-click was added"><span>fixed</span><b>0</b></div>`);
       el.querySelector(".fxk").before(c); PFX.leds[fxId(sl)] = { count: c.querySelector("b") };
@@ -1172,7 +1177,7 @@ function drawFx() {
     const byKey = Object.fromEntries(T.params.map((q) => [q.key, q]));
     const get = (q) => +(PFX.slots[i].params[q.key] ?? q.default);
     const put = (q, v) => { PFX.slots[i].params[q.key] = v; PFX.touched = Date.now(); flushFx(); paintG(); };
-    const fmt = (q) => (v) => q.key === "pos" && sl.type === "pan" ? (Math.abs(v) < 0.005 ? "C" : `${v < 0 ? "L" : "R"}${Math.round(Math.abs(v) * 100)}`) : (q.unit === "Hz" ? (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v < 10 ? `${v.toFixed(2)}` : `${Math.round(v)}`) : q.unit === "ms" ? `${Math.round(v)} ms` : q.unit === "s" ? `${v.toFixed(1)} s` : q.unit === "dB" ? `${v > 0 ? "+" : ""}${v.toFixed(1)}` : q.unit === "×" ? `${v.toFixed(1)}×` : q.scale === "int" ? `${Math.round(v)}` : v.toFixed(2));
+    const fmt = (q) => (v) => q.key === "pos" && sl.type === "pan" ? (Math.abs(v) < 0.005 ? "C" : `${v < 0 ? "L" : "R"}${Math.round(Math.abs(v) * 100)}`) : (q.unit === "Hz" ? (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v < 10 ? `${v.toFixed(2)}` : `${Math.round(v)}`) : q.unit === "ms" ? `${Math.round(v)} ms` : q.unit === "s" ? `${v.toFixed(1)} s` : q.unit === "dB" ? `${v > 0 ? "+" : ""}${v.toFixed(1)}` : q.unit === "×" ? `${v.toFixed(1)}×` : q.unit === "ct" ? `${Math.round(v)} ct` : q.scale === "int" ? `${Math.round(v)}` : v.toFixed(2));
     const kbox = el.querySelector(".fxk");
     const rows = FX_ROWS[sl.type] || [T.params.filter((q) => !q.scale.startsWith("choice") && q.scale !== "toggle").map((q) => q.key)];
     for (const keys of rows) {
@@ -1218,6 +1223,7 @@ function paintFxLeds(s) {
   const now = Date.now();
   for (const [id, m] of Object.entries(PFX.leds || {})) {
     if (m.peq) { m.spec = by[id]?.spec || null; m.peq.draw(); continue; }
+    if (m.notes) { m.notes.textContent = (by[id]?.notes || []).join(" ") || "–"; continue; }
     if (m.count) { if (by[id]?.fixed != null) m.count.textContent = by[id].fixed; continue; }
     if (m.pan) { m.pan.style.left = `${(((by[id]?.pos ?? 0) + 1) / 2 * 100).toFixed(1)}%`; continue; }
     if (m.gr) { const g = by[id]?.gr ?? 0; m.gr.forEach((c, j) => c.classList.toggle("on", g >= GR_CELLS[j])); m.grv.textContent = g >= 0.05 ? `−${g.toFixed(1)}` : "0.0"; continue; }

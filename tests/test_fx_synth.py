@@ -1,0 +1,136 @@
+# Abliterator
+# Copyright (C) 2026 David M. Berry
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Synth (type synth): it finds the notes in its input and plays them, adds itself to the input (or replaces it with
+Synth only), follows the input's loudness, the ladder filter does what it says, and the output is the same at any block
+size."""
+import numpy as np
+
+from abliterator import postfx as fx
+from abliterator import fx_synth as fs
+
+SR = fx.SR
+
+
+def synth(**over):
+    e = fx.CLASSES["synth"](2)
+    p = fx.clean_slot({"type": "synth", "on": True, "params": {}}, 0)["params"]
+    p.update(over)
+    e.set(p)
+    return e
+
+
+def chord(freqs, s=3.0, a=0.1):
+    t = np.arange(int(SR * s)) / SR
+    x = sum(a * sum(np.sin(2 * np.pi * f * k * t) / k for k in range(1, 6)) for f in freqs)
+    return np.stack([x, x], axis=1)
+
+
+def peaks(y, n):
+    S = np.abs(np.fft.rfft(y * np.hanning(len(y))))
+    f = np.fft.rfftfreq(len(y), 1 / SR)
+    return f[np.argsort(-S)[:n]]
+
+
+def test_registered():
+    assert "synth" in fx.TYPES and fx.TYPES["synth"]["label"] == "Synth"
+
+
+def test_finds_the_chord_and_plays_it_from_c3():
+    e = synth()
+    x = chord((220.0, 261.63, 329.63))                       # A minor
+    e.process(x)
+    assert sorted(fs.NAMES[q] for q in e.pcs) == ["A", "C", "E"]
+    e2 = synth(solo=1, detune=0.0)
+    y = e2.process(x)[SR:, 0]
+    top = peaks(y, 3)
+    for f in (130.81, 164.81, 220.0):                       # C3, E3, A3
+        assert np.min(np.abs(top - f)) < 2.0, (f, top)
+
+
+def test_root_modes():
+    x = chord((220.0,))
+    for notes, want in ((1, [220.0]), (2, [220.0, 329.63]), (3, [220.0, 440.0])):
+        e = synth(notes=notes, solo=1, detune=0.0, cutoff=4000.0, reso=0.0)
+        y = e.process(x)[SR:, 0]
+        top = peaks(y, 6)
+        for f in want:
+            assert np.min(np.abs(top - f)) < 2.0, (notes, f, top)
+
+
+def test_adds_to_the_input_and_synth_only_replaces_it():
+    x = chord((220.0,))
+    added = synth().process(x)
+    alone = synth(solo=1).process(x)
+    assert np.allclose(added - x, alone, atol=1e-9)
+    assert np.sqrt(np.mean(alone[SR:] ** 2)) > 0.01
+
+
+def test_silent_input_with_follow_gives_silence():
+    x = np.zeros((SR, 2))
+    assert np.abs(synth(follow=1.0).process(x)).max() < 1e-9
+
+
+def test_ladder_cuts_24_db_an_octave():
+    from scipy.signal import sosfreqz
+    w, h = sosfreqz(fs.ladder(1000.0, 0.0), worN=[4000.0, 8000.0], fs=SR)
+    d = 20 * np.log10(np.abs(h))
+    assert -27 < d[1] - d[0] < -21
+
+
+def test_resonance_peaks_at_the_cutoff():
+    from scipy.signal import sosfreqz
+    w, h = sosfreqz(fs.ladder(1000.0, 0.9), worN=[100.0, 1000.0], fs=SR)
+    assert abs(h[1]) > 2 * abs(h[0])
+
+
+def test_same_output_whatever_the_block_size():
+    x = chord((196.0, 246.94, 293.66), s=2.0)
+    a = synth().process(x)
+    for bs in (317, 512):
+        e = synth()
+        b = np.concatenate([e.process(x[i:i + bs]) for i in range(0, len(x), bs)])
+        assert np.allclose(a, b, atol=1e-8), bs
+
+
+def test_reading_names_the_notes():
+    e = synth()
+    e.process(chord((220.0, 261.63, 329.63)))
+    r = fs.reading(e)
+    assert sorted(r["notes"]) == ["A", "C", "E"] and 0 < r["env"] <= 1
+
+
+def test_a_longer_hold_changes_notes_less_often():
+    t = np.arange(int(SR * 6)) / SR
+    f = np.where((t * 4).astype(int) % 2 == 0, 220.0, 261.63)        # A and C, four times a second
+    x = 0.1 * np.sin(2 * np.pi * np.cumsum(f) / SR)
+    x = np.stack([x, x], 1)
+
+    def changes(hold):
+        e, held = synth(notes=1, hold=hold), []
+        for i in range(0, len(x), 1920):
+            e.process(x[i:i + 1920])
+            held.append(tuple(e.pcs))
+        return sum(a != b for a, b in zip(held, held[1:]))
+    assert changes(2000.0) < changes(180.0) / 3
+
+
+def test_hz_mode_plays_the_set_frequency_as_a_sine():
+    x = chord((220.0, 261.63, 329.63))
+    e = synth(notes=fs.NOTES.index("Hz"), hz=300.0, wave=fs.WAVES.index("Sine"), solo=1, detune=0.0, drive=0.0,
+              cutoff=8000.0, reso=0.0, follow=0.0)
+    y = e.process(x)[SR:, 0]
+    S = np.abs(np.fft.rfft(y * np.hanning(len(y))))
+    f = np.fft.rfftfreq(len(y), 1 / SR)
+    assert abs(f[np.argmax(S)] - 300.0) < 2.0
+    assert S[np.abs(f - 600.0) < 5].max() < 0.01 * S.max()          # a sine: no second harmonic
+    assert fs.reading(e)["notes"] == ["300 Hz"]
+
+
+def test_hz_glides_to_a_new_setting():
+    x = chord((220.0,), s=1.0)
+    e = synth(notes=fs.NOTES.index("Hz"), hz=200.0, glide=2000.0)
+    e.process(x)
+    e.set({**e.p, "hz": 400.0})
+    e.process(x)                                                    # a second later: part way, not there
+    assert 210.0 < 2 ** e.lf[0] < 390.0

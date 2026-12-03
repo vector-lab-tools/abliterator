@@ -980,7 +980,7 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 #pn-ins.folded .ph .fold { margin: 0; order: 1; } #pn-ins.folded .ph .pw { order: 2; } #pn-ins.folded .ph b { order: 3; }
 /* folded, a small meter of what Sources add, so the strip shows they are playing */
 .insmeter { display: none; }
-#pn-ins.folded .insmeter { display: block; order: 4; position: relative; width: 4px; height: 56px; border-radius: 2px; background: #23272f; overflow: hidden; }
+#pn-ins.folded .insmeter { display: block; order: 4; position: relative; width: 2px; height: 56px; border-radius: 1px; background: #23272f; overflow: hidden; }
 .insmeter i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--gold); transition: height .08s linear; }
 #pn-ins.bypassed .insmeter i { background: #5a606c; }
 #pn-ins.folded .ph b { writing-mode: vertical-rl; transform: rotate(180deg); }

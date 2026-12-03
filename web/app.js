@@ -2539,7 +2539,8 @@ const INSM = { v: 0 };
 function paintInsMeter(s) {
   const lv = s.playing && s.stages && s.stages.ins_level != null ? s.stages.ins_level : -120;
   INSM.v = Math.max(Math.max(0, Math.min(1, (lv + 60) / 54)), INSM.v * 0.8);
-  $("#insmeter i").style.height = `${(INSM.v * 100).toFixed(1)}%`;
+  const n = Math.round(INSM.v * 10);
+  document.querySelectorAll("#insmeter i").forEach((c, j) => c.classList.toggle("on", j < n));
 }
 function foldIns(f) {
   $("#pn-ins").classList.toggle("folded", f);

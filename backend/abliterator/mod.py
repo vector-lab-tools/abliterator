@@ -488,7 +488,7 @@ def apply_master(spec: Dict[str, Any], master: Dict[str, Any], t: float, length:
                  track: Optional[FollowTrack] = None) -> Dict[str, Any]:
     off = offsets(spec, t, length, track=track)
     m = dict(master)
-    for pre, row in (("pfx:", "fx"), ("ins:", "ins")):        # the effects' knobs, and the Instruments row's
+    for pre, row in (("pfx:", "fx"), ("ins:", "ins")):        # the effects' knobs, and the Sources row's
         poff = param_offsets(spec, t, length, pre, track)
         if not (poff and m.get(row)):
             continue

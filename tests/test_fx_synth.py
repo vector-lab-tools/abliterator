@@ -2,7 +2,7 @@
 # Copyright (C) 2026 David M. Berry
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Synth (type synth): it finds the notes in its input and plays them, adds itself to the input (or replaces it with
-Synth only), follows the input's loudness, the ladder filter does what it says, and the output is the same at any block
+the voice alone at Mix 1), follows the input's loudness, the ladder filter does what it says, and the output is the same at any block
 size."""
 import numpy as np
 
@@ -33,7 +33,7 @@ def peaks(y, n):
 
 
 def test_an_instrument_not_an_effect():
-    assert "synth" in fx.INS_TYPES and fx.INS_TYPES["synth"]["label"] == "Synth" and "synth" not in fx.TYPES
+    assert "synth" in fx.INS_TYPES and fx.INS_TYPES["synth"]["label"] == "Oscillators" and "synth" not in fx.TYPES
     assert len(fx.INS_PRESETS["synth"]) >= 5
 
 
@@ -41,7 +41,7 @@ def test_the_master_adds_the_instruments_row_before_the_effects():
     from abliterator.dsp import Master
     x = chord((220.0,))
     a, b = Master(SR, 2), Master(SR, 2)
-    b.update({"ins": [{"type": "synth", "on": True, "params": {"solo": 1}}], "level": False, "limit": False})
+    b.update({"ins": [{"type": "synth", "on": True, "params": {"mix": 1.0}}], "level": False, "limit": False})
     a.update({"level": False, "limit": False})
     ya, yb = a.process(x.astype(np.float32)), b.process(x.astype(np.float32))
     assert not np.allclose(ya, yb)
@@ -65,7 +65,7 @@ def test_finds_the_chord_and_plays_it_from_c3():
     x = chord((220.0, 261.63, 329.63))                       # A minor
     e.process(x)
     assert sorted(fs.NAMES[q] for q in e.pcs) == ["A", "C", "E"]
-    e2 = synth(solo=1, detune=0.0)
+    e2 = synth(mix=1.0, detune=0.0)
     y = e2.process(x)[SR:, 0]
     top = peaks(y, 3)
     for f in (130.81, 164.81, 220.0):                       # C3, E3, A3
@@ -75,19 +75,32 @@ def test_finds_the_chord_and_plays_it_from_c3():
 def test_root_modes():
     x = chord((220.0,))
     for notes, want in ((1, [220.0]), (2, [220.0, 329.63]), (3, [220.0, 440.0])):
-        e = synth(notes=notes, solo=1, detune=0.0, cutoff=4000.0, reso=0.0)
+        e = synth(notes=notes, mix=1.0, detune=0.0, cutoff=4000.0, reso=0.0)
         y = e.process(x)[SR:, 0]
         top = peaks(y, 6)
         for f in want:
             assert np.min(np.abs(top - f)) < 2.0, (notes, f, top)
 
 
-def test_adds_to_the_input_and_synth_only_replaces_it():
+def test_mix_balances_the_input_and_the_voice():
     x = chord((220.0,))
-    added = synth().process(x)
-    alone = synth(solo=1).process(x)
+    added = synth().process(x)                                       # Mix 0.5: both at full
+    alone = synth(mix=1.0).process(x)
     assert np.allclose(added - x, alone, atol=1e-9)
     assert np.sqrt(np.mean(alone[SR:] ** 2)) > 0.01
+    assert np.array_equal(synth(mix=0.0).process(x), x)              # the input alone, untouched
+    quarter = synth(mix=0.25).process(x)                             # the input at full, the voice at half
+    assert np.allclose(quarter - x, alone / 2, atol=1e-9)
+
+
+def test_mix_moves_without_a_step():
+    x = chord((220.0,), s=1.0)
+    e = synth(mix=0.5)
+    a = e.process(x[:SR // 2])
+    e.set({**e.p, "mix": 1.0})
+    b = e.process(x[SR // 2:])
+    y = np.concatenate([a, b])[:, 0]
+    assert np.abs(np.diff(y)).max() < 0.2
 
 
 def test_silent_input_with_follow_gives_silence():
@@ -141,7 +154,7 @@ def test_a_longer_hold_changes_notes_less_often():
 
 def test_hz_mode_plays_the_set_frequency_as_a_sine():
     x = chord((220.0, 261.63, 329.63))
-    e = synth(notes=fs.NOTES.index("Hz"), hz=300.0, wave=fs.WAVES.index("Sine"), solo=1, detune=0.0, drive=0.0,
+    e = synth(notes=fs.NOTES.index("Hz"), hz=300.0, wave=fs.WAVES.index("Sine"), mix=1.0, detune=0.0, drive=0.0,
               cutoff=8000.0, reso=0.0, follow=0.0)
     y = e.process(x)[SR:, 0]
     S = np.abs(np.fft.rfft(y * np.hanning(len(y))))

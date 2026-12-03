@@ -19,7 +19,8 @@
      "swell": 4000.0,
      "drive": 4.0,
      "width": 0.8,
-     "level": -12.0
+     "level": -12.0,
+     "mix": 0.5
     },
     "tip": "Three detuned saw voices on the chord it hears, the filter opening slowly as the model swells",
     "measured": {
@@ -53,7 +54,8 @@
      "swell": 4000.0,
      "drive": 9.0,
      "width": 0.8,
-     "level": -15.0
+     "level": -15.0,
+     "mix": 0.5
     },
     "tip": "Sines an octave up on the chord it hears, driven for a little sheen",
     "measured": {
@@ -85,7 +87,8 @@
      "swell": 5000.0,
      "drive": 3.0,
      "width": 0.5,
-     "level": -15.0
+     "level": -15.0,
+     "mix": 0.5
     },
     "tip": "A sine at the frequency set by Hz, two oscillators beating slowly; turn Hz and it glides there",
     "measured": {
@@ -118,7 +121,8 @@
      "swell": 2500.0,
      "drive": 10.0,
      "width": 0.3,
-     "level": -13.0
+     "level": -13.0,
+     "mix": 0.5
     },
     "tip": "The root an octave down, saw and sub through a resonant ladder, driven",
     "measured": {
@@ -150,7 +154,8 @@
      "swell": 6000.0,
      "drive": 3.0,
      "width": 0.7,
-     "level": -12.0
+     "level": -12.0,
+     "mix": 0.5
     },
     "tip": "The root and a fifth, gliding slowly from note to note",
     "measured": {
@@ -184,7 +189,8 @@
      "swell": 4000.0,
      "drive": 2.0,
      "width": 0.6,
-     "level": -15.0
+     "level": -15.0,
+     "mix": 0.5
     },
     "tip": "Squares an octave up, filter open: a bright glassy layer",
     "measured": {
@@ -217,7 +223,8 @@
      "swell": 3000.0,
      "drive": 6.0,
      "width": 0.6,
-     "level": -12.0
+     "level": -12.0,
+     "mix": 0.5
     },
     "tip": "A closed, resonant filter that the model's loudness sweeps slowly open",
     "measured": {
@@ -250,7 +257,8 @@
      "swell": 8000.0,
      "drive": 4.0,
      "width": 0.9,
-     "level": -14.0
+     "level": -14.0,
+     "mix": 0.5
     },
     "tip": "The root in two octaves, wide and slow to move",
     "measured": {
@@ -269,7 +277,7 @@
     }
    },
    {
-    "name": "Synth Alone",
+    "name": "Oscillators Only",
     "params": {
      "notes": 0,
      "voices": 3,
@@ -284,9 +292,9 @@
      "drive": 4.0,
      "width": 0.8,
      "level": -6.0,
-     "solo": 1
+     "mix": 1.0
     },
-    "tip": "Only the synth, playing the notes it hears; the model's sound taken out",
+    "tip": "Only the oscillators, playing the notes they hear; the model's sound taken out (Mix 1)",
     "measured": {
      "inputs": 11,
      "timbre_median": 19.09,

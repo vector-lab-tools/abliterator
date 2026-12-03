@@ -899,6 +899,7 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 :is(#pn-fx, #pn-ins) .fxrow { display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; overflow-x: auto; padding-bottom: 4px; }
 :is(#pn-fx, #pn-ins) .fxrow .fxs { flex: 0 0 232px; }
 :is(#pn-fx, #pn-ins) .fxrow .fxs.narrow { flex-basis: 146px; }
+:is(#pn-fx, #pn-ins) .fxrow .fxs.wide { flex-basis: 412px; }
 :is(#pn-fx, #pn-ins) .fxs.zig .fxkr:nth-child(odd) { transform: translateX(-22px); }
 :is(#pn-fx, #pn-ins) .fxs.zig .fxkr:nth-child(even) { transform: translateX(22px); }
 :is(#pn-fx, #pn-ins) .fxs.zig .fxkr + .fxkr { margin-top: -14px; }
@@ -966,8 +967,17 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 .strip.steercard.bypassed .st, .strip.steercard.folded .st { writing-mode: vertical-rl; transform: rotate(180deg); }
 .strip.steercard.bypassed .st { color: #7d8290; }
 .strip.steercard.bypassed .fold { display: none; }
-.steercard .fold { flex: none; width: 16px; height: 16px; padding: 0; border: 1px solid #3a3f4a; border-radius: 4px; background: none; color: #8a8f9b; font: 600 11px/1 var(--mono); cursor: pointer; }
-.steercard .fold:hover { color: var(--gold); border-color: var(--gold); }
+.steercard .fold, #pn-ins .fold { flex: none; width: 16px; height: 16px; padding: 0; border: 1px solid #3a3f4a; border-radius: 4px; background: none; color: #8a8f9b; font: 600 11px/1 var(--mono); cursor: pointer; }
+.steercard .fold:hover, #pn-ins .fold:hover { color: var(--gold); border-color: var(--gold); }
+#pn-ins .fold { margin-left: auto; }
+/* Sources folded to a narrow strip: its light, its name upright, the unfold button */
+#pn-ins.folded { width: 38px; padding: 10px 4px; }
+#pn-ins.folded .fxrow { display: none; }
+#pn-ins.folded .ph { flex-direction: column-reverse; justify-content: flex-end; gap: 10px; margin: 0; }
+#pn-ins.folded .ph .fold { margin: 0; }
+#pn-ins.folded .ph b { writing-mode: vertical-rl; transform: rotate(180deg); }
+/* a card's (?) sits at its bottom right: the row of menus and switches keeps clear of it */
+.fxs .fxb { margin-right: 18px; }
 .flow .fsweep { fill: rgba(109,143,179,.10); transition: opacity .4s; pointer-events: none; }
 /* readings arrive every 120 ms while playing (app.js poll); the transitions smooth the steps */
 .strip .uview i, .strip .uview b, .strip .sq span, .strip .sq div { transition: opacity .3s, background-color .3s, color .3s, box-shadow .3s; }

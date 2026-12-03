@@ -136,7 +136,7 @@ def clean(slots: Optional[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
 
 
 def clean_ins(slots: Optional[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
-    """The Instruments row, in order: none to INS_MAX instruments; a slot of a type not known is dropped."""
+    """The Sources row, in order: none to INS_MAX instruments; a slot of a type not known is dropped."""
     slots = [s for s in list(slots or []) if isinstance(s, dict) and s.get("type") in INS_TYPES][:INS_MAX]
     return [clean_slot(s, i, INS_TYPES) for i, s in enumerate(slots)]
 
@@ -160,7 +160,7 @@ def _file_presets(path: Path = PRESETS_FILE, types: Optional[Dict[str, Any]] = N
 
 PRESETS = _file_presets()
 
-# The Instruments row (before the effects): sound sources that play along with the model, each added to its sound.
+# The Sources row (before the effects): sound sources that play along with the model, each added to its sound.
 # Its own registry, filled by the instrument modules (fx_synth) with _register_ins.
 INS_MAX = 4
 INS_TYPES: Dict[str, Dict[str, Any]] = {}
@@ -1108,7 +1108,7 @@ class Rack:
 
     def __init__(self, ch: int, instruments: bool = False):
         self.ch = ch
-        self.ins = instruments                        # the Instruments row: its own types, cleaned by clean_ins
+        self.ins = instruments                        # the Sources row: its own types, cleaned by clean_ins
         self.classes, self.jumps = (INS_CLASSES, INS_JUMPS) if instruments else (CLASSES, JUMPS)
         self.slots: List[Dict[str, Any]] = []
         self.fx: List[Optional[Effect]] = []
@@ -1300,7 +1300,7 @@ def _register(m) -> None:
 
 
 def _register_ins(m) -> None:
-    """An instrument module's types, into the Instruments row's registry."""
+    """An instrument module's types, into the Sources row's registry."""
     INS_TYPES.update(m.INS_TYPES_NEW)
     INS_CLASSES.update(m.INS_CLASSES_NEW)
     INS_JUMPS.update(getattr(m, "INS_JUMPS_NEW", {}))

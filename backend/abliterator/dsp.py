@@ -26,7 +26,7 @@ STEP = 480                # auto level moves in 10 ms steps at 48 kHz
 
 
 class Master:
-    """The master chain: de-click, auto level, the Instruments row (a postfx.Rack of sound sources that play along
+    """The master chain: de-click, auto level, the Sources row (a postfx.Rack of sound sources that play along
     with the model and are added to its sound), the effect chain (postfx.Rack), dynamics, stereo width,
     one-pole low-pass, tanh soft limiter, volume. No latency except de-click's Declick.AHEAD samples
     when it is on. Takes (n,) or (n, channels) blocks.
@@ -60,7 +60,7 @@ class Master:
         # postfx.Rack's fades: off in a new Master for the same reason, on for live play.
         self.fx_fade = False
         self.fx_on = True                    # the Effects panel's switch; on, since a sound saved before it played its effects
-        self.ins_on = True                   # the Instruments panel's switch
+        self.ins_on = True                   # the Sources panel's switch
         self.speed = 1.0                     # playback speed of the model's sound (speed.py; the engine runs it, not this class)
         self.speed_mode = "tape"
 

@@ -2,7 +2,7 @@
 # Copyright (C) 2026 David M. Berry
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-Synth (type "synth" in the Instruments row, before the effects): a subtractive synth voice that plays along with the
+Oscillators (type "synth" in the Sources row, before the effects): a subtractive synth voice that plays along with the
 model's sound, after auto level and any instrument before it.
 
 Every 40 ms (1,920 samples, one model frame) it reads the pitch classes in the last 160 ms of its input (a chroma
@@ -19,7 +19,9 @@ cents and spread across the stereo field by Width, through Drive (a tanh) into a
 low-passes with feedback, the linear Moog ladder, 24 dB an octave, Resonance 0 to just short of self-oscillation,
 with the pass-band loss resonance brings made up in part. The input's loudness, followed over Swell, opens the filter
 by up to three octaves and sets the voice's level as far as Follow says; with Follow at 0 the voice holds its level
-whatever the input does. The voice is added to the input at Level, or heard alone with Synth only.
+whatever the input does. Mix sets the balance of the input (the model) and the voice: at 0 the input alone, at 0.5
+both at full, at 1 the voice alone; between, one side fades while the other stays at full. Level is the voice's own
+loudness.
 
 Every control is updated at fixed sample positions (every 240 samples from the first), so the output is the same at
 any block size.
@@ -61,7 +63,7 @@ PARAMS: List[tuple] = [
     ("drive", "Drive", 0.0, 24.0, 6.0, "lin", "dB"),
     ("width", "Width", 0.0, 1.0, 0.6, "lin", ""),
     ("level", "Level", -36.0, 6.0, -9.0, "lin", "dB"),
-    ("solo", "Synth only", 0.0, 1.0, 0.0, "toggle", ""),
+    ("mix", "Mix", 0.0, 1.0, 0.5, "lin", ""),
 ]
 
 _designs: Dict[tuple, np.ndarray] = {}
@@ -116,6 +118,7 @@ class Synth(fx.Effect):
         self.sq, self.seen = 0.0, 0
         self.sos = ladder(900.0, 0.4)
         self.zi = np.zeros((2, 2, 2))
+        self.gm = self.gm0 = self.gs = self.gs0 = None    # the input's and the voice's gains, from Mix
         w = np.hanning(WIN)
         self.win = w
         f = np.fft.rfftfreq(WIN, 1 / SR)
@@ -192,6 +195,10 @@ class Synth(fx.Effect):
         self.lf = self.lf + (self.tf - self.lf) * g
         self.vg0 = self.vg.copy()
         self.vg = self.vg + (self.vt - self.vg) * (1 - math.exp(-SEG / (max(0.02, glide) * SR)))
+        m = min(1.0, max(0.0, float(p.get("mix", 0.5))))
+        gm, gs = min(1.0, 2 * (1 - m)), min(1.0, 2 * m)
+        self.gm0, self.gs0 = (gm, gs) if self.gm is None else (self.gm, self.gs)
+        self.gm, self.gs = gm, gs
         cut = min(18000.0, p.get("cutoff", 900.0) * 2 ** (3 * follow * e))
         self.sos = ladder(cut, float(p.get("reso", 0.4)))
 
@@ -236,7 +243,9 @@ class Synth(fx.Effect):
         y = y * (self.amp0 + (self.amp - self.amp0) * r)[:, None]
         if x.shape[1] == 1:
             y = y.mean(axis=1, keepdims=True)
-        return y if int(p.get("solo", 0)) else x + y
+        gm = (self.gm0 + (self.gm - self.gm0) * r)[:, None]
+        gs = (self.gs0 + (self.gs - self.gs0) * r)[:, None]
+        return x * gm + y * gs
 
     def chunk(self, x):
         out = np.empty_like(x)
@@ -261,9 +270,9 @@ def reading(f: Synth) -> Dict[str, Any]:
     return {"notes": notes, "env": round(min(1.0, f.env / ENV_REF), 2)}
 
 
-# The first type in the Instruments row (postfx.INS_TYPES), not an effect. Synth only is a jump, so switching it crossfades.
-INS_TYPES_NEW = {"synth": {"label": "Synth", "params": PARAMS}}
+# The first type in the Sources row (postfx.INS_TYPES), not an effect.
+INS_TYPES_NEW = {"synth": {"label": "Oscillators", "params": PARAMS}}
 INS_CLASSES_NEW = {"synth": Synth}
-INS_JUMPS_NEW = {"synth": {"notes", "voices", "octave", "wave", "solo"}}
+INS_JUMPS_NEW = {"synth": {"notes", "voices", "octave", "wave"}}
 
 fx._register_ins(sys.modules[__name__])

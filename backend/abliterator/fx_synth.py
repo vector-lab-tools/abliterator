@@ -47,23 +47,24 @@ NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "
 BASE_MIDI = 48                    # C3
 ENV_REF = 0.08                    # input RMS (about -22 dBFS) taken as full loudness
 
+# The defaults are your settings of 2026-12-03 (a sine two octaves down, root and octave, a low resonant filter).
 PARAMS: List[tuple] = [
-    ("notes", "Notes", 0.0, len(NOTES) - 1.0, 0.0, "choice:" + ",".join(NOTES), ""),
-    ("hz", "Hz", 20.0, 2000.0, 220.0, "log", "Hz"),
-    ("voices", "Voices", 1.0, 4.0, 3.0, "int", ""),
-    ("octave", "Octave", -2.0, 2.0, 0.0, "int", ""),
-    ("wave", "Wave", 0.0, len(WAVES) - 1.0, 0.0, "choice:" + ",".join(WAVES), ""),
-    ("detune", "Detune", 0.0, 50.0, 12.0, "lin", "ct"),
-    ("glide", "Glide", 10.0, 20000.0, 2000.0, "log", "ms"),
-    ("hold", "Hold", 40.0, 20000.0, 2000.0, "log", "ms"),
-    ("cutoff", "Cutoff", 60.0, 12000.0, 900.0, "log", "Hz"),
-    ("reso", "Resonance", 0.0, 1.0, 0.4, "lin", ""),
-    ("follow", "Follow", 0.0, 1.0, 0.5, "lin", ""),
-    ("swell", "Swell", 20.0, 20000.0, 3000.0, "log", "ms"),
+    ("notes", "Notes", 0.0, len(NOTES) - 1.0, 3.0, "choice:" + ",".join(NOTES), ""),
+    ("hz", "Hz", 20.0, 2000.0, 53.0, "log", "Hz"),
+    ("voices", "Voices", 1.0, 4.0, 2.0, "int", ""),
+    ("octave", "Octave", -2.0, 2.0, -2.0, "int", ""),
+    ("wave", "Wave", 0.0, len(WAVES) - 1.0, 3.0, "choice:" + ",".join(WAVES), ""),
+    ("detune", "Detune", 0.0, 50.0, 0.0, "lin", "ct"),
+    ("glide", "Glide", 10.0, 20000.0, 29.0, "log", "ms"),
+    ("hold", "Hold", 40.0, 20000.0, 87.0, "log", "ms"),
+    ("cutoff", "Cutoff", 60.0, 12000.0, 250.0, "log", "Hz"),
+    ("reso", "Resonance", 0.0, 1.0, 0.43, "lin", ""),
+    ("follow", "Follow", 0.0, 1.0, 0.1, "lin", ""),
+    ("swell", "Swell", 20.0, 20000.0, 44.0, "log", "ms"),
     ("drive", "Drive", 0.0, 24.0, 6.0, "lin", "dB"),
-    ("width", "Width", 0.0, 1.0, 0.6, "lin", ""),
-    ("level", "Level", -36.0, 6.0, -9.0, "lin", "dB"),
-    ("mix", "Mix", 0.0, 1.0, 0.5, "lin", ""),
+    ("width", "Width", 0.0, 1.0, 0.54, "lin", ""),
+    ("level", "Level", -36.0, 6.0, -12.0, "lin", "dB"),
+    ("mix", "Mix", 0.0, 1.0, 0.48, "lin", ""),
 ]
 
 _designs: Dict[tuple, np.ndarray] = {}

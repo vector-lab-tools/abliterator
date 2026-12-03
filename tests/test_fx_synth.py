@@ -12,10 +12,14 @@ from abliterator import fx_synth as fs
 SR = fx.SR
 
 
+# The tests start from these settings (the defaults before 2026-12-03), not the card's defaults, which follow taste.
+BASE = {"notes": 0, "hz": 220.0, "voices": 3, "octave": 0, "wave": 0, "detune": 12.0, "glide": 2000.0, "hold": 2000.0, "cutoff": 900.0,
+        "reso": 0.4, "follow": 0.5, "swell": 3000.0, "drive": 6.0, "width": 0.6, "level": -9.0, "mix": 0.5}
+
+
 def synth(**over):
     e = fx.INS_CLASSES["synth"](2)
-    p = fx.clean_slot({"type": "synth", "on": True, "params": {}}, 0, fx.INS_TYPES)["params"]
-    p.update(over)
+    p = fx.clean_slot({"type": "synth", "on": True, "params": {**BASE, **over}}, 0, fx.INS_TYPES)["params"]
     e.set(p)
     return e
 
@@ -41,7 +45,7 @@ def test_the_master_adds_the_instruments_row_before_the_effects():
     from abliterator.dsp import Master
     x = chord((220.0,))
     a, b = Master(SR, 2), Master(SR, 2)
-    b.update({"ins": [{"type": "synth", "on": True, "params": {"mix": 1.0}}], "level": False, "limit": False})
+    b.update({"ins": [{"type": "synth", "on": True, "params": {**BASE, "mix": 1.0}}], "level": False, "limit": False})
     a.update({"level": False, "limit": False})
     ya, yb = a.process(x.astype(np.float32)), b.process(x.astype(np.float32))
     assert not np.allclose(ya, yb)
@@ -56,7 +60,7 @@ def test_an_effect_type_is_not_taken_into_the_instruments_row():
 def test_modulation_moves_an_instrument_knob():
     from abliterator import mod
     spec = mod.clean({"routes": [{"src": "m1", "tgt": "ins:0:cutoff", "depth": 1.0}], "sources": {"m1": {"value": 1.0}}})
-    m = mod.apply_master(spec, {"ins": [{"type": "synth", "on": True, "params": {"cutoff": 900.0}}]}, 0.0)
+    m = mod.apply_master(spec, {"ins": [{"type": "synth", "on": True, "params": {**BASE, "cutoff": 900.0}}]}, 0.0)
     assert m["ins"][0]["params"]["cutoff"] > 900.0
 
 
@@ -171,3 +175,8 @@ def test_hz_glides_to_a_new_setting():
     e.set({**e.p, "hz": 400.0})
     e.process(x)                                                    # a second later: part way, not there
     assert 210.0 < 2 ** e.lf[0] < 390.0
+
+
+def test_the_defaults_are_the_settings_chosen():
+    d = {k: v for k, _l, _lo, _hi, v, _s, _u in fs.PARAMS}
+    assert fs.NOTES[int(d["notes"])] == "Octave" and fs.WAVES[int(d["wave"])] == "Sine" and d["octave"] == -2 and d["mix"] == 0.48

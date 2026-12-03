@@ -108,13 +108,14 @@ TYPES: Dict[str, Dict[str, Any]] = {
 DEFAULT_SLOTS = [{"type": t, "on": False, "params": {}} for t in ("drive", "chorus", "delay", "reverb")]
 
 
-def clean_slot(s: Optional[Dict[str, Any]], i: int) -> Dict[str, Any]:
+def clean_slot(s: Optional[Dict[str, Any]], i: int, types: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
+    types = TYPES if types is None else types
     s = s or {}
-    t = s.get("type") if s.get("type") in TYPES else DEFAULT_SLOTS[i % len(DEFAULT_SLOTS)]["type"]
+    t = s.get("type") if s.get("type") in types else DEFAULT_SLOTS[i % len(DEFAULT_SLOTS)]["type"]
     given = s.get("params") or {}
     ps = {}
-    for key, _, lo, hi, d, scale, _u in TYPES[t]["params"]:
-        if given and key not in given and key in TYPES[t].get("added", ()):
+    for key, _, lo, hi, d, scale, _u in types[t]["params"]:
+        if given and key not in given and key in types[t].get("added", ()):
             continue                                                 # saved before this param existed: runs as it did then
         try:
             v = float(given.get(key, d))
@@ -134,26 +135,46 @@ def clean(slots: Optional[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
     return [clean_slot(s, i) for i, s in enumerate(slots)]
 
 
+def clean_ins(slots: Optional[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
+    """The Instruments row, in order: none to INS_MAX instruments; a slot of a type not known is dropped."""
+    slots = [s for s in list(slots or []) if isinstance(s, dict) and s.get("type") in INS_TYPES][:INS_MAX]
+    return [clean_slot(s, i, INS_TYPES) for i, s in enumerate(slots)]
+
+
 # Named presets for each type, measured offline; data/presets/fx.json holds how, and the figures each was kept on.
 # Applying one merges its params into the slot's. A type has none if the file is missing.
 PRESETS_FILE = SHIPPED / "presets" / "fx.json"
 
 
-def _file_presets() -> Dict[str, List[Dict[str, Any]]]:
+INS_PRESETS_FILE = SHIPPED / "presets" / "instruments.json"
+
+
+def _file_presets(path: Path = PRESETS_FILE, types: Optional[Dict[str, Any]] = None) -> Dict[str, List[Dict[str, Any]]]:
+    types = TYPES if types is None else types
     try:
-        types = json.loads(PRESETS_FILE.read_text())["types"]
+        got = json.loads(path.read_text())["types"]
     except (OSError, ValueError, KeyError):
         return {}
-    return {t: [{k: q[k] for k in ("name", "params", "tip") if k in q} for q in qs] for t, qs in types.items() if t in TYPES}
+    return {t: [{k: q[k] for k in ("name", "params", "tip") if k in q} for q in qs] for t, qs in got.items() if t in types}
 
 
 PRESETS = _file_presets()
 
+# The Instruments row (before the effects): sound sources that play along with the model, each added to its sound.
+# Its own registry, filled by the instrument modules (fx_synth) with _register_ins.
+INS_MAX = 4
+INS_TYPES: Dict[str, Dict[str, Any]] = {}
+INS_CLASSES: Dict[str, Any] = {}
+INS_JUMPS: Dict[str, set] = {}
+INS_PRESETS: Dict[str, List[Dict[str, Any]]] = {}
 
-def catalogue() -> Dict[str, Any]:
+
+def catalogue(types: Optional[Dict[str, Any]] = None, presets: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    types = TYPES if types is None else types
+    presets = PRESETS if presets is None else presets
     return {t: {"label": v["label"], "params": [{"key": k, "label": l, "min": lo, "max": hi, "default": d, "scale": sc, "unit": u}
                                                   for k, l, lo, hi, d, sc, u in v["params"]],
-                "presets": PRESETS.get(t, [])} for t, v in TYPES.items()}
+                "presets": presets.get(t, [])} for t, v in types.items()}
 
 
 class Line:
@@ -1085,8 +1106,10 @@ class Rack:
     the output is the same at any block size. With fades off every change is made at once, as sounds
     saved before fades existed expect."""
 
-    def __init__(self, ch: int):
+    def __init__(self, ch: int, instruments: bool = False):
         self.ch = ch
+        self.ins = instruments                        # the Instruments row: its own types, cleaned by clean_ins
+        self.classes, self.jumps = (INS_CLASSES, INS_JUMPS) if instruments else (CLASSES, JUMPS)
         self.slots: List[Dict[str, Any]] = []
         self.fx: List[Optional[Effect]] = []
         self.smooth = False
@@ -1116,12 +1139,12 @@ class Rack:
         return out
 
     def update(self, slots: List[Dict[str, Any]]):
-        new = clean(slots)
+        new = clean_ins(slots) if self.ins else clean(slots)
         match = self._match(new)
         if not self.smooth or self.t == 0:
             fx = []
             for s, m in zip(new, match):
-                f = m[1] if m else CLASSES[s["type"]](self.ch)
+                f = m[1] if m else self.classes[s["type"]](self.ch)
                 f.set(s["params"])
                 fx.append(f)
             self.slots, self.fx, self.next = new, fx, None
@@ -1130,7 +1153,7 @@ class Rack:
             return
         same = len(new) == len(self.slots) and all(m is not None and m[2] == i for i, m in enumerate(match))
         if not same:                                  # the chain itself changes: at the bottom of a dip
-            fx = [m[1] if m else CLASSES[s["type"]](self.ch) for s, m in zip(new, match)]
+            fx = [m[1] if m else self.classes[s["type"]](self.ch) for s, m in zip(new, match)]
             for f, s in zip(fx, new):
                 f.set(s["params"])
             self.next = (new, fx)
@@ -1138,7 +1161,7 @@ class Rack:
         self.next = None
         for i, (s, f) in enumerate(zip(new, self.fx)):
             old = self.slots[i]["params"]
-            jump = {k for k in JUMPS.get(s["type"], ()) if s["params"].get(k) != old.get(k)}
+            jump = {k for k in self.jumps.get(s["type"], ()) if s["params"].get(k) != old.get(k)}
             if jump and (self.k[i] > 0 or self.pend[i] is not None):
                 self.pend[i] = dict(s["params"])
                 held = {k: v for k, v in s["params"].items() if k not in jump or k in old}
@@ -1274,6 +1297,14 @@ def _register(m) -> None:
     CLASSES.update(m.CLASSES_NEW)
     JUMPS.update(getattr(m, "JUMPS_NEW", {}))
     PRESETS.update({t: v for t, v in _file_presets().items() if t in m.TYPES_NEW})
+
+
+def _register_ins(m) -> None:
+    """An instrument module's types, into the Instruments row's registry."""
+    INS_TYPES.update(m.INS_TYPES_NEW)
+    INS_CLASSES.update(m.INS_CLASSES_NEW)
+    INS_JUMPS.update(getattr(m, "INS_JUMPS_NEW", {}))
+    INS_PRESETS.update(_file_presets(INS_PRESETS_FILE, m.INS_TYPES_NEW))
 
 
 from . import fx_mod, fx_peq, fx_synth, fx_time, fx_tone  # noqa: E402,F401

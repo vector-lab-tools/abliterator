@@ -13,8 +13,8 @@ SR = fx.SR
 
 
 def synth(**over):
-    e = fx.CLASSES["synth"](2)
-    p = fx.clean_slot({"type": "synth", "on": True, "params": {}}, 0)["params"]
+    e = fx.INS_CLASSES["synth"](2)
+    p = fx.clean_slot({"type": "synth", "on": True, "params": {}}, 0, fx.INS_TYPES)["params"]
     p.update(over)
     e.set(p)
     return e
@@ -32,8 +32,32 @@ def peaks(y, n):
     return f[np.argsort(-S)[:n]]
 
 
-def test_registered():
-    assert "synth" in fx.TYPES and fx.TYPES["synth"]["label"] == "Synth"
+def test_an_instrument_not_an_effect():
+    assert "synth" in fx.INS_TYPES and fx.INS_TYPES["synth"]["label"] == "Synth" and "synth" not in fx.TYPES
+    assert len(fx.INS_PRESETS["synth"]) >= 5
+
+
+def test_the_master_adds_the_instruments_row_before_the_effects():
+    from abliterator.dsp import Master
+    x = chord((220.0,))
+    a, b = Master(SR, 2), Master(SR, 2)
+    b.update({"ins": [{"type": "synth", "on": True, "params": {"solo": 1}}], "level": False, "limit": False})
+    a.update({"level": False, "limit": False})
+    ya, yb = a.process(x.astype(np.float32)), b.process(x.astype(np.float32))
+    assert not np.allclose(ya, yb)
+    assert b.settings()["ins"][0]["type"] == "synth"
+    assert "A" in b.readings()["ins"][0]["notes"]
+
+
+def test_an_effect_type_is_not_taken_into_the_instruments_row():
+    assert fx.clean_ins([{"type": "reverb", "on": True}, {"type": "synth", "on": True}])[0]["type"] == "synth"
+
+
+def test_modulation_moves_an_instrument_knob():
+    from abliterator import mod
+    spec = mod.clean({"routes": [{"src": "m1", "tgt": "ins:0:cutoff", "depth": 1.0}], "sources": {"m1": {"value": 1.0}}})
+    m = mod.apply_master(spec, {"ins": [{"type": "synth", "on": True, "params": {"cutoff": 900.0}}]}, 0.0)
+    assert m["ins"][0]["params"]["cutoff"] > 900.0
 
 
 def test_finds_the_chord_and_plays_it_from_c3():

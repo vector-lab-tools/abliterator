@@ -385,7 +385,8 @@ async def set_chain(request: Request):
 @app.get("/api/fxtypes")
 def fxtypes():
     from abliterator import postfx
-    return {"types": postfx.catalogue(), "max": postfx.MAX_SLOTS}
+    return {"types": postfx.catalogue(), "max": postfx.MAX_SLOTS,
+            "ins": postfx.catalogue(postfx.INS_TYPES, postfx.INS_PRESETS), "ins_max": postfx.INS_MAX}
 
 
 @app.get("/api/calibration")

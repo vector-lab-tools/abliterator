@@ -26,7 +26,8 @@ STEP = 480                # auto level moves in 10 ms steps at 48 kHz
 
 
 class Master:
-    """The master chain: de-click, auto level, the effect chain (postfx.Rack), dynamics, stereo width,
+    """The master chain: de-click, auto level, the Instruments row (a postfx.Rack of sound sources that play along
+    with the model and are added to its sound), the effect chain (postfx.Rack), dynamics, stereo width,
     one-pole low-pass, tanh soft limiter, volume. No latency except de-click's Declick.AHEAD samples
     when it is on. Takes (n,) or (n, channels) blocks.
 
@@ -45,6 +46,7 @@ class Master:
         self.g0 = self.g1 = 1.0              # the gain ramp across the current step
         self.acc, self.pos = 0.0, 0
         self.rack = postfx.Rack(channels)
+        self.ins = postfx.Rack(channels, instruments=True)
         self.width = 1.0                     # the side's gain: 0 mono, 1 as the model wrote it, 2 twice as wide
         self.spread = 0.0                    # side made from the mid, delayed WIDEN_MS: width from a mono sound
         self.whist = np.zeros(int(sr * WIDEN_MS / 1000))
@@ -58,15 +60,16 @@ class Master:
         # postfx.Rack's fades: off in a new Master for the same reason, on for live play.
         self.fx_fade = False
         self.fx_on = True                    # the Effects panel's switch; on, since a sound saved before it played its effects
+        self.ins_on = True                   # the Instruments panel's switch
         self.speed = 1.0                     # playback speed of the model's sound (speed.py; the engine runs it, not this class)
         self.speed_mode = "tape"
 
     def settings(self) -> Dict[str, Any]:
         return {"on": self.on, "level": self.level, "lowpass_hz": self.lowpass_hz, "limit": self.limit, "volume": self.volume,
-                "width": self.width, "spread": self.spread, "dyn_on": self.dyn_on, "dyn_fast": self.dyn_fast, "dyn_peak": self.dyn_peak, "declick": self.declick, "fx_fade": self.fx_fade, "fx_on": self.fx_on,
+                "width": self.width, "spread": self.spread, "dyn_on": self.dyn_on, "dyn_fast": self.dyn_fast, "dyn_peak": self.dyn_peak, "declick": self.declick, "fx_fade": self.fx_fade, "fx_on": self.fx_on, "ins_on": self.ins_on,
                 "speed": self.speed, "speed_mode": self.speed_mode,
                 "dyn_ratio": self.dyn_ratio, "dyn_thresh": self.dyn_thresh, "dyn_release": self.dyn_release, "gate_thresh": self.gate_thresh,
-                "fx": self.rack.wanted()}
+                "fx": self.rack.wanted(), "ins": self.ins.wanted()}
 
     def _dynamics(self, x: np.ndarray) -> np.ndarray:
         """A compressor and a gate in fixed steps of DYN_STEP samples counted from the start, so any block
@@ -144,12 +147,16 @@ class Master:
 
     def update(self, m: Dict[str, Any]):
         if "fx_fade" in m:                                       # before "fx", so the change it comes with is faded
-            self.fx_fade = self.rack.smooth = bool(m["fx_fade"])
+            self.fx_fade = self.rack.smooth = self.ins.smooth = bool(m["fx_fade"])
         if "fx_on" in m:
             self.fx_on = self.rack.on = bool(m["fx_on"])
+        if "ins_on" in m:
+            self.ins_on = self.ins.on = bool(m["ins_on"])
         for k, v in m.items():
             if k == "fx":
                 self.rack.update(v)
+            elif k == "ins":
+                self.ins.update(v)
             elif k in ("on", "limit", "level"):
                 setattr(self, k, bool(v))
             elif k in ("lowpass_hz", "volume"):
@@ -178,6 +185,8 @@ class Master:
         x2 = x.reshape(len(x), -1).astype(np.float64)
         if self.level:
             x2 = self._level(x2)
+        if self.ins.slots or self.ins.next is not None:
+            x2 = self.ins.process(x2)
         x2 = self.rack.process(x2)
         if self.dyn_on:
             x2 = self._dynamics(x2)
@@ -203,7 +212,7 @@ class Master:
         return {"auto_db": round(20 * float(np.log10(max(self.g1, 1e-6))), 1) if self.level else 0.0,
                 "limit_db": round(float(getattr(self, "limit_db", 0.0)), 1),
                 "comp_db": round(float(self.cgr), 1) if self.dyn_on else 0.0, "gate_db": round(float(self.ggr), 1) if self.dyn_on else 0.0,
-                "clicks": self.dc.repaired, "fx": self.rack.readings()}
+                "clicks": self.dc.repaired, "fx": self.rack.readings(), "ins": self.ins.readings()}
 
 
 class Conceal:

@@ -81,6 +81,15 @@
   <!-- 02 -->
   <section class="section wrap reveal" id="each">
     <span class="num">02</span>
+    <h2>Sources</h2>
+    <p>Left of the effects, on the same line, is the Sources row: sounds that play along with the model and are added to its sound, after auto level and before the effects, so the effects work on both. It holds up to four, added with a + and dragged into order like the effects, each with its own light and ▾ menu of presets; the panel's own light leaves only the model playing. Its knobs take modulation like an effect's. For now there is one kind.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Source</th><th>What it does</th><th>Controls</th></tr></thead>
+      <tbody>
+        <tr><td>Synth</td><td>A subtractive synth voice. Every 40 ms it reads the pitches in the model's sound and plays them from C3: a chord of up to four voices, the root alone, the root and a fifth, or the root and an octave; or, in Hz mode, one note at a frequency you set, which it glides to as the knob or a modulator moves. Each voice is two oscillators (saw, square, saw with a square an octave below, or sine), detuned and spread across the stereo field, through Drive into a Moog-style ladder filter of 24 dB an octave. The input's loudness, followed over Swell, opens the filter and sets the voice's level as far as Follow says. Glide, Hold and Swell run to 20 s, for slow, ambient change. The model's sound passes through unchanged: the synth is added to it, or heard alone with Synth only. A Chorus and a Hall in the effects make it a pad.</td><td>Notes (Chord, Root, Fifth, Octave, Hz), Hz (20 Hz to 2 kHz), Voices (1 to 4), Octave (±2), Wave, Detune (0 to 50 cents), Glide (10 ms to 20 s), Hold (40 ms to 20 s), Cutoff (60 Hz to 12 kHz), Resonance, Follow, Swell (20 ms to 20 s), Drive (0 to 24 dB), Width, Level (−36 to +6 dB), Synth only</td></tr>
+      </tbody>
+    </table></div>
+
     <h2>Each effect</h2>
     <div class="fxcards">
       <figure><a class="shot" href="img/chain/fx-reverb.webp" data-cap="Reverb: Decay, Pre-delay, Damp and Mix."><img src="img/chain/fx-reverb.webp" width="480" height="436" loading="lazy" alt="The Reverb card with knobs for Decay, Pre-delay, Damp and Mix."></a><figcaption>Reverb</figcaption></figure>
@@ -103,7 +112,6 @@
     <div class="table-wrap"><table>
       <thead><tr><th>Effect</th><th>What it does</th><th>Controls</th></tr></thead>
       <tbody>
-        <tr><td>Synth</td><td>A subtractive synth voice that plays along with whatever reaches its slot. Every 40 ms it reads the pitches in its input and plays them from C3: a chord of up to four voices, the root alone, the root and a fifth, or the root and an octave; or, in Hz mode, one note at a frequency you set, which it glides to as the knob or a modulator moves. Each voice is two oscillators (saw, square, saw with a square an octave below, or sine), detuned and spread across the stereo field, through Drive into a Moog-style ladder filter of 24 dB an octave. The input's loudness, followed over Swell, opens the filter and sets the voice's level as far as Follow says. Glide, Hold and Swell run to 20 s, for slow, ambient change. The model's sound passes through unchanged: the synth is added to it, or heard alone with Synth only. Put a Chorus and a Hall after it for a pad.</td><td>Notes (Chord, Root, Fifth, Octave, Hz), Hz (20 Hz to 2 kHz), Voices (1 to 4), Octave (±2), Wave, Detune (0 to 50 cents), Glide (10 ms to 20 s), Hold (40 ms to 20 s), Cutoff (60 Hz to 12 kHz), Resonance, Follow, Swell (20 ms to 20 s), Drive (0 to 24 dB), Width, Level (−36 to +6 dB), Synth only</td></tr>
         <tr><td>Reverb</td><td>A feedback delay network of eight lines with a Householder mix and four allpass diffusers before it, after Signalsmith's “Let's write a reverb”.</td><td>Decay (0.3 to 20 s), Damp, Pre-delay (up to 200 ms), Mix</td></tr>
         <tr><td>Plate</td><td>Dattorro's 1997 plate tank, with modulated allpasses read by cubic interpolation. Colour: 2020s is clean; 1980s is a darker tank with noisier modulation; 1970s runs the tank at half rate behind a 10 kHz band limit.</td><td>Colour, Decay (0.2 to 20 s), Size, Damp, Pre-delay, Mod, Mix</td></tr>
         <tr><td>Hall</td><td>The reverb's network with longer lines, each line's delay wandering along its own smooth random path, with the same three colours.</td><td>Colour, Decay (0.3 to 20 s), Damp, Pre-delay, Mod, Mix</td></tr>

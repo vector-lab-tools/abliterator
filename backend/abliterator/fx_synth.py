@@ -2,7 +2,8 @@
 # Copyright (C) 2026 David M. Berry
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-Synth (type "synth"): a subtractive synth voice that plays along with what comes into its slot.
+Synth (type "synth" in the Instruments row, before the effects): a subtractive synth voice that plays along with the
+model's sound, after auto level and any instrument before it.
 
 Every 40 ms (1,920 samples, one model frame) it reads the pitch classes in the last 160 ms of its input (a chroma
 from 65 Hz to 2.1 kHz, smoothed over Hold) and takes its notes from them: the strongest `voices` classes
@@ -260,8 +261,9 @@ def reading(f: Synth) -> Dict[str, Any]:
     return {"notes": notes, "env": round(min(1.0, f.env / ENV_REF), 2)}
 
 
-TYPES_NEW = {"synth": {"label": "Synth", "params": PARAMS}}
-CLASSES_NEW = {"synth": Synth}
-JUMPS_NEW = {"synth": {"notes", "voices", "octave", "wave"}}
+# The first type in the Instruments row (postfx.INS_TYPES), not an effect. Synth only is a jump, so switching it crossfades.
+INS_TYPES_NEW = {"synth": {"label": "Synth", "params": PARAMS}}
+INS_CLASSES_NEW = {"synth": Synth}
+INS_JUMPS_NEW = {"synth": {"notes", "voices", "octave", "wave", "solo"}}
 
-fx._register(sys.modules[__name__])
+fx._register_ins(sys.modules[__name__])

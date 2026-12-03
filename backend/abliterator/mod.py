@@ -63,12 +63,12 @@ TARGETS = {"guidance": (0.0, 8.0), "temperature": (0.5, 2.0), "lowpass_hz": (100
 DOSE_SPAN = (-0.4, 0.4)
 DOSE_FULL = (-3.0, 3.0)
 LP_OCTAVES = 4.0
-PARAM_TGT = re.compile(r"(unit:\d{1,2}|pfx:[0-7]):[a-z][a-z0-9_]{0,23}")
+PARAM_TGT = re.compile(r"(unit:\d{1,2}|pfx:[0-7]|ins:[0-3]):[a-z][a-z0-9_]{0,23}")
 QUANT = 512                                  # unit knobs move in 1/QUANT of their travel, so a strip re-attaches only on a real change
 
 
 def is_param(tgt: str) -> bool:
-    return tgt.startswith(("unit:", "pfx:"))
+    return tgt.startswith(("unit:", "pfx:", "ins:"))
 
 
 CURVES: Dict[str, List[List[float]]] = {}    # target → [[travel 0..1, value], ...], from the calibration
@@ -369,7 +369,7 @@ def values(spec: Dict[str, Any], t: float, length: Optional[float] = None, track
 def active(spec: Dict[str, Any], model: Optional[bool] = None) -> bool:
     """Whether any route moves a model control (model=True), a master control (False), or any (None)."""
     for r in spec["routes"]:
-        m = not (r["tgt"] in ("lowpass_hz", "volume", "width", "spread") or r["tgt"].startswith("pfx:"))
+        m = not (r["tgt"] in ("lowpass_hz", "volume", "width", "spread") or r["tgt"].startswith(("pfx:", "ins:")))
         if model is None or m == model:
             return True
     return False
@@ -488,21 +488,24 @@ def apply_master(spec: Dict[str, Any], master: Dict[str, Any], t: float, length:
                  track: Optional[FollowTrack] = None) -> Dict[str, Any]:
     off = offsets(spec, t, length, track=track)
     m = dict(master)
-    poff = param_offsets(spec, t, length, "pfx:", track)
-    if poff and m.get("fx"):
+    for pre, row in (("pfx:", "fx"), ("ins:", "ins")):        # the effects' knobs, and the Instruments row's
+        poff = param_offsets(spec, t, length, pre, track)
+        if not (poff and m.get(row)):
+            continue
         from abliterator import postfx
-        fxs = [{**sl, "params": dict(sl.get("params") or {})} for sl in m["fx"]]
+        types = postfx.INS_TYPES if row == "ins" else postfx.TYPES
+        fxs = [{**sl, "params": dict(sl.get("params") or {})} for sl in m[row]]
         for tgt, o in poff.items():
             _, i, key = tgt.split(":")
             i = int(i)
             if i >= len(fxs):
                 continue
-            q = next((p for p in postfx.TYPES.get(fxs[i].get("type"), {}).get("params", []) if p[0] == key), None)
+            q = next((p for p in types.get(fxs[i].get("type"), {}).get("params", []) if p[0] == key), None)
             if q is None or q[5] not in ("lin", "log", "int"):
                 continue
             _, _, lo, hi, d, scale, _u = q
             fxs[i]["params"][key] = move_knob(float(fxs[i]["params"].get(key, d)), lo, hi, scale, o)
-        m["fx"] = fxs
+        m[row] = fxs
     if "lowpass_hz" in off:
         m["lowpass_hz"] = round(_clamp("lowpass_hz", float(m["lowpass_hz"]) * 2 ** off["lowpass_hz"]), 1)
     for k in ("volume", "width", "spread"):

@@ -1,0 +1,307 @@
+{
+ "made": "2026-12-03",
+ "how": "Each preset run in postfx.Rack (as an effect slot, before the Instruments row existed; the same code) (fades on, 512-sample blocks) over 6 s of eleven inputs: four Magenta RT 2 drones (seeds 21 to 24), a Celtic harp, an analogue modular synth and a synthetic kick, snare and hat loop, each set to -20 dBFS RMS (auto level's target), and the four drones again at their own level (-27 to -37 dBFS). Freeze's presets leave Freeze off, so they were run with it switched on 1 s in. None broken on any input (calibrate.broken against the dry input: clipping, silence, louder than -12 dBFS RMS, noise). Figures, means over the inputs of the change from the dry sound: timbre_median, level-free timbre distance in dB (measure.timbre_distance; the measure's own jitter, the dry sound against itself one chunk later, is 0.08 to 0.19 dB); level_mean, dB; centroid_mean_pct; side_mid_mean, side/mid energy ratio, dB; lr_mean, left/right level, dB; swing_mean, spread of the left/right level over 100 ms frames, dB; gap_mean, quietest 10% of 10 ms frames against the loudest 10%, dB (a tail filling the gaps raises it); rms_max and peak_max, the loudest output on any input, dBFS RMS and peak. heard_on: the inputs on which one of these moved by at least timbre 0.5, level 1, side/mid 1, left/right 1, swing 1 or gaps 1.5 dB. De-click changes clean input by design; its presets were measured on a drone, the drum loop and the harp with 42 zig-zag bursts of 2 to 150 samples added (clicked: bursts redrawn, and how far the error against the clean sound fell, dB) and on the clean inputs (false_repairs). Script: _tmp/review/fx_presets.py.",
+ "types": {
+  "synth": [
+   {
+    "name": "Dream Pad",
+    "params": {
+     "notes": 0,
+     "voices": 3,
+     "octave": 0,
+     "wave": 0,
+     "detune": 14.0,
+     "glide": 3000.0,
+     "hold": 3000.0,
+     "cutoff": 700.0,
+     "reso": 0.35,
+     "follow": 0.6,
+     "swell": 4000.0,
+     "drive": 4.0,
+     "width": 0.8,
+     "level": -12.0
+    },
+    "tip": "Three detuned saw voices on the chord it hears, the filter opening slowly as the model swells",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 7.08,
+     "level_mean": 1.66,
+     "centroid_mean_pct": 32.6,
+     "side_mid_mean": 17.51,
+     "lr_mean": -0.1,
+     "swing_mean": 0.49,
+     "gap_mean": 3.81,
+     "rms_max": -19.17,
+     "peak_max": 0.592,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Sine Shine",
+    "params": {
+     "notes": 0,
+     "voices": 3,
+     "octave": 1,
+     "wave": 3,
+     "detune": 6.0,
+     "glide": 3000.0,
+     "hold": 3000.0,
+     "cutoff": 6000.0,
+     "reso": 0.1,
+     "follow": 0.5,
+     "swell": 4000.0,
+     "drive": 9.0,
+     "width": 0.8,
+     "level": -15.0
+    },
+    "tip": "Sines an octave up on the chord it hears, driven for a little sheen",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 4.62,
+     "level_mean": 2.48,
+     "centroid_mean_pct": 44.6,
+     "side_mid_mean": 18.93,
+     "lr_mean": -0.01,
+     "swing_mean": 0.13,
+     "gap_mean": 4.08,
+     "rms_max": -18.81,
+     "peak_max": 0.65,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Sine Tone",
+    "params": {
+     "notes": 4,
+     "hz": 220.0,
+     "wave": 3,
+     "detune": 4.0,
+     "glide": 4000.0,
+     "cutoff": 4000.0,
+     "reso": 0.0,
+     "follow": 0.3,
+     "swell": 5000.0,
+     "drive": 3.0,
+     "width": 0.5,
+     "level": -15.0
+    },
+    "tip": "A sine at the frequency set by Hz, two oscillators beating slowly; turn Hz and it glides there",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 3.0,
+     "level_mean": 2.16,
+     "centroid_mean_pct": 13.4,
+     "side_mid_mean": 13.9,
+     "lr_mean": -0.04,
+     "swing_mean": -0.03,
+     "gap_mean": 2.61,
+     "rms_max": -19.23,
+     "peak_max": 0.596,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Moog Bass",
+    "params": {
+     "notes": 1,
+     "octave": -1,
+     "wave": 2,
+     "detune": 6.0,
+     "glide": 1500.0,
+     "hold": 2000.0,
+     "cutoff": 400.0,
+     "reso": 0.55,
+     "follow": 0.5,
+     "swell": 2500.0,
+     "drive": 10.0,
+     "width": 0.3,
+     "level": -13.0
+    },
+    "tip": "The root an octave down, saw and sub through a resonant ladder, driven",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 6.02,
+     "level_mean": 4.42,
+     "centroid_mean_pct": 17.4,
+     "side_mid_mean": 12.25,
+     "lr_mean": -0.01,
+     "swing_mean": 0.21,
+     "gap_mean": 4.67,
+     "rms_max": -17.17,
+     "peak_max": 0.681,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Slow Fifths",
+    "params": {
+     "notes": 2,
+     "wave": 0,
+     "detune": 10.0,
+     "glide": 4000.0,
+     "hold": 4000.0,
+     "cutoff": 1200.0,
+     "reso": 0.3,
+     "follow": 0.4,
+     "swell": 6000.0,
+     "drive": 3.0,
+     "width": 0.7,
+     "level": -12.0
+    },
+    "tip": "The root and a fifth, gliding slowly from note to note",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 8.15,
+     "level_mean": 1.63,
+     "centroid_mean_pct": 37.0,
+     "side_mid_mean": 15.71,
+     "lr_mean": -0.07,
+     "swing_mean": 0.37,
+     "gap_mean": 3.85,
+     "rms_max": -19.44,
+     "peak_max": 0.6,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Glass Square",
+    "params": {
+     "notes": 0,
+     "voices": 3,
+     "octave": 1,
+     "wave": 1,
+     "detune": 8.0,
+     "glide": 2500.0,
+     "hold": 3000.0,
+     "cutoff": 2400.0,
+     "reso": 0.2,
+     "follow": 0.3,
+     "swell": 4000.0,
+     "drive": 2.0,
+     "width": 0.6,
+     "level": -15.0
+    },
+    "tip": "Squares an octave up, filter open: a bright glassy layer",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 12.66,
+     "level_mean": 2.72,
+     "centroid_mean_pct": 86.3,
+     "side_mid_mean": 16.57,
+     "lr_mean": -0.03,
+     "swing_mean": 0.1,
+     "gap_mean": 4.42,
+     "rms_max": -18.86,
+     "peak_max": 0.659,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Resonant Sweep",
+    "params": {
+     "notes": 0,
+     "voices": 2,
+     "wave": 0,
+     "detune": 12.0,
+     "glide": 2000.0,
+     "hold": 3000.0,
+     "cutoff": 250.0,
+     "reso": 0.7,
+     "follow": 0.7,
+     "swell": 3000.0,
+     "drive": 6.0,
+     "width": 0.6,
+     "level": -12.0
+    },
+    "tip": "A closed, resonant filter that the model's loudness sweeps slowly open",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 5.62,
+     "level_mean": 3.25,
+     "centroid_mean_pct": 57.3,
+     "side_mid_mean": 17.78,
+     "lr_mean": -0.07,
+     "swing_mean": 0.35,
+     "gap_mean": 4.02,
+     "rms_max": -18.0,
+     "peak_max": 0.646,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Octave Drone",
+    "params": {
+     "notes": 3,
+     "octave": -1,
+     "wave": 0,
+     "detune": 18.0,
+     "glide": 6000.0,
+     "hold": 6000.0,
+     "cutoff": 600.0,
+     "reso": 0.25,
+     "follow": 0.2,
+     "swell": 8000.0,
+     "drive": 4.0,
+     "width": 0.9,
+     "level": -14.0
+    },
+    "tip": "The root in two octaves, wide and slow to move",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 1.72,
+     "level_mean": 1.12,
+     "centroid_mean_pct": 3.0,
+     "side_mid_mean": 15.7,
+     "lr_mean": 0.22,
+     "swing_mean": 0.56,
+     "gap_mean": 3.13,
+     "rms_max": -19.71,
+     "peak_max": 0.557,
+     "heard_on": 11,
+     "broken": 0
+    }
+   },
+   {
+    "name": "Synth Alone",
+    "params": {
+     "notes": 0,
+     "voices": 3,
+     "wave": 0,
+     "detune": 14.0,
+     "glide": 3000.0,
+     "hold": 3000.0,
+     "cutoff": 900.0,
+     "reso": 0.35,
+     "follow": 0.5,
+     "swell": 4000.0,
+     "drive": 4.0,
+     "width": 0.8,
+     "level": -6.0,
+     "solo": 1
+    },
+    "tip": "Only the synth, playing the notes it hears; the model's sound taken out",
+    "measured": {
+     "inputs": 11,
+     "timbre_median": 19.09,
+     "level_mean": 2.03,
+     "centroid_mean_pct": 151.6,
+     "side_mid_mean": 23.61,
+     "lr_mean": -0.09,
+     "swing_mean": 0.05,
+     "gap_mean": -4.64,
+     "rms_max": -20.63,
+     "peak_max": 0.586,
+     "heard_on": 11,
+     "broken": 0
+    }
+   }
+  ]
+ }
+}

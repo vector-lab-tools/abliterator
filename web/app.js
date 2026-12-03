@@ -93,7 +93,7 @@ function knob(p) {
   const show = (v) => (p.fmt ? p.fmt(v) : String(rnd(v, p)));
   const el = h(`<div class="knob" tabindex="0" role="slider" aria-label="${esc(p.label)}"><svg viewBox="0 0 48 48" aria-hidden="true">
     <circle cx="24" cy="24" r="15" class="kbody"/><path class="ktrack"/><path class="kmod"/><path class="karc"/><line x1="24" y1="24" x2="24" y2="12" class="kline"/><circle class="kdot" r="2.3" cx="24" cy="5"/></svg><div class="kv"></div><div class="kl">${esc(p.label)}</div></div>`);
-  el.title = `${p.label}${p.tip ? ": " + p.tip : ""}. Drag up or right (Shift for fine), scroll, or use the arrow keys; double-click resets.${p.mod ? " Modulation can move it: drop a source here, or choose one and drag here to set how far." : ""}`;
+  el.title = `${p.label}${p.tip ? ": " + p.tip : ""}. Drag up or right (Shift for fine), scroll, or use the arrow keys; double-click resets.${p.mod ? " Modulation can move it: drop a modulator here, or choose one and drag here to set how far." : ""}`;
   if (p.mod) el.dataset.mod = p.mod;
   el.querySelector(".ktrack").setAttribute("d", arcPath(0, 1));
   let acc = null, mine = false;
@@ -342,7 +342,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 function removeUnit(c) { const k = U.chain.indexOf(c); if (k >= 0) { U.chain.splice(k, 1); drawStrips(); sendChain(); } }
-function removeFx(sl, i) { let k = PFX.slots.indexOf(sl); if (k < 0 && PFX.slots[i]?.type === sl.type) k = i; if (k >= 0) { PFX.slots.splice(k, 1); PFX.touched = Date.now(); flushFx(); drawFx(); } }
+function removeFx(sl, i, R = PFX) { let k = R.slots.indexOf(sl); if (k < 0 && R.slots[i]?.type === sl.type) k = i; if (k >= 0) { R.slots.splice(k, 1); R.touched = Date.now(); R.flush(); drawFx(R); } }
 // Presets of your own (mypresets.py): a card's settings kept under a name, on every card of that unit or effect.
 const MY = { units: {}, fx: {} };
 async function loadMine() { try { Object.assign(MY, await api("/api/mypresets")); } catch (e) { /* tried again when one is saved */ } }
@@ -867,47 +867,61 @@ const whereIn = (slot, n, what) => (slot >= n ? (n ? `Add after ${what} ${n}` : 
 
 // the effect chain (postfx.py): up to PFX.max effects, in order, on the model's output. Each has an
 // id, so the engine keeps its tail when others are added, removed or moved around it.
-const PFX = { types: {}, order: [], slots: [], ctl: [], touched: 0, max: 8, uid: 0, sent: null };
-const fxId = (x) => (x.id ??= ++PFX.uid);
-const flushFx = throttle(() => { followFx(); sendMaster({ fx: PFX.slots.map((x) => ({ id: fxId(x), type: x.type, on: x.on, params: { ...x.params } })) }); }, 60);
-function fxSet(i, patch) { Object.assign(PFX.slots[i], patch); PFX.touched = Date.now(); flushFx(); }
+// The Sources row (postfx INS_TYPES: the Synth now) is a second row of the same kind, before the effects: R names the
+// row: its slots, its key in the master settings ("fx" or "ins") and its prefix for modulation ("pfx" or "ins").
+const ROWLABEL = "Sources";
+const mkRow = (key, tgt, el, what, max) => ({ key, tgt, el, what, types: {}, order: [], slots: [], ctl: [], touched: 0, max, sent: null, leds: {} });
+const PFX = mkRow("fx", "pfx", "#fxrow", "effect", 8);
+const PINS = mkRow("ins", "ins", "#insrow", "source", 4);
+let FXUID = 0;                                                       // one count for both rows, so an id names one card
+const fxId = (x) => (x.id ??= ++FXUID);
+for (const R of [PFX, PINS]) R.flush = throttle(() => { followFx(R); sendMaster({ [R.key]: R.slots.map((x) => ({ id: fxId(x), type: x.type, on: x.on, params: { ...x.params } })) }); }, 60);
+const flushFx = () => PFX.flush();
+function fxSet(i, patch, R = PFX) { Object.assign(R.slots[i], patch); R.touched = Date.now(); R.flush(); }
 async function loadFx() {
-  try { const j = await api("/api/fxtypes"); PFX.types = j.types || {}; PFX.order = Object.keys(PFX.types); PFX.max = j.max || 8; }
-  catch (e) { PFX.loading = false; return; }                     // tried again at the next status
+  try {
+    const j = await api("/api/fxtypes");
+    PFX.types = j.types || {}; PFX.order = Object.keys(PFX.types); PFX.max = j.max || 8;
+    PINS.types = j.ins || {}; PINS.order = Object.keys(PINS.types); PINS.max = j.ins_max || 4;
+  } catch (e) { PFX.loading = false; return; }                     // tried again at the next status
   PFX.loading = false;
   if (!PFX.order.length) return;
-  if (!PFX.slots.length) PFX.slots = (S.master.fx || []).map((x) => ({ ...x, params: { ...x.params } }));
-  PFX.slots.forEach((x) => { if (typeof x.id === "number") PFX.uid = Math.max(PFX.uid, x.id); });
-  PFX.sent = PFX.slots.map(fxId);
-  drawFx();
+  for (const R of [PFX, PINS]) {
+    if (!R.slots.length) R.slots = (S.master[R.key] || []).map((x) => ({ ...x, params: { ...x.params } }));
+    R.slots.forEach((x) => { if (typeof x.id === "number") FXUID = Math.max(FXUID, x.id); });
+  }
+  for (const R of [PFX, PINS]) { R.sent = R.slots.map(fxId); drawFx(R); }
 }
 // Modulation names an effect's knob by its place in the chain (pfx:<i>:<key>); when effects are
 // added, removed or moved, the routes follow their effects, and a removed effect's routes go.
-function followFx() {
-  const now = PFX.slots.map(fxId), was = PFX.sent;
-  PFX.sent = now;
+function followFx(R = PFX) {
+  const now = R.slots.map(fxId), was = R.sent;
+  R.sent = now;
   if (!was) return;
   let changed = false;
   const routes = [];
+  const re = new RegExp(`^${R.tgt}:(\\d+):(.+)$`);
   for (const r of MOD.spec.routes) {
-    const m = /^pfx:(\d+):(.+)$/.exec(r.tgt);
+    const m = re.exec(r.tgt);
     if (!m) { routes.push(r); continue; }
     const k = now.indexOf(was[+m[1]]);
     if (k < 0) { changed = true; continue; }
     if (k !== +m[1]) changed = true;
-    routes.push({ ...r, tgt: `pfx:${k}:${m[2]}` });
+    routes.push({ ...r, tgt: `${R.tgt}:${k}:${m[2]}` });
   }
   if (changed) { MOD.spec.routes = routes; sendMod(); drawTiles(); }
 }
-const FX_GROUPS = [["Instrument", ["synth"]], ["Space", ["reverb", "plate", "hall", "delay", "shimmer"]], ["Modulation", ["chorus", "phaser", "flanger", "tremolo", "pan"]], ["Tone", ["peq", "eq", "filter", "tape", "resonator"]], ["Pitch and time", ["pitch", "freqshift", "freeze"]], ["Distortion", ["drive", "crush", "abliterated"]], ["Dynamics and stereo", ["compressor", "trim"]], ["Repair", ["declick"]]];
+const INS_GROUPS = [["Synthesis", ["synth"]]];
+const FX_GROUPS = [["Space", ["reverb", "plate", "hall", "delay", "shimmer"]], ["Modulation", ["chorus", "phaser", "flanger", "tremolo", "pan"]], ["Tone", ["peq", "eq", "filter", "tape", "resonator"]], ["Pitch and time", ["pitch", "freqshift", "freeze"]], ["Distortion", ["drive", "crush", "abliterated"]], ["Dynamics and stereo", ["compressor", "trim"]], ["Repair", ["declick"]]];
 const FX_WHAT = { synth: "a subtractive synth voice that plays along: detuned saws, squares or sines through a Moog-style ladder filter, on the notes it hears in its input or at a frequency you set, changing slowly", phaser: "a chain of allpass filters swept by an LFO, with feedback", flanger: "a short delay swept by an LFO, with feedback", tremolo: "the level swung by an LFO", compressor: "turns the loud parts down above a threshold, by a ratio", resonator: "tuned comb filters that ring at a root note and a chord", freqshift: "moves every frequency up or down by the same number of hertz", pitch: "a delay-line pitch shifter with two crossfaded read heads", shimmer: "a reverb whose tail is pitch-shifted on each pass", freeze: "a spectral hold of the last moment of sound", trim: "gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter", abliterated: "heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer", reverb: "an eight-line feedback delay network", plate: "Dattorro's plate: a dense, bright tail", hall: "a larger network whose delays drift slowly at random",
   delay: "repeats, with feedback and ping-pong", chorus: "a modulated short delay", drive: "saturation with a tone control", pan: "places the sound left or right, or swings it with an auto-pan", tape: "a tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss", eq: "three bands", eq8: "the earlier EQ 8: a low cut, six fixed bells and a high cut, kept so saved work plays as it did", peq: "eight bands to drag over the live spectrum: cuts, shelves, bells and a notch", filter: "low-, high- or band-pass with resonance", crush: "fewer bits and a lower rate", declick: "redraws the few-sample bursts a unit can make the model write" };
-function addFx(type, slot = PFX.slots.length) {
-  if (PFX.slots.length >= PFX.max) return;
-  PFX.slots.splice(slot, 0, { id: ++PFX.uid, type, on: true, params: fxDefaults(type) });
-  PFX.touched = Date.now(); flushFx(); drawFx();
+function addFx(type, slot, R = PFX) {
+  slot ??= R.slots.length;
+  if (R.slots.length >= R.max) return;
+  R.slots.splice(slot, 0, { id: ++FXUID, type, on: true, params: fxDefaults(type, R) });
+  R.touched = Date.now(); R.flush(); drawFx(R);
 }
-function fxDefaults(type) { const o = {}; for (const q of PFX.types[type].params) o[q.key] = q.default; return o; }
+function fxDefaults(type, R = PFX) { const o = {}; for (const q of R.types[type].params) o[q.key] = q.default; return o; }
 // each effect card's rows of knobs; its menus and switches go in a row below them
 const FX_ROWS = {
   reverb: [["size", "predelay", "damp", "mix"]],
@@ -1125,58 +1139,58 @@ function buildPeq(el, i, sl, T) {
   requestAnimationFrame(draw);
   PFX.ctl.push({ paint: () => { draw(); paintBands(); } });
 }
-const fxMenu = (btn, slot) => menu(btn, [{ where: whereIn(slot, PFX.slots.length, "effect") }, ...FX_GROUPS.flatMap(([title, ts]) => [{ head: title },
-  ...ts.filter((t) => PFX.types[t]).map((t) => ({ label: PFX.types[t].label, sub: FX_WHAT[t] || "", run: () => addFx(t, slot) }))])]);
-function drawFx() {
-  const row = $("#fxrow");
-  row.innerHTML = ""; PFX.ctl = []; PFX.leds = {}; dropKnobs();
-  const full = PFX.slots.length >= PFX.max;
-  row.appendChild(h(`<div class="io" title="The model's sound, after auto level">in</div>`));
-  PFX.slots.forEach((sl, i) => {
-    const T = PFX.types[sl.type];
+const fxMenu = (btn, slot, R = PFX) => menu(btn, [{ where: whereIn(slot, R.slots.length, R.what) }, ...(R === PINS ? INS_GROUPS : FX_GROUPS).flatMap(([title, ts]) => [{ head: title },
+  ...ts.filter((t) => R.types[t]).map((t) => ({ label: R.types[t].label, sub: FX_WHAT[t] || "", run: () => addFx(t, slot, R) }))])]);
+function drawFx(R = PFX) {
+  const row = $(R.el);
+  row.innerHTML = ""; R.ctl = []; R.leds = {}; dropKnobs();
+  const full = R.slots.length >= R.max;
+  row.appendChild(h(R === PINS ? `<div class="io" title="The model's sound, after auto level: each source plays along with it and is added to it">in</div>` : `<div class="io" title="The model's sound, after auto level, with the ${ROWLABEL.toLowerCase()} added">in</div>`));
+  R.slots.forEach((sl, i) => {
+    const T = R.types[sl.type];
     if (!T) return;
-    if (!full) row.appendChild(gapAdd(i, i === 0 ? "Add an effect before effect 1" : `Add an effect between effects ${i} and ${i + 1}`, fxMenu));
+    if (!full) row.appendChild(gapAdd(i, i === 0 ? `Add ${R === PINS ? "a source" : "an effect"} before ${R.what} 1` : `Add ${R === PINS ? "a source" : "an effect"} between ${R.what}s ${i} and ${i + 1}`, (b, k) => fxMenu(b, k, R)));
     const el = h(`<div class="fxs ${sl.on ? "" : "off"} ${FX_SPACE.has(sl.type) ? "space" : "tone"} ${FX_NARROW.has(sl.type) ? "narrow" : ""} ${FX_ZIG.has(sl.type) ? "zig" : ""}"><div class="fxh"><button class="pw ${sl.on ? "on" : ""}" title="On or bypassed"></button>
-      <b class="fxn" title="Drag to move it in the chain">${esc(T.label)}</b><span class="fxi">${i + 1}</span><button class="spre" title="This effect's menu" aria-label="Effect menu" aria-haspopup="menu">▾</button></div>
+      <b class="fxn" title="Drag to move it in the row">${esc(T.label)}</b><span class="fxi">${i + 1}</span><button class="spre" title="This card's menu" aria-label="Card menu" aria-haspopup="menu">▾</button></div>
       ${FX_GRAPH.has(sl.type) ? `<div class="fxg"><svg viewBox="0 0 ${GW} ${GH}" preserveAspectRatio="none" aria-hidden="true"></svg></div>` : ""}<div class="fxk"></div><div class="fxb"></div><button class="qhelp" type="button" aria-label="Help: ${esc(T.label)}" title="What ${esc(T.label)} does: how it works and its controls">?</button></div>`);
-    el.querySelector(".pw").addEventListener("click", () => { fxSet(i, { on: !sl.on }); drawFx(); });
+    el.querySelector(".pw").addEventListener("click", () => { fxSet(i, { on: !sl.on }, R); drawFx(R); });
     const fm = el.querySelector(".spre");
     fm.addEventListener("click", () => menu(fm, [
-      ...presetItems(T.presets, MY.fx[sl.type], (q) => { fxSet(i, { params: { ...PFX.slots[i].params, ...q.params } }); drawFx(); }, (q) => delMine("fx", sl.type, q)),
-      ...mineItems("fx", sl.type, () => ({ ...PFX.slots[i].params }), () => undefined),
+      ...presetItems(T.presets, MY.fx[sl.type], (q) => { fxSet(i, { params: { ...R.slots[i].params, ...q.params } }, R); drawFx(R); }, (q) => delMine("fx", sl.type, q)),
+      ...mineItems("fx", sl.type, () => ({ ...R.slots[i].params }), () => undefined),
       { sep: true },
-      { label: "Remove", danger: true, title: "Or select the card and press Delete", run: () => removeFx(sl, i) }], "cardmenu"));
-    selectable(el, `fx${i}:${sl.type}`, () => removeFx(sl, i));     // by place: the slots are rebuilt from the engine's state
+      { label: "Remove", danger: true, title: "Or select the card and press Delete", run: () => removeFx(sl, i, R) }], "cardmenu"));
+    selectable(el, `${R.key}${i}:${sl.type}`, () => removeFx(sl, i, R));     // by place: the slots are rebuilt from the engine's state
     el.querySelector(".qhelp").addEventListener("click", (e) => { e.stopPropagation(); fxHelp(sl.type, e.currentTarget); });
-    sortable(el, el.querySelector(".fxn"), row, i, (from, to) => { moved(PFX.slots, from, to); PFX.touched = Date.now(); flushFx(); drawFx(); });
-    if (sl.type === "peq") { buildPeq(el, i, sl, T); row.appendChild(el); return; }
+    sortable(el, el.querySelector(".fxn"), row, i, (from, to) => { moved(R.slots, from, to); R.touched = Date.now(); R.flush(); drawFx(R); });
+    if (sl.type === "peq" && R === PFX) { buildPeq(el, i, sl, T); row.appendChild(el); return; }
     const svg = el.querySelector(".fxg svg");
-    const params = () => { const o = {}; for (const q of T.params) o[q.key] = +(PFX.slots[i].params[q.key] ?? q.default); return o; };
+    const params = () => { const o = {}; for (const q of T.params) o[q.key] = +(R.slots[i].params[q.key] ?? q.default); return o; };
     const paintG = () => { if (svg) svg.innerHTML = fxGraph(sl.type, params()); };
-    paintG(); if (svg) PFX.ctl.push({ paint: paintG });
+    paintG(); if (svg) R.ctl.push({ paint: paintG });
     if (sl.type === "drive" || sl.type === "tape") {
       const m = h(`<div class="fxmeter" title="How hard the input drives the curve: green bends it, amber flattens it, red holds it flat at the top (CLIP)"><span>drive</span><div class="cells">${DRIVE_CELLS.map(() => "<i></i>").join("")}</div><b>clip</b></div>`);
-      el.querySelector(".fxk").before(m); PFX.leds[fxId(sl)] = { cells: [...m.querySelectorAll("i")], clip: m.querySelector("b"), hold: 0 };
+      el.querySelector(".fxk").before(m); R.leds[fxId(sl)] = { cells: [...m.querySelectorAll("i")], clip: m.querySelector("b"), hold: 0 };
     }
     if (sl.type === "compressor") {
       const m = h(`<div class="fxmeter grm" title="Gain reduction: how far the compressor is turning the sound down. The cells light at 1, 2, 3, 4, 6, 8, 10, 12, 15 and 20 dB; the figure is the reduction now, in dB"><span>gr</span><div class="cells">${GR_CELLS.map(() => "<i></i>").join("")}</div><b>0.0</b></div>`);
-      el.querySelector(".fxk").before(m); PFX.leds[fxId(sl)] = { gr: [...m.querySelectorAll("i")], grv: m.querySelector("b") };
+      el.querySelector(".fxk").before(m); R.leds[fxId(sl)] = { gr: [...m.querySelectorAll("i")], grv: m.querySelector("b") };
     }
     if (sl.type === "pan") {
       const m = h(`<div class="fxpan" title="Where the sound sits now, left to right, the auto-pan included"><span>L</span><div class="track"><i></i></div><span>R</span></div>`);
-      el.querySelector(".fxk").before(m); PFX.leds[fxId(sl)] = { pan: m.querySelector(".track i") };
+      el.querySelector(".fxk").before(m); R.leds[fxId(sl)] = { pan: m.querySelector(".track i") };
     }
     if (sl.type === "synth") {
-      const c = h(`<div class="fxcount" title="The notes the synth is playing now, taken from what reaches its slot"><span>notes</span><b>–</b></div>`);
-      el.querySelector(".fxk").before(c); PFX.leds[fxId(sl)] = { notes: c.querySelector("b") };
+      const c = h(`<div class="fxcount" title="The notes the synth is playing now, taken from the model's sound (or the frequency set by Hz)"><span>notes</span><b>–</b></div>`);
+      el.querySelector(".fxk").before(c); R.leds[fxId(sl)] = { notes: c.querySelector("b") };
     }
     if (sl.type === "declick") {
       const c = h(`<div class="fxcount" title="Bursts redrawn since this De-click was added"><span>fixed</span><b>0</b></div>`);
-      el.querySelector(".fxk").before(c); PFX.leds[fxId(sl)] = { count: c.querySelector("b") };
+      el.querySelector(".fxk").before(c); R.leds[fxId(sl)] = { count: c.querySelector("b") };
     }
     const byKey = Object.fromEntries(T.params.map((q) => [q.key, q]));
-    const get = (q) => +(PFX.slots[i].params[q.key] ?? q.default);
-    const put = (q, v) => { PFX.slots[i].params[q.key] = v; PFX.touched = Date.now(); flushFx(); paintG(); };
+    const get = (q) => +(R.slots[i].params[q.key] ?? q.default);
+    const put = (q, v) => { R.slots[i].params[q.key] = v; R.touched = Date.now(); R.flush(); paintG(); };
     const fmt = (q) => (v) => q.key === "pos" && sl.type === "pan" ? (Math.abs(v) < 0.005 ? "C" : `${v < 0 ? "L" : "R"}${Math.round(Math.abs(v) * 100)}`) : (q.unit === "Hz" ? (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v < 10 ? `${v.toFixed(2)}` : `${Math.round(v)}`) : q.unit === "ms" ? `${Math.round(v)} ms` : q.unit === "s" ? `${v.toFixed(1)} s` : q.unit === "dB" ? `${v > 0 ? "+" : ""}${v.toFixed(1)}` : q.unit === "×" ? `${v.toFixed(1)}×` : q.unit === "ct" ? `${Math.round(v)} ct` : q.scale === "int" ? `${Math.round(v)}` : v.toFixed(2));
     const kbox = el.querySelector(".fxk");
     const rows = FX_ROWS[sl.type] || [T.params.filter((q) => !q.scale.startsWith("choice") && q.scale !== "toggle").map((q) => q.key)];
@@ -1184,34 +1198,35 @@ function drawFx() {
       const r = h(`<div class="fxkr"></div>`);
       for (const key of keys) {
         const q = byKey[key]; if (!q) continue;
-        const tg = `pfx:${i}:${q.key}`;
+        const tg = `${R.tgt}:${i}:${q.key}`;
         MODTGT[tg] = { label: `${T.label} ${q.label}`, min: q.min, max: q.max, log: q.scale === "log" };
         const k = knob({ label: q.label, min: q.min, max: q.max, log: q.scale === "log", int: q.scale === "int", step: q.scale === "int" ? 1 : q.scale === "log" ? undefined : (q.max - q.min) / 200, reset: q.default, get: () => get(q), put: (v) => put(q, v), fmt: fmt(q), mod: tg });
-        r.appendChild(k); PFX.ctl.push(k);
+        r.appendChild(k); R.ctl.push(k);
       }
       kbox.appendChild(r);
     }
     const bot = el.querySelector(".fxb");
     for (const q of T.params) {
-      if (q.scale === "toggle") { const t = toggle(q.label, () => get(q) >= 0.5, (v) => put(q, v ? 1 : 0)); bot.appendChild(t); PFX.ctl.push(t); continue; }
+      if (q.scale === "toggle") { const t = toggle(q.label, () => get(q) >= 0.5, (v) => put(q, v ? 1 : 0)); bot.appendChild(t); R.ctl.push(t); continue; }
       if (!q.scale.startsWith("choice:")) continue;
       const opts = q.scale.slice(7).split(",");
-      const old = !(q.key in PFX.slots[i].params);                // a slot saved before this param existed plays as it did then
+      const old = !(q.key in R.slots[i].params);                // a slot saved before this param existed plays as it did then
       const seg = h(`<div class="fxseg" role="group" aria-label="${esc(q.label)}" title="${esc(q.label)}${old ? ": as saved before the colour modes (0.1.5); choose one to change it" : ""}"><span>${esc(q.label)}</span>${opts.map((o, j) => `<button type="button" data-j="${j}">${esc(o)}</button>`).join("")}</div>`);
-      const paintSeg = () => seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(!(q.key in PFX.slots[i].params) ? false : +b.dataset.j === get(q))));
+      const paintSeg = () => seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(!(q.key in R.slots[i].params) ? false : +b.dataset.j === get(q))));
       seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { put(q, +b.dataset.j); paintSeg(); }));
-      paintSeg(); PFX.ctl.push({ paint: paintSeg });
+      paintSeg(); R.ctl.push({ paint: paintSeg });
       bot.appendChild(seg);
     }
     if (!bot.children.length) bot.remove();
     row.appendChild(el);
   });
-  const add = h(`<button class="fxadd" title="${full ? `The chain holds ${PFX.max} effects` : "Add an effect to the end of the chain"}" aria-haspopup="menu">+</button>`);
-  add.disabled = full || !PFX.order.length;
-  add.addEventListener("click", () => fxMenu(add, PFX.slots.length));
-  if (!PFX.slots.length) row.appendChild(h(`<div class="empty">No effects: the model's sound goes straight on to Dynamics and the output</div>`));
+  const ins = R === PINS;
+  const add = h(`<button class="fxadd" title="${full ? `The row holds ${R.max} ${R.what}s` : ins ? "Add a source: a sound that plays along with the model" : "Add an effect to the end of the chain"}" aria-haspopup="menu">+</button>`);
+  add.disabled = full || !R.order.length;
+  add.addEventListener("click", () => fxMenu(add, R.slots.length, R));
+  if (!R.slots.length) row.appendChild(h(ins ? `<div class="empty">None: only the model plays</div>` : `<div class="empty">No effects: the sound goes straight on to Dynamics and the output</div>`));
   row.appendChild(add);
-  row.appendChild(h(`<div class="io" title="On to Dynamics, Width, the low-pass, the limiter and the volume">out</div>`));
+  row.appendChild(h(ins ? `<div class="io" title="On to the effects">out</div>` : `<div class="io" title="On to Dynamics, Width, the low-pass, the limiter and the volume">out</div>`));
   drawEditor();                                                 // its links name the effects' knobs, which may have moved
 }
 // Drive's peak drive into its curve, per cell: below 1 the curve is nearly straight, from 1 it bends,
@@ -1219,9 +1234,9 @@ function drawFx() {
 const DRIVE_CELLS = [0.25, 0.5, 0.75, 1, 1.4, 2, 2.8, 4, 5.6, 8];
 function paintFxLeds(s) {
   const by = {};
-  for (const r of (s.playing && s.stages && s.stages.fx) || []) if (r.id != null) by[r.id] = r;
+  for (const r of [...((s.playing && s.stages && s.stages.fx) || []), ...((s.playing && s.stages && s.stages.ins) || [])]) if (r.id != null) by[r.id] = r;
   const now = Date.now();
-  for (const [id, m] of Object.entries(PFX.leds || {})) {
+  for (const [id, m] of [...Object.entries(PFX.leds || {}), ...Object.entries(PINS.leds || {})]) {
     if (m.peq) { m.spec = by[id]?.spec || null; m.peq.draw(); continue; }
     if (m.notes) { m.notes.textContent = (by[id]?.notes || []).join(" ") || "–"; continue; }
     if (m.count) { if (by[id]?.fixed != null) m.count.textContent = by[id].fixed; continue; }
@@ -1233,16 +1248,16 @@ function paintFxLeds(s) {
     m.clip.classList.toggle("on", now < m.hold);
   }
 }
-function adoptFx(fx) {
-  if (!fx || holding || Date.now() - PFX.touched < 800) return;
+function adoptFx(fx, R = PFX) {
+  if (!fx || holding || Date.now() - R.touched < 800) return;
   const key = JSON.stringify(fx);
-  if (key === PFX.key) return;
+  if (key === R.seen) return;
   const shape = JSON.stringify(fx.map((x) => [x.type, x.on]));
-  const was = JSON.stringify(PFX.slots.map((x) => [x.type, x.on]));
-  PFX.key = key; PFX.slots = JSON.parse(key);
-  PFX.slots.forEach((x) => { if (typeof x.id === "number") PFX.uid = Math.max(PFX.uid, x.id); });
-  PFX.sent = PFX.slots.map(fxId);
-  if (shape !== was || !$("#fxrow").children.length) drawFx(); else PFX.ctl.forEach((c) => c.paint());
+  const was = JSON.stringify(R.slots.map((x) => [x.type, x.on]));
+  R.seen = key; R.slots = JSON.parse(key);
+  R.slots.forEach((x) => { if (typeof x.id === "number") FXUID = Math.max(FXUID, x.id); });
+  R.sent = R.slots.map(fxId);
+  if (shape !== was || !$(R.el).children.length) drawFx(R); else R.ctl.forEach((c) => c.paint());
 }
 
 // the transport: the model in Synth, the tracks in Session
@@ -1669,11 +1684,12 @@ function flowInit(N = 12, codec = "SpectroStream") {
     <text class="fcap" id="fl-cap1" x="200" y="169">Model stream</text>
     <text class="fcap" id="fl-cap2" x="200" y="285">its sound</text>
     <g class="fnode fgo" data-go="#pn-engine"><title>From the Engine, beside this panel</title><path class="farr" d="M12 84 L18 88 L12 92Z"/></g><path class="farr" d="M40 196 L44 202 L48 196Z"/>
-    <path class="farr" d="M96 234 L102 238 L96 242Z"/><path class="farr" d="M244 234 L250 238 L244 242Z"/>
+    <path class="farr" d="M96 234 L102 238 L96 242Z"/><path class="farr" d="M204 234 L210 238 L204 242Z"/><path class="farr" d="M290 234 L296 238 L290 242Z"/>
     <g class="fnode" data-go="#pn-bend"><rect x="${X0}" y="24" width="${MW}" height="128" rx="5"/>${cols}<text class="fh" x="200" y="19">MODEL ${N} LAYERS - STEER${codec === "SpectroStream" ? " + MODEL UNITS" : ""}</text><rect id="fl-sweep" class="fsweep" x="${X0}" y="25" width="10" height="126"/><g id="fl-units"></g></g>
     <g class="fnode"><rect x="8" y="208" width="72" height="60" rx="5"/><text class="fh" x="44" y="232">CODEC</text><text class="fv" x="44" y="248">${codec}</text></g>
-    <g class="fnode" data-go="#pn-engine"><rect x="108" y="208" width="128" height="60" rx="5"/><text class="fh" x="172" y="222">THE MODEL'S SOUND</text><polyline id="fl-wave" class="fwave"/></g>
-    <g class="fnode" data-go="#pn-fx"><rect x="256" y="208" width="96" height="60" rx="5"/><text class="fh" x="304" y="222">EFFECTS</text><g id="fl-fx"></g><text class="fv" id="fl-fxn" x="304" y="256">·</text></g>
+    <g class="fnode" data-go="#pn-engine"><rect x="108" y="208" width="92" height="60" rx="5"/><text class="fh" x="154" y="222">MODEL SOUND</text><polyline id="fl-wave" class="fwave"/></g>
+    <g class="fnode" data-go="#pn-ins"><rect x="214" y="208" width="72" height="60" rx="5"/><text class="fh" x="250" y="222">${ROWLABEL.toUpperCase()}</text><g id="fl-ins"></g><text class="fv" id="fl-insn" x="250" y="256">·</text></g>
+    <g class="fnode" data-go="#pn-fx"><rect x="300" y="208" width="84" height="60" rx="5"/><text class="fh" x="342" y="222">EFFECTS</text><g id="fl-fx"></g><text class="fv" id="fl-fxn" x="342" y="256">·</text></g>
     <g class="fnode fgo" data-go="#pn-out"><title>On to the Output section, beside this panel</title><path class="farr" d="M390 234 L396 238 L390 242Z"/></g>
   </svg>`;
   host.querySelectorAll(".fnode[data-go]").forEach((g) => g.addEventListener("click", () => $(g.dataset.go)?.scrollIntoView({ behavior: "smooth", block: "center" })));
@@ -1745,12 +1761,14 @@ function drawFlow(s) {
   if (st) st.dataset.lv = FLOW.dose.toFixed(3);
   // the model's sound and its effects
   const sc = playing && s.scope ? s.scope : [];
-  const pts = []; for (let j = 0; j < sc.length; j += 4) pts.push(`${(114 + j * 116 / Math.max(1, sc.length - 1)).toFixed(1)},${(244 - Math.max(-1, Math.min(1, sc[j][1] * 4)) * 14).toFixed(1)}`);
-  host.querySelector("#fl-wave").setAttribute("points", pts.join(" ") || "114,244 230,244");
+  const pts = []; for (let j = 0; j < sc.length; j += 4) pts.push(`${(114 + j * 80 / Math.max(1, sc.length - 1)).toFixed(1)},${(244 - Math.max(-1, Math.min(1, sc[j][1] * 4)) * 14).toFixed(1)}`);
+  host.querySelector("#fl-wave").setAttribute("points", pts.join(" ") || "114,244 194,244");
   FLOW.lvl = playing && s.level > 0 ? Math.max(0, Math.min(1, (20 * Math.log10(s.level) + 48) / 42)) : 0;
-  const fx = (s.master && s.master.fx) || [], fxOn = !(s.master && s.master.fx_on === false), m = Math.max(1, fx.length);
-  host.querySelector("#fl-fx").innerHTML = fx.map((x, j) => `<rect class="${x.on && fxOn ? "on" : ""}" x="${(264 + j * 80 / m).toFixed(1)}" y="232" width="${Math.max(3, 80 / m - 2).toFixed(1)}" height="9" rx="1"><title>${esc(x.type)}</title></rect>`).join("");
-  host.querySelector("#fl-fxn").textContent = !fxOn ? "bypassed" : fx.length ? `${fx.filter((x) => x.on).length} of ${fx.length} on` : "none";
+  for (const [key, onKey, x0, w] of [["fx", "fx_on", 306, 72], ["ins", "ins_on", 220, 60]]) {
+    const fx = (s.master && s.master[key]) || [], fxOn = !(s.master && s.master[onKey] === false), m = Math.max(1, fx.length);
+    host.querySelector(`#fl-${key}`).innerHTML = fx.map((x, j) => `<rect class="${x.on && fxOn ? "on" : ""}" x="${(x0 + j * w / m).toFixed(1)}" y="232" width="${Math.max(3, w / m - 2).toFixed(1)}" height="9" rx="1"><title>${esc(x.type)}</title></rect>`).join("");
+    host.querySelector(`#fl-${key}n`).textContent = !fxOn ? "bypassed" : fx.length ? `${fx.filter((x) => x.on).length} of ${fx.length} on` : "none";
+  }
 }
 function paintActivity(s) {
   const act = (s.playing && s.layers_on !== false && s.activity) || null;
@@ -1977,7 +1995,7 @@ function fxRange(q) {
   return `${numX(q.min)} to ${numX(q.max)}${q.unit ? " " + esc(q.unit) : ""}`;
 }
 function fxHelp(type, opener) {
-  const T = PFX.types[type], H = FX_HELP[type] || {}, box = $("#unithelp"), body = box.querySelector(".uhbody");
+  const T = PFX.types[type] || PINS.types[type], H = FX_HELP[type] || {}, box = $("#unithelp"), body = box.querySelector(".uhbody");
   if (!T) return;
   box.querySelector(".uht").innerHTML = `<b>${esc(T.label)}</b><span>an effect</span>`;
   const dflt = (q) => (q.scale && q.scale.startsWith("choice:") ? q.scale.slice(7).split(",")[Math.round(q.default)] : q.scale === "toggle" ? (q.default ? "on" : "off") : `${numX(q.default)}${q.unit ? " " + esc(q.unit) : ""}`);
@@ -2474,7 +2492,7 @@ function animate() {
 // the panels' switches: Steer and Model layers off bypass them, keeping their settings
 const SW = { steer: true, layers: true, touched: 0 };
 function paintSwitches() {
-  for (const [id, on, pn] of [["#pw-steer", SW.steer, "#steercard"], ["#pw-layers", SW.layers, "#pn-bend"], ["#pw-fx", S.master?.fx_on !== false, "#pn-fx"]]) {
+  for (const [id, on, pn] of [["#pw-steer", SW.steer, "#steercard"], ["#pw-layers", SW.layers, "#pn-bend"], ["#pw-fx", S.master?.fx_on !== false, "#pn-fx"], ["#pw-ins", S.master?.ins_on !== false, "#pn-ins"]]) {
     $(id).classList.toggle("on", on); $(id).setAttribute("aria-pressed", on); $(pn).classList.toggle("bypassed", !on);
   }
   $("#steercard").title = SW.steer ? "" : "Steer is off: every dose plays at 0. Its light turns it back on, with the doses as you left them.";
@@ -2497,6 +2515,12 @@ $("#pw-fx").addEventListener("click", () => {
   S.master.fx_on = on; paintSwitches(); sendMaster({ fx_on: on });
   info(on ? "Effects on" : "Effects off: the model's sound passes by the chain, which keeps its effects", "", 2000);
 });
+$("#pw-ins").addEventListener("click", () => {
+  const on = S.master.ins_on === false;
+  S.master.ins_on = on; paintSwitches(); sendMaster({ ins_on: on });
+  info(on ? `${ROWLABEL} on` : `${ROWLABEL} off: only the model plays; the cards keep their settings`, "", 2000);
+});
+$("#inslabel").textContent = ROWLABEL;
 $("#pw-layers").addEventListener("click", async () => {
   SW.layers = !SW.layers; SW.touched = Date.now(); paintSwitches();
   try { const r = await api("/api/chain", { lines: U.chain.filter((c) => c.on).map(lineOf), on: SW.layers }); showChainErrors(r.report || []); info(SW.layers ? "Model layers on" : "Model layers off: the model plays without vector bending", "", 2000); } catch (e) { fail(e); }
@@ -2552,7 +2576,7 @@ async function poll() {
       if (s.master && Date.now() - masterTouched > 400) { S.master = { ...s.master }; if (!holding) { for (const k of [...outKnobs, hdrVol, ...widenKnobs, ...outToggles, ...dynKnobs, ...dynToggles, speedKnob]) k.paint?.(); } }
   });
   part("effects", () => {
-      if (s.master?.fx) { if (!Object.keys(PFX.types).length && !PFX.loading) { PFX.loading = true; loadFx(); } else adoptFx(s.master.fx); }
+      if (s.master?.fx) { if (!Object.keys(PFX.types).length && !PFX.loading) { PFX.loading = true; loadFx(); } else { adoptFx(s.master.fx); adoptFx(s.master.ins || [], PINS); } }
   });
   part("readout", () => {
       if (!holding) leadKnob.paint();

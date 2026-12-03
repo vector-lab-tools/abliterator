@@ -111,15 +111,21 @@
               <div class="bend" id="stripdesk"></div>
             </div>
           </div>
+          <div class="fxline">
+          <div class="pn" id="pn-ins">
+            <div class="ph"><button class="pw on" id="pw-ins" aria-pressed="true" title="On or off: off leaves only the model playing, keeping the cards and their settings"></button><b id="inslabel">Sources</b></div>
+            <div class="fxrow" id="insrow"></div>
+          </div>
           <div class="pn" id="pn-fx">
-            <div class="ph"><button class="pw on" id="pw-fx" aria-pressed="true" title="Effects on or off: off passes the model's sound by the chain, keeping the effects in it"></button><b>Effects</b></div>
+            <div class="ph"><button class="pw on" id="pw-fx" aria-pressed="true" title="Effects on or off: off passes the sound by the chain, keeping the effects in it"></button><b>Effects</b></div>
             <div class="fxrow" id="fxrow"></div>
           </div>
-          <div class="modstrip" id="modstrip" role="toolbar" aria-label="Modulation sources"></div>
+          </div>
+          <div class="modstrip" id="modstrip" role="toolbar" aria-label="Modulators"></div>
           <div class="pn" id="pn-edit">
             <div class="tabs" id="modtabs" role="tablist">
               <button data-k="lfo" aria-selected="true">LFO</button><button data-k="env">Envelope</button><button data-k="rand">Random</button><button data-k="steps">Steps</button><button data-k="follow">Follower</button><button data-k="wild">Wild</button><button data-k="macro">Macros</button>
-              <span class="tabnote" id="assignnote">Drag a source above onto a knob to link it.</span>
+              <span class="tabnote" id="assignnote">Drag a modulator above onto a knob to link it.</span>
             </div>
             <div class="editor" id="editor"></div>
           </div>

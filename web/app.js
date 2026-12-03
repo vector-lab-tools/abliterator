@@ -2534,6 +2534,13 @@ $("#pw-ins").addEventListener("click", () => {
   info(on ? `${ROWLABEL} on` : `${ROWLABEL} off: only the model plays; the cards keep their settings`, "", 2000);
 });
 $("#inslabel").textContent = ROWLABEL;
+// the folded Sources strip's meter: what the row adds, -60 to -6 dBFS RMS up its height, falling back slowly
+const INSM = { v: 0 };
+function paintInsMeter(s) {
+  const lv = s.playing && s.stages && s.stages.ins_level != null ? s.stages.ins_level : -120;
+  INSM.v = Math.max(Math.max(0, Math.min(1, (lv + 60) / 54)), INSM.v * 0.8);
+  $("#insmeter i").style.height = `${(INSM.v * 100).toFixed(1)}%`;
+}
 function foldIns(f) {
   $("#pn-ins").classList.toggle("folded", f);
   const b = $("#insfold"); b.textContent = f ? "›" : "‹"; b.setAttribute("aria-expanded", String(!f));
@@ -2634,7 +2641,7 @@ async function poll() {
       if (SPC.scope !== "spec") { newScope(s.scope, s.scope_lr); if (!s.playing) drawScope(s.scope, s.scope_lr); }
       drawField(s.field);
       OM.set(s);
-      drawDoseHist(s); ST.set(s); DYN.set(s); paintFxLeds(s); paintSpeedModes();
+      drawDoseHist(s); ST.set(s); DYN.set(s); paintFxLeds(s); paintInsMeter(s); paintSpeedModes();
   });
   part("unit displays", () => paintActivity(s));
   part("Signal path", () => drawFlow(s));

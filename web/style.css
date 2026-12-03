@@ -976,8 +976,13 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 /* Sources folded to a narrow strip: its light, its name upright, the unfold button */
 #pn-ins.folded { width: 38px; padding: 10px 4px; }
 #pn-ins.folded .fxrow { display: none; }
-#pn-ins.folded .ph { flex-direction: column-reverse; justify-content: flex-end; gap: 10px; margin: 0; }
-#pn-ins.folded .ph .fold { margin: 0; }
+#pn-ins.folded .ph { flex-direction: column; justify-content: flex-start; gap: 10px; margin: 0; }
+#pn-ins.folded .ph .fold { margin: 0; order: 1; } #pn-ins.folded .ph .pw { order: 2; } #pn-ins.folded .ph b { order: 3; }
+/* folded, a small meter of what Sources add, so the strip shows they are playing */
+.insmeter { display: none; }
+#pn-ins.folded .insmeter { display: block; order: 4; position: relative; width: 4px; height: 56px; border-radius: 2px; background: #23272f; overflow: hidden; }
+.insmeter i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--gold); transition: height .08s linear; }
+#pn-ins.bypassed .insmeter i { background: #5a606c; }
 #pn-ins.folded .ph b { writing-mode: vertical-rl; transform: rotate(180deg); }
 /* a card's (?) sits at its bottom right: the row of menus and switches keeps clear of it */
 .fxs .fxb { margin-right: 18px; }

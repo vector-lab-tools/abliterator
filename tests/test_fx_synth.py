@@ -180,3 +180,17 @@ def test_hz_glides_to_a_new_setting():
 def test_the_defaults_are_the_settings_chosen():
     d = {k: v for k, _l, _lo, _hi, v, _s, _u in fs.PARAMS}
     assert fs.NOTES[int(d["notes"])] == "Octave" and fs.WAVES[int(d["wave"])] == "Sine" and d["octave"] == -2 and d["mix"] == 0.48
+
+
+def test_the_master_reports_what_the_sources_row_adds():
+    from abliterator.dsp import Master
+    x = chord((220.0,)).astype(np.float32)
+    m = Master(SR, 2)
+    m.update({"level": False, "limit": False})
+    m.process(x)
+    assert m.readings()["ins_level"] == -120.0                     # no sources: nothing added
+    m.update({"ins": [{"type": "synth", "on": True, "params": {**BASE, "mix": 0.5}}]})
+    m.process(x)
+    lv = m.readings()["ins_level"]
+    assert -60 < lv < 0
+    assert m.readings()["ins_level"] == -120.0                     # reading resets it

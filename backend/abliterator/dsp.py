@@ -61,6 +61,7 @@ class Master:
         self.fx_fade = False
         self.fx_on = True                    # the Effects panel's switch; on, since a sound saved before it played its effects
         self.ins_on = True                   # the Sources panel's switch
+        self.ins_peak = 0.0                  # the RMS of what the Sources row changes, loudest block since last read
         self.speed = 1.0                     # playback speed of the model's sound (speed.py; the engine runs it, not this class)
         self.speed_mode = "tape"
 
@@ -186,7 +187,10 @@ class Master:
         if self.level:
             x2 = self._level(x2)
         if self.ins.slots or self.ins.next is not None:
+            pre = x2
             x2 = self.ins.process(x2)
+            if len(x2):                                   # what the Sources row changes, for its meter: the loudest block since last read
+                self.ins_peak = max(self.ins_peak, float(np.sqrt(np.mean((x2 - pre) ** 2))))
         x2 = self.rack.process(x2)
         if self.dyn_on:
             x2 = self._dynamics(x2)
@@ -212,7 +216,12 @@ class Master:
         return {"auto_db": round(20 * float(np.log10(max(self.g1, 1e-6))), 1) if self.level else 0.0,
                 "limit_db": round(float(getattr(self, "limit_db", 0.0)), 1),
                 "comp_db": round(float(self.cgr), 1) if self.dyn_on else 0.0, "gate_db": round(float(self.ggr), 1) if self.dyn_on else 0.0,
-                "clicks": self.dc.repaired, "fx": self.rack.readings(), "ins": self.ins.readings()}
+                "clicks": self.dc.repaired, "fx": self.rack.readings(), "ins": self.ins.readings(), "ins_level": self._ins_level()}
+
+    def _ins_level(self) -> float:
+        """The Sources row's level since last read, dBFS RMS of what it changes (-120 when it changes nothing); reading resets it."""
+        v, self.ins_peak = self.ins_peak, 0.0
+        return round(20 * float(np.log10(v)), 1) if v > 1e-6 else -120.0
 
 
 class Conceal:

@@ -377,7 +377,7 @@ details.more summary { cursor: pointer; color: var(--text-2); font-size: 12.5px;
   grid-template-areas: "engine steer out" "bend bend bend" "fx fx fx" "mods mods mods" "edit edit edit"; box-shadow: var(--shadow); }
 #pn-engine { grid-area: engine; } #pn-steer { grid-area: steer; } #pn-out { grid-area: out; } #pn-bend { grid-area: bend; }
 #modstrip { grid-area: mods; } #pn-edit { grid-area: edit; } .fxline { grid-area: fx; display: flex; gap: 8px; min-width: 0; }
-#pn-ins { flex: none; max-width: 50%; } #pn-fx { flex: 1; min-width: 0; }
+#pn-ins { flex: none; max-width: calc(100% - 320px); }   /* as wide as its cards need; Effects, which scrolls, keeps at least 320 px */ #pn-fx { flex: 1; min-width: 0; }
 @media (max-width: 700px) { .fxline { flex-direction: column; } #pn-ins { max-width: none; } }
 @media (max-width: 1150px) { .synth { grid-template-columns: 1fr 1fr; grid-template-areas: "engine engine" "steer out" "bend bend" "fx fx" "mods mods" "edit edit"; } }
 @media (max-width: 700px) { .synth { grid-template-columns: 1fr; grid-template-areas: "engine" "steer" "out" "bend" "fx" "mods" "edit"; } }

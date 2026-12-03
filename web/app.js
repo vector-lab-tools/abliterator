@@ -1880,7 +1880,7 @@ function stripEl(c, k) {
     }
     if (p.when && !p.when.in.includes(String(c.params[p.when.key]))) {   // dimmed: acts only for some values of another setting
       const el = krow.children.length > k0 ? krow.lastElementChild : box.children.length > b0 ? box.lastElementChild : null;
-      if (el) { el.classList.add("unit-inert"); el.title = `${el.title ? el.title + ". " : ""}${p.when.why}`; }
+      if (el) { el.classList.add("unit-inert"); { const base = el.title || el.dataset.tip || ""; el.title = `${base ? base + ". " : ""}${p.when.why}`; } }
     }
   }
   if (wide && krow.children.length > 6) { krow.classList.add("two"); krow.style.maxWidth = `${Math.ceil(krow.children.length / 2) * 46}px`; }
@@ -3348,3 +3348,54 @@ const ST = (() => {
     else { li.style.width = `${Math.min(100, (-ld / 6) * 100)}%`; l.querySelector(".sv").textContent = ld.toFixed(1); }
   } };
 })();
+
+// Hover tips: a control's title, shown by the page after TIP_MS on each control. The browser's own tooltips wait only
+// for the first control; after one has shown, the next control's shows at once, so moving along a row of knobs popped
+// a tip up at every one. Here every control waits the full delay, and the tip goes on leaving, a click, a key or a scroll.
+const TIP_MS = 900;
+const TIP = { el: null, timer: 0, x: 0, y: 0, box: null };
+function tipHide() {
+  clearTimeout(TIP.timer); TIP.timer = 0;
+  if (TIP.box) TIP.box.hidden = true;
+}
+function tipShow() {
+  const el = TIP.el;
+  if (!el || !el.isConnected || !el.dataset.tip) return;
+  if (!TIP.box) { TIP.box = document.createElement("div"); TIP.box.className = "tipbox"; TIP.box.setAttribute("role", "tooltip"); document.body.appendChild(TIP.box); }
+  const b = TIP.box;
+  b.textContent = el.dataset.tip; b.hidden = false;
+  const w = b.offsetWidth, hgt = b.offsetHeight;
+  let x = TIP.x + 12, y = TIP.y + 18;
+  if (x + w > innerWidth - 6) x = Math.max(6, innerWidth - 6 - w);
+  if (y + hgt > innerHeight - 6) y = Math.max(6, TIP.y - 10 - hgt);
+  b.style.left = `${x}px`; b.style.top = `${y}px`;
+}
+document.addEventListener("pointerover", (e) => {
+  const el = e.target.closest?.("[title], [data-tip]") || null;
+  if (el === TIP.el) return;
+  tipHide(); TIP.el = el;
+  if (!el) return;
+  if (el.hasAttribute("title")) {                      // taken over from the browser; a title set again later is taken again
+    const t = el.getAttribute("title");
+    el.removeAttribute("title");
+    if (t) el.dataset.tip = t; else delete el.dataset.tip;
+    if (t && !el.hasAttribute("aria-label") && !el.textContent.trim()) el.setAttribute("aria-label", t);
+  }
+  if (el.dataset.tip) TIP.timer = setTimeout(tipShow, TIP_MS);
+}, true);
+document.addEventListener("pointermove", (e) => { TIP.x = e.clientX; TIP.y = e.clientY; }, { capture: true, passive: true });
+document.addEventListener("pointerout", (e) => { if (!e.relatedTarget) { tipHide(); TIP.el = null; } }, true);
+for (const ev of ["pointerdown", "keydown", "wheel"]) document.addEventListener(ev, tipHide, { capture: true, passive: true });
+addEventListener("scroll", tipHide, { capture: true, passive: true });
+// A title set again on the control under the pointer (some readouts reset theirs at every poll) is taken over at once,
+// so the browser's own tooltip does not come back; an open tip shows the new text.
+new MutationObserver((ms) => {
+  for (const m of ms) {
+    const el = m.target;
+    if (el !== TIP.el || !el.hasAttribute("title")) continue;
+    const t = el.getAttribute("title");
+    el.removeAttribute("title");
+    if (t) el.dataset.tip = t; else delete el.dataset.tip;
+    if (TIP.box && !TIP.box.hidden) { if (t) TIP.box.textContent = t; else tipHide(); }
+  }
+}).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["title"] });

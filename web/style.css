@@ -1181,3 +1181,8 @@ html, body { overscroll-behavior-x: none; }
 .fxmeter.grm .cells i.on, .dled.c i.on { background: #4d9f5a; }
 .fxmeter.grm .cells i.on:nth-child(n+5), .dled.c i.on:nth-child(n+5) { background: #d4b13a; }
 .fxmeter.grm .cells i.on:nth-child(n+8), .dled.c i.on:nth-child(n+8) { background: #c84a38; }
+
+/* the page's hover tips (app.js, TIP_MS): a control's title after a pause on it */
+.tipbox { position: fixed; z-index: 90; max-width: 320px; padding: 6px 8px; border-radius: 6px; background: #14161b; border: 1px solid #3a3f4a;
+  color: #d9dbe1; font: 11.5px/1.4 -apple-system, system-ui, sans-serif; white-space: pre-line; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.tipbox[hidden] { display: none; }

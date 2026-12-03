@@ -896,10 +896,11 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 .fxcount b { font: 600 12px var(--mono); color: #e9eaee; }
 
 /* the effect chain in one row, scrolled sideways */
-:is(#pn-fx, #pn-ins) .fxrow { display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; overflow-x: auto; padding-bottom: 4px; }
-:is(#pn-fx, #pn-ins) .fxrow .fxs { flex: 0 0 232px; }
-:is(#pn-fx, #pn-ins) .fxrow .fxs.narrow { flex-basis: 146px; }
-:is(#pn-fx, #pn-ins) .fxrow .fxs.wide { flex-basis: 412px; }
+:is(#pn-fx, #pn-ins) .fxrow { display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; overflow-x: auto; padding: 3px 3px 4px; }   /* room for a selected card's outline, which a scrolling row clips */
+/* a width as well as a flex size: Safari sizes a panel from its cards' widths, not their flex sizes */
+:is(#pn-fx, #pn-ins) .fxrow .fxs { flex: 0 0 232px; width: 232px; }
+:is(#pn-fx, #pn-ins) .fxrow .fxs.narrow { flex-basis: 146px; width: 146px; }
+:is(#pn-fx, #pn-ins) .fxrow .fxs.wide { flex-basis: 412px; width: 412px; }
 :is(#pn-fx, #pn-ins) .fxs.zig .fxkr:nth-child(odd) { transform: translateX(-22px); }
 :is(#pn-fx, #pn-ins) .fxs.zig .fxkr:nth-child(even) { transform: translateX(22px); }
 :is(#pn-fx, #pn-ins) .fxs.zig .fxkr + .fxkr { margin-top: -14px; }

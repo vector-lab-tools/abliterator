@@ -901,6 +901,7 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 :is(#pn-fx, #pn-ins) .fxrow .fxs { flex: 0 0 232px; width: 232px; }
 :is(#pn-fx, #pn-ins) .fxrow .fxs.narrow { flex-basis: 146px; width: 146px; }
 :is(#pn-fx, #pn-ins) .fxrow .fxs.wide { flex-basis: 412px; width: 412px; }
+:is(#pn-fx, #pn-ins) .fxrow .fxs.mid { flex-basis: 300px; width: 300px; }
 :is(#pn-fx, #pn-ins) .fxs.zig .fxkr:nth-child(odd) { transform: translateX(-22px); }
 :is(#pn-fx, #pn-ins) .fxs.zig .fxkr:nth-child(even) { transform: translateX(22px); }
 :is(#pn-fx, #pn-ins) .fxs.zig .fxkr + .fxkr { margin-top: -14px; }

@@ -310,6 +310,80 @@
      "broken": 0
     }
    }
+  ],
+  "sub": [
+   {
+    "name": "Octave Down",
+    "params": {
+     "mode": 0,
+     "octave": -1,
+     "band": 120.0,
+     "smooth": 0.5,
+     "drive": 3.0,
+     "swell": 60.0,
+     "level": -6.0,
+     "mix": 0.5
+    },
+    "tip": "The bass an octave down, note for note, rounded towards a sine"
+   },
+   {
+    "name": "Two Down",
+    "params": {
+     "mode": 0,
+     "octave": -2,
+     "band": 100.0,
+     "smooth": 0.7,
+     "drive": 4.0,
+     "swell": 80.0,
+     "level": -4.0,
+     "mix": 0.5
+    },
+    "tip": "Two octaves under the bass: felt more than heard"
+   },
+   {
+    "name": "Laptop Sub",
+    "params": {
+     "mode": 0,
+     "octave": -1,
+     "band": 150.0,
+     "smooth": 0.4,
+     "drive": 12.0,
+     "swell": 60.0,
+     "level": -8.0,
+     "mix": 0.5
+    },
+    "tip": "An octave down, driven so its upper harmonics carry it on small speakers"
+   },
+   {
+    "name": "Root Drone",
+    "params": {
+     "mode": 1,
+     "octave": -2,
+     "glide": 1500.0,
+     "hold": 3000.0,
+     "follow": 0.3,
+     "swell": 1500.0,
+     "smooth": 0.3,
+     "drive": 2.0,
+     "level": -8.0,
+     "mix": 0.5
+    },
+    "tip": "A sine on the root note from C1, slow to move, steady whatever the bass does"
+   },
+   {
+    "name": "Sub Only",
+    "params": {
+     "mode": 0,
+     "octave": -1,
+     "band": 120.0,
+     "smooth": 0.5,
+     "drive": 3.0,
+     "swell": 60.0,
+     "level": 0.0,
+     "mix": 1.0
+    },
+    "tip": "Only the sub, the model's sound taken out (Mix 1)"
+   }
   ]
  }
 }

@@ -1199,7 +1199,9 @@ class Rack:
             elif s["type"] == "peq":
                 r["spec"] = [round(float(v), 1) for v in f.spec]             # its output's spectrum, for the curve's backdrop
             elif s["type"] == "synth":
-                r.update(fx_synth.reading(f))                                # the notes it is playing, and the input's loudness
+                r.update(fx_synth.reading(f))
+            elif s["type"] == "sub":
+                r.update(src_sub.reading(f))                                # the notes it is playing, and the input's loudness
             out.append(r)
         return out
 
@@ -1307,4 +1309,4 @@ def _register_ins(m) -> None:
     INS_PRESETS.update(_file_presets(INS_PRESETS_FILE, m.INS_TYPES_NEW))
 
 
-from . import fx_mod, fx_peq, fx_synth, fx_time, fx_tone  # noqa: E402,F401
+from . import fx_mod, fx_peq, fx_synth, fx_time, fx_tone, src_sub  # noqa: E402,F401

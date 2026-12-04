@@ -1397,4 +1397,4 @@ def _register_ins(m) -> None:
         INS_READ.update({t: m.reading for t in m.INS_TYPES_NEW})
 
 
-from . import fx_mod, fx_peq, fx_synth, fx_time, fx_tone, src_cloud, src_crystal, src_harmonics, src_loop, src_memory, src_partials, src_sub, src_wind  # noqa: E402,F401
+from . import fx_mod, fx_peq, fx_synth, fx_time, fx_tone, src_cloud, src_crystal, src_harmonics, src_loop, src_memory, src_partials, src_strings, src_sub, src_wind  # noqa: E402,F401

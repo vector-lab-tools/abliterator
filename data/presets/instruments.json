@@ -950,6 +950,113 @@
     },
     "tip": "A drone at 55 Hz whose harmonics drift slightly out of tune with each other"
    }
+  ],
+  "strings": [
+   {
+    "name": "Full Section",
+    "params": {
+     "violins": 0.8,
+     "violas": 0.6,
+     "cellos": 0.7,
+     "basses": 0.5,
+     "players": 4,
+     "ensemble": 10.0,
+     "vibrato": 12.0,
+     "attack": 800.0,
+     "legato": 250.0,
+     "hold": 2000.0,
+     "bright": 4000.0,
+     "width": 0.8,
+     "follow": 0.6,
+     "level": -10.0,
+     "mix": 0.5
+    },
+    "tip": "The four sections on the model's chord, four players each"
+   },
+   {
+    "name": "Warm Low Strings",
+    "params": {
+     "violins": 0.0,
+     "violas": 0.7,
+     "cellos": 0.9,
+     "basses": 0.7,
+     "players": 4,
+     "ensemble": 8.0,
+     "vibrato": 10.0,
+     "attack": 1500.0,
+     "legato": 400.0,
+     "hold": 3000.0,
+     "bright": 2500.0,
+     "width": 0.7,
+     "follow": 0.6,
+     "level": -10.0,
+     "mix": 0.5
+    },
+    "tip": "Violas, cellos and basses, no violins: a dark, warm bed"
+   },
+   {
+    "name": "High Violins",
+    "params": {
+     "violins": 1.0,
+     "violas": 0.0,
+     "cellos": 0.0,
+     "basses": 0.0,
+     "players": 5,
+     "ensemble": 12.0,
+     "vibrato": 15.0,
+     "attack": 1000.0,
+     "legato": 300.0,
+     "hold": 2000.0,
+     "bright": 6000.0,
+     "width": 0.9,
+     "follow": 0.5,
+     "level": -14.0,
+     "mix": 0.5
+    },
+    "tip": "The violins alone, high and bright"
+   },
+   {
+    "name": "Slow Swell",
+    "params": {
+     "violins": 0.7,
+     "violas": 0.6,
+     "cellos": 0.7,
+     "basses": 0.5,
+     "players": 6,
+     "ensemble": 12.0,
+     "vibrato": 10.0,
+     "attack": 3000.0,
+     "legato": 800.0,
+     "hold": 4000.0,
+     "bright": 3500.0,
+     "width": 0.9,
+     "follow": 0.9,
+     "level": -10.0,
+     "mix": 0.5
+    },
+    "tip": "Six players a part, swelling in over three seconds and rising and falling with the model"
+   },
+   {
+    "name": "Chamber",
+    "params": {
+     "violins": 0.7,
+     "violas": 0.6,
+     "cellos": 0.7,
+     "basses": 0.0,
+     "players": 1,
+     "ensemble": 0.0,
+     "vibrato": 6.0,
+     "attack": 400.0,
+     "legato": 150.0,
+     "hold": 1500.0,
+     "bright": 5000.0,
+     "width": 0.6,
+     "follow": 0.5,
+     "level": -12.0,
+     "mix": 0.5
+    },
+    "tip": "One player a part and little vibrato: a string quartet more than an orchestra"
+   }
   ]
  }
 }

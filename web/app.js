@@ -329,7 +329,10 @@ function menu(anchor, items, cls = "") {
 }
 // A card clicked is selected (outlined); Delete or Backspace then removes it, unless a text field has the keys.
 let SELECTED = null;                                            // {key: the unit's or effect's own object, el, remove}
-function select(s) { SELECTED?.el?.classList.remove("sel"); SELECTED = s; s?.el?.classList.add("sel"); }
+function select(s) {
+  SELECTED?.el?.classList.remove("sel"); SELECTED = s; s?.el?.classList.add("sel");
+  if (FLOW.sel != null && s?.el?.dataset?.flow !== String(FLOW.sel)) { FLOW.sel = null; flowHi(); }   // one card selected at a time, its lane with it
+}
 function selectable(el, key, remove) {
   el.classList.add("selectable");
   if (SELECTED?.key === key) { SELECTED = { key, el, remove }; el.classList.add("sel"); }   // kept across a redraw
@@ -1766,7 +1769,7 @@ const laneTag = (x, y, t) => { const w = String(t).length * 4.6 + 6; return `<g 
 function flowHi(k = FLOW.hover ?? FLOW.sel) {
   const g = FLOW.el?.querySelectorAll(".fu") || [];
   g.forEach((x) => { x.classList.toggle("hi", k != null && x.dataset.k === String(k)); x.classList.toggle("dim", k != null && x.dataset.k !== String(k)); });
-  document.querySelectorAll(".strip[data-flow]").forEach((x) => x.classList.toggle("sel", FLOW.sel != null && x.dataset.flow === String(FLOW.sel)));
+  document.querySelectorAll(".strip[data-flow]").forEach((x) => x.classList.toggle("flowsel", FLOW.sel != null && x.dataset.flow === String(FLOW.sel)));
 }
 function flowLink(el, k) {
   el.dataset.flow = String(k);

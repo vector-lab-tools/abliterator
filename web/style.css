@@ -1009,7 +1009,7 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 .flow .fu.hi circle { stroke: #c9ccd4; stroke-width: .5; }
 .flow .fu.dim { opacity: .3; transition: opacity .2s; }
 .flow .fu { transition: opacity .2s; }
-.strip.sel { border-color: #4f6379; }
+.strip.flowsel { border-color: #4f6379; }        /* its lane picked in the Signal path */
 /* a sideways swipe on a trackpad must not leave the page (Chrome's swipe-back): the rows scroll and stop at their ends */
 html, body { overscroll-behavior-x: none; }
 .bend, :is(#pn-fx, #pn-ins) .fxrow { overscroll-behavior-x: contain; }

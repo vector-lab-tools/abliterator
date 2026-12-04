@@ -182,14 +182,15 @@
     <span class="num">04</span>
     <span id="how"></span>
     <h2>Signal chain</h2>
-    <p class="lede">The sound goes one way through the instrument: the Engine's model writes it, Steer and the Model layers change it inside the model while it is written, Speed can play it slower, and the effects and the output section shape it on its way to the sound card. Each stage has a page of its own, with close-ups of its controls and figures of what it does.</p>
+    <p class="lede">The sound goes one way through the instrument: the Engine's model writes it, Steer and the Model layers change it inside the model while it is written, Speed can play it slower, the Sources add sounds that play along with it, and the effects and the output section shape it on its way to the sound card. Each stage has a page of its own, with close-ups of its controls and figures of what it does.</p>
     <div class="stagecards">
       <a class="stagecard" href="engine.html"><span class="sc-img"><img src="img/chain/eng-card.webp" alt="" loading="lazy"></span><span class="sc-n">1</span><b>Engine</b><span class="sc-t">The model, its prompt, seed and sampler, writing 40 ms frames ahead of the sound card</span></a>
       <a class="stagecard" href="units.html#steer"><span class="sc-img"><img src="img/c-steer.webp" alt="" loading="lazy"></span><span class="sc-n">2</span><b>Steer</b><span class="sc-t">A dose along a direction, added to the stream at layer 6</span></a>
       <a class="stagecard" href="#layers"><span class="sc-img"><img src="img/c-layer.webp" alt="" loading="lazy"></span><span class="sc-n">3</span><b>Model layers</b><span class="sc-t">VAU units between the twelve transformer layers</span></a>
       <a class="stagecard" href="engine.html#speed"><span class="sc-img"><img src="img/chain/eng-speedpair.webp" alt="" loading="lazy"></span><span class="sc-n">4</span><b>Speed</b><span class="sc-t">The model's sound played slower, by Tape, Stretch or Smear, or Off</span></a>
-      <a class="stagecard" href="effects.html"><span class="sc-img"><img src="img/chain/fx-eq8.webp" alt="" loading="lazy"></span><span class="sc-n">5</span><b>Effects</b><span class="sc-t">Up to eight effects on the sound the model has written</span></a>
-      <a class="stagecard" href="output.html"><span class="sc-img"><img src="img/chain/out-panel.webp" alt="" loading="lazy"></span><span class="sc-n">6</span><b>Output</b><span class="sc-t">De-click, auto level, Dynamics, width, low-pass, limiter, volume</span></a>
+      <a class="stagecard" href="sources.html"><span class="sc-img"><img src="img/chain/src-partials.webp" alt="" loading="lazy"></span><span class="sc-n">5</span><b>Sources</b><span class="sc-t">Sounds that play along with the model: a synth, partials, a sub, glints, wind, a cloud, a memory, loops</span></a>
+      <a class="stagecard" href="effects.html"><span class="sc-img"><img src="img/chain/fx-eq8.webp" alt="" loading="lazy"></span><span class="sc-n">6</span><b>Effects</b><span class="sc-t">Up to eight effects on the sound the model has written</span></a>
+      <a class="stagecard" href="output.html"><span class="sc-img"><img src="img/chain/out-panel.webp" alt="" loading="lazy"></span><span class="sc-n">7</span><b>Output</b><span class="sc-t">De-click, auto level, Dynamics, width, low-pass, limiter, volume</span></a>
     </div>
 
     <h3 id="engine">1 · Engine: frame by frame</h3>
@@ -283,10 +284,13 @@
     <h3 id="speed">4 · Speed</h3>
     <p>Speed plays the model's sound slower, down to an eighth, and <b>Mode</b> sets how it does so. <b>Tape</b> lets the pitch fall with it. <b>Stretch</b> keeps the pitch (it is a phase vocoder with locked phases). <b>Smear</b> keeps it as well, but it washes the sound out over windows of a third of a second, after Paulstretch. <b>Off</b> plays at 1× and keeps the setting. The model only writes as fast as its sound is used, and so a saved sound will replay its speed exactly. <a href="engine.html#speed">Speed in depth</a>.</p>
 
-    <h3 id="effects">5 · Effects</h3>
-    <p>Before the effects, the Sources row adds sounds that play along with the model: Oscillators, a synth that takes its notes and loudness from what the model plays or holds a frequency you set, a Sub an octave or two under the model's bass, and Crystal, glints and sheen in the top. Then a chain of up to eight effects on the sound: reverb, plate and hall (each of the last two in a 2020s, 1980s or 1970s colour), delay, chorus, drive, tape, pan, EQ, EQ 8, filter, crush, phaser, flanger, tremolo, compressor, resonator, freq shift, pitch, shimmer, freeze, trim (gain, width, phase and a mono check) and de-click, in any order. They are written for this instrument and give the same output at any block size, and a change to the chain dips the output for a moment rather than clicking. <a href="effects.html">Effects in depth</a> has each one, with figures of EQ 8, Tape and Pan.</p>
+    <h3 id="sources">5 · Sources</h3>
+    <p>Before the effects, the Sources row adds sounds that play along with the model, up to six: Oscillators, a synth that takes its notes and loudness from what the model plays or holds a frequency you set; Partials, the model's strongest partials resynthesised as gliding sines; a Sub an octave or two under its bass; Crystal, glints and sheen in the top; Wind, noise on its root note; Cloud, grains of its own last seconds; Memory, what it played up to two minutes ago; and Loop, a saved clip or a sample from disk. <a href="sources.html">Sources in depth</a> has each one.</p>
 
-    <h3 id="output">6 · Output</h3>
+    <h3 id="effects">6 · Effects</h3>
+    <p>A chain of up to eight effects on the sound: reverb, plate and hall (each of the last two in a 2020s, 1980s or 1970s colour), delay, chorus, drive, tape, pan, EQ, EQ 8, filter, crush, phaser, flanger, tremolo, compressor, resonator, freq shift, pitch, shimmer, freeze, trim (gain, width, phase and a mono check) and de-click, in any order. They are written for this instrument and give the same output at any block size, and a change to the chain dips the output for a moment rather than clicking. <a href="effects.html">Effects in depth</a> has each one, with figures of EQ 8, Tape and Pan.</p>
+
+    <h3 id="output">7 · Output</h3>
     <p>De-click and auto level come before the effects; Dynamics (a compressor and gate), Width and Spread, a low-pass, a soft limiter and the volume after them. A dropout is covered by the last block played on, mirrored and fading, so it makes no click. <a href="output.html">Output in depth</a> has each stage, with figures of De-click, Dynamics and the dropout cover.</p>
   </section>
 

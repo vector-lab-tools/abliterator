@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sources · Abliterator</title>
+  <meta name="description" content="The Sources row in Abliterator: up to six sounds that play along with the model, before the effects, what each does and how it follows the model.">
+  <meta property="og:title" content="Sources · Abliterator">
+  <meta property="og:description" content="The Sources row in Abliterator: up to six sounds that play along with the model, before the effects, what each does and how it follows the model.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://vector-lab-tools.github.io/abliterator/img/share.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)">
+  <script>(function(){try{var t=localStorage.getItem('abl-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="style.css?v=fe8a2e95">
+  <link rel="stylesheet" href="audio.css?v=ed16efc1">
+</head>
+<body>
+<!-- Written by hand. Copyright (C) 2026 David M. Berry. SPDX-License-Identifier: GPL-3.0-or-later -->
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Abliterator, home">
+      <img src="img/mark.svg" alt="">
+      <span class="brand-block">
+        <span class="brand-name">Abliterator</span>
+        <span class="brand-tagline">Sources</span>
+      </span>
+    </a>
+    <div class="head-tools">
+      <nav class="site-nav" aria-label="Sections">
+        <a href="./">Home</a>
+        <a href="./#chain">Signal chain</a>
+        <a href="#row">The row</a>
+        <a href="#each">Each source</a>
+        <a href="effects.html">Effects</a>
+        <a href="faq.html">FAQ</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="ext" href="https://github.com/vector-lab-tools/abliterator">GitHub</a>
+        <a class="ext vau" href="https://vector-lab-tools.github.io/vector-abliteration-units/">VAU ↗</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero hero-short">
+  <canvas class="hero-scope" id="hero-scope" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <span class="kicker">Abliterator · signal chain · sources</span>
+    <h1><span class="glitch" id="title" data-text="Sources">Sources</span></h1>
+    <p class="tagline">Sounds that play along with the model and are added to its sound before the effects: each takes its notes, its loudness or its material from what the model plays, and adds something of its own.</p>
+  </div>
+</section>
+
+<main class="content" id="main">
+  <!-- 01 -->
+  <section class="section wrap reveal" id="row">
+    <span class="num">01</span>
+    <h2>The row</h2>
+    <p class="lede">Left of the effects, on the same line, is the Sources row: sounds that play along with the model and are added to its sound, after auto level and before the effects, so the effects work on both.</p>
+    <p>It holds up to six, added with a + and dragged into order like the effects; when they need more room than the line has, the Effects go to the next line, and past the line's width the source cards go on to a second line. Each source has its own light and ▾ menu, whose first entry, Default, puts it back to its starting settings, and lights of its own in its header: a cell for each voice on Oscillators, five level cells on Sub, cells that flash where each glint or grain lands on Crystal and Cloud, how many partials sound on Partials, where the loop is on Loop. The panel's own light leaves only the model playing, and its ‹ folds it to a narrow strip with a meter of what the row adds; Effects folds the same way. Every source's knobs take modulation like an effect's, and each gives the same output at any block size. Mix sets the balance on each: at 0 the model alone, at 0.5 both at full, at 1 the source alone.</p>
+    <figure>
+      <a class="shot" href="img/chain/src-row.webp" data-cap="The Sources row with Oscillators (at its defaults), Partials and Sub, the model stopped, so their lights are dark."><img src="img/chain/src-row.webp" width="2256" height="559" loading="lazy" alt="The Sources panel with three cards, Oscillators, Partials and Sub, each with its knobs, switches and a row of small cells in its header, between IN and OUT."></a>
+      <figcaption><b>Sources.</b> Up to six cards before the effects.</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="img/chain/src-folded.webp" data-cap="Sources and Effects folded to narrow strips, each with its meter of what the row changes (dark while the model is stopped)."><img src="img/chain/src-folded.webp" width="192" height="438" loading="lazy" alt="Two narrow strips, Sources and Effects, each with an unfold button, a light, its name upright and a thin meter of cells." style="max-width:96px"></a>
+      <figcaption><b>Folded.</b> Sources and Effects as narrow strips, each with a meter.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 02 -->
+  <section class="section wrap reveal" id="each">
+    <span class="num">02</span>
+    <h2>Each source</h2>
+    <div class="fxcards">
+      <figure><a class="shot" href="img/chain/src-synth.webp" data-cap="Oscillators at its defaults: a sine two octaves down on the root and its octave, through a low resonant filter."><img src="img/chain/src-synth.webp" width="848" height="475" loading="lazy" alt="The Oscillators card: Hz, Voices, Octave, Detune, Glide, Hold and Width above Cutoff, Resonance, Drive, Follow, Swell, Level and Mix, with its Notes and Wave switches."></a><figcaption>Oscillators</figcaption></figure>
+      <figure><a class="shot" href="img/chain/src-partials.webp" data-cap="Partials with its Ghost preset: twelve partials, Hold 2 s, Glide 1.5 s."><img src="img/chain/src-partials.webp" width="624" height="343" loading="lazy" alt="The Partials card: Count, Hold, Glide, Shift and Stretch above Spread, Follow, Level and Mix."></a><figcaption>Partials</figcaption></figure>
+      <figure><a class="shot" href="img/chain/src-sub.webp" data-cap="Sub with its Octave Down preset, in Follow mode."><img src="img/chain/src-sub.webp" width="624" height="429" loading="lazy" alt="The Sub card: Band, Smooth, Drive, Swell and Follow above Glide, Hold, Octave, Level and Mix, with its Follow and Root switch."></a><figcaption>Sub</figcaption></figure>
+      <figure><a class="shot" href="img/chain/src-crystal.webp" data-cap="Crystal with its Sparkle preset, in Glints mode."><img src="img/chain/src-crystal.webp" width="736" height="429" loading="lazy" alt="The Crystal card: Octave, Density, Decay, Bell, Spread and Hold above Follow, Freq, Amount, Level and Mix, with its Glints and Exciter switch."></a><figcaption>Crystal</figcaption></figure>
+      <figure><a class="shot" href="img/chain/src-wind.webp" data-cap="Wind with its Whistling Wind preset, on the root note."><img src="img/chain/src-wind.webp" width="736" height="429" loading="lazy" alt="The Wind card: Freq, Octave, Colour, Resonance, Drift and Rate above Width, Follow, Level and Mix, with its Root and Free switch."></a><figcaption>Wind</figcaption></figure>
+      <figure><a class="shot" href="img/chain/src-cloud.webp" data-cap="Cloud with its Soft Cloud preset."><img src="img/chain/src-cloud.webp" width="488" height="343" loading="lazy" alt="The Cloud card: Size, Density, Reach and Pitch above Scatter, Spread, Level and Mix."></a><figcaption>Cloud</figcaption></figure>
+      <figure><a class="shot" href="img/chain/src-memory.webp" data-cap="Memory with its A Minute Ago preset."><img src="img/chain/src-memory.webp" width="488" height="383" loading="lazy" alt="The Memory card: Time, Tone and Feedback above Width, Level and Mix."></a><figcaption>Memory</figcaption></figure>
+      <figure><a class="shot" href="img/chain/src-loop.webp" data-cap="Loop with a saved clip chosen, and the icon that loads a sample from disk."><img src="img/chain/src-loop.webp" width="624" height="395" loading="lazy" alt="The Loop card: Start, Length, Xfade and Pitch above Follow, Level and Mix, with a list of samples and clips and a load icon."></a><figcaption>Loop</figcaption></figure>
+    </div>
+    <p>The pictures were taken with the model stopped, so the cards' lights are dark.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Source</th><th>What it does</th><th>Controls</th></tr></thead>
+      <tbody>
+        <tr><td>Oscillators</td><td>A subtractive synth voice. Every 40 ms it reads the pitches in the model's sound and plays them from C3: a chord of up to four voices, the root alone, the root and a fifth, or the root and an octave; or, in Hz mode, one note at a frequency you set, which it glides to as the knob or a modulator moves. Each voice is two oscillators (saw, square, saw with a square an octave below, or sine), detuned and spread across the stereo field, through Drive into a Moog-style ladder filter of 24 dB an octave. The input's loudness, followed over Swell, opens the filter and sets the voice's level as far as Follow says. Glide, Hold and Swell run to 20 s, for slow, ambient change. The model's sound passes through unchanged; Mix sets the balance: at 0 the model alone, at 0.5 both at full, at 1 the oscillators alone, and between, one side fades while the other stays at full. A Chorus and a Hall in the effects make it a pad.</td><td>Notes (Chord, Root, Fifth, Octave, Hz), Hz (20 Hz to 2 kHz), Voices (1 to 4), Octave (±2), Wave, Detune (0 to 50 cents), Glide (10 ms to 20 s), Hold (40 ms to 20 s), Cutoff (60 Hz to 12 kHz), Resonance, Follow, Swell (20 ms to 20 s), Drive (0 to 24 dB), Width, Level (−36 to +6 dB), Mix (0 to 1)</td></tr>
+        <tr><td>Partials</td><td>Additive resynthesis of the model. Every 40 ms the spectrum of its last 160 ms (40 Hz to 8 kHz) is taken and smoothed over Hold, and its Count strongest peaks become sines, each placed between bins by fitting a parabola, at its level against the strongest. A peak within a semitone of a sine already sounding continues it, gliding there over Glide; a sine with no peak fades out. Shift transposes them by semitones and Stretch spreads them about the lowest (f goes to f0 · (f / f0)^Stretch), pulling the harmonics apart into something like a bell, or pressing them into a beating cluster. They are spread in turn across the stereo field.</td><td>Count (4 to 32), Hold (40 ms to 20 s), Glide (10 ms to 20 s), Shift (±24 semitones), Stretch (0.5 to 2), Spread, Follow, Level (−36 to +6 dB), Mix (0 to 1)</td></tr>
+        <tr><td>Sub</td><td>A sub-bass under the model's sound. Follow is a subharmonic synthesiser: it takes out the model's bass (30 Hz up to Band), counts each upward zero crossing and turns the count into a square wave at half the bass's frequency, or a quarter, scaled by the bass's own level and rounded towards a sine by a low-pass that Smooth moves from 160 Hz to 53 Hz. It follows the bass line note for note, with no delay. Root plays a sine on the root note the model plays instead, from C1 or C2, gliding and changing slowly. Drive bends the sub at its own level, adding the upper harmonics that let small speakers carry it. The sub is mono.</td><td>Mode (Follow, Root), Octave (−1, −2), Band (60 to 250 Hz), Smooth, Drive (0 to 24 dB), Swell (5 ms to 3 s), Follow, Glide and Hold (Root), Level (−36 to +6 dB), Mix (0 to 1)</td></tr>
+        <tr><td>Crystal</td><td>Texture in the top. Glints: short bell-like tones on the notes the model plays, from C5 to C8, scattered in time (Density, a second on average) and across the stereo field (Spread), each rising over 2 ms and dying away over Decay, with a quieter partial at 2.76 times its frequency (Bell); the notes are read every 40 ms and smoothed over Hold, and the model's loudness sets their level as far as Follow says. The same input gives the same glints at any block size. Exciter: the model's own top end above Freq, bent through a tanh at its own level (Amount) and high-passed again, so that mostly new harmonics are added: sheen with no new notes.</td><td>Mode (Glints, Exciter), Octave (2 to 5), Density (0.2 to 20 a second), Decay (20 ms to 3 s), Bell, Spread, Hold, Follow, Freq (2 to 10 kHz), Amount (0 to 24 dB), Level (−36 to +6 dB), Mix (0 to 1)</td></tr>
+        <tr><td>Wind</td><td>Air and breath: noise from brown through pink to white (Colour) through a resonant band-pass, on the root note the model plays in the octave Octave sets (Root), or at Freq (Free). Resonance takes it from a breath to a whistle. Drift moves the band up to an octave either way, and its level, along a smooth random line whose points come Rate times a second. Its level is held steady while the band moves, and Width blends a second, independent noise into the right channel.</td><td>Mode (Root, Free), Octave, Freq (100 Hz to 8 kHz), Colour, Resonance, Drift, Rate (0.01 to 1 Hz), Width, Follow, Level (−36 to +6 dB), Mix (0 to 1)</td></tr>
+        <tr><td>Cloud</td><td>A granular cloud from the model's own last ten seconds. Grains Size long, Density a second on average, each read from up to Reach ago and transposed by Pitch, plus or minus up to Scatter semitones at random, under a Hann window and placed across the stereo field as far as Spread allows. They read only what has already been played, and their level is scaled by how many overlap.</td><td>Size (20 to 500 ms), Density (1 to 60 a second), Reach (0.2 to 8 s), Pitch (±24 semitones), Scatter (0 to 12 semitones), Spread, Level (−36 to +6 dB), Mix (0 to 1)</td></tr>
+        <tr><td>Memory</td><td>What the model played Time ago, from 5 s to 2 minutes, low-passed at Tone and added under what it plays now, so that it plays against its own past. Feedback sends it round again, duller each time; Width narrows it towards mono. Changing Time crossfades.</td><td>Time (5 s to 2 min), Tone (300 Hz to 12 kHz), Feedback (0 to 0.8), Width, Level (−36 to +6 dB), Mix (0 to 1)</td></tr>
+        <tr><td>Loop</td><td>A saved clip, or a sample loaded from disk with the load icon (WAV, AIFF, FLAC, OGG or MP3, up to a minute, kept as 48 kHz stereo in data/samples/), looped under the model. Start and Length choose the part that loops; its last Xfade is crossfaded into its beginning, so the join does not click; Pitch reads it faster or slower, as tape would. It is read on a thread of its own, so opening a file never holds up the sound.</td><td>Clip, Start, Length, Xfade (0 to 1 s), Pitch (−24 to +12 semitones), Follow, Level (−36 to +6 dB), Mix (0 to 1)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="section wrap reveal">
+    <div class="links">
+      <a href="./#chain"><b>Signal chain</b><span>The whole path, stage by stage</span></a>
+      <a href="engine.html"><b>Engine</b><span>The model, the sampler, frames and Speed</span></a>
+      <a href="units.html"><b>Model layers</b><span>Steer and the units inside the model</span></a>
+      <a href="effects.html"><b>Effects</b><span>Up to eight effects on the sound</span></a>
+      <a href="output.html"><b>Output</b><span>De-click to volume, and the dropout cover</span></a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot">
+      <img src="img/mark.svg" alt="">
+      <div>
+        <p><b>Abliterator</b>, a <a href="https://vector-lab-tools.github.io">Vector Lab</a> tool. David M. Berry, University of Sussex. GPL-3.0-or-later.</p>
+        <p><a href="./">Home</a> · <a href="tech-specs.html">Tech specs</a> · <a href="https://github.com/vector-lab-tools/abliterator">Repository</a> · <a href="https://doi.org/10.5281/zenodo.24517766">DOI</a> · <a href="https://vector-lab-tools.github.io/vector-abliteration-units/">Vector Abliteration Units</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot, enlarged" hidden>
+  <button type="button" aria-label="Close">✕</button>
+  <img alt="">
+  <div class="cap"></div>
+</div>
+
+<audio id="player" preload="none"></audio>
+<script src="site.js?v=bdba2d1b"></script>
+<script src="chain.js?v=b58b83b2"></script>
+</body>
+</html>

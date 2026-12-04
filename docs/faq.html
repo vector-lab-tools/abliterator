@@ -142,6 +142,12 @@
     <details><summary>What format are clips saved in, and where?</summary><div>
       <p>WAV, 48 kHz stereo, 32-bit float, in <code>data/snapshots/</code> (in the app, under <code>~/Library/Application Support/Abliterator/data/</code>; Help, Show Data Folder opens it): Output 1-2 and Pre-Effect, with the recipe as JSON. Each take is also saved whole as a session when you press ■, in <code>data/sessions/</code>. Session exports a track or the mix as WAV to <code>data/exports/</code>.</p>
     </div></details>
+    <details><summary>Sessions take a lot of room. How do I clear them?</summary><div>
+      <p>Settings (⚙), Storage shows how many files Sessions and Exports hold and how much room they take. Clear moves them into a <code>trash/</code> folder inside their own folder, so they can still be taken back; it is refused while the model plays, since a session is written as it plays. Clearing frees no room: Empty trash erases that folder for good, after a second question.</p>
+    </div></details>
+    <details><summary>Can I loop my own samples?</summary><div>
+      <p>Yes. Add Loop to the Sources row and press its load icon: a WAV, AIFF, FLAC, OGG or MP3 file up to a minute long is made 48 kHz stereo and kept in <code>data/samples/</code>, and the Loop list offers it beside the clips you have saved. <a href="sources.html">Sources</a> has the rest.</p>
+    </div></details>
     <details><summary>Can I use it with my DAW? Is it a plug-in?</summary><div>
       <p>Export the clip as WAV, AIFF or FLAC and bring it in. A plug-in for Ableton Live is planned, with the Synth panel as its interface, and not built. Abliterator is not affiliated with Ableton.</p>
     </div></details>

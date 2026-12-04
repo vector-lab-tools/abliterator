@@ -127,10 +127,11 @@ HOST_HEARD = {k: v for k, v in {
 HOST_PLACE = {k: v for k, v in {"neuron": "10", "limiter": 10}.items() if k in HOST_HEARD}
 
 # VAU host settings shown on a unit's card. Keep size on Lookback and Running Average: with it off, both fell near silent
-# on some held-out seeds.
+# on some held-out seeds. Anti-Synthesis starts with it on: with it off the sweep (2026-12-04) raised the level by about
+# 10 dB and broke the sound into bursts with silent gaps above amount 0.5.
 KEEP_SIZE = {"key": "keepnorm", "label": "Keep size", "kind": "toggle", "default": 0, "host": True,
              "tip": "h' ← h' · ‖h‖ / ‖h'‖ at each position: after the change, the stream is scaled back to the size it had"}
-HOST_EXTRA = {"delay": [KEEP_SIZE], "reverb": [KEEP_SIZE]}
+HOST_EXTRA = {"delay": [KEEP_SIZE], "reverb": [KEEP_SIZE], "antisynthesis": [{**KEEP_SIZE, "default": 1}]}
 
 
 # What a unit does differently on this instrument, for its help box beside VAU's

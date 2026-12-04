@@ -139,7 +139,7 @@ function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").repla
         s += T(X0, 318, u.title + (otherName(u) ? "  (VAU: " + u.vau_title + ")" : ""), "f-ink t-l");
         s += T(X0, 340, u.what, "f-dim t-s");
         s += T(X0, 362, (out ? "acts inside blocks: " : "acts on the stream at a layer: ") + (u.example || ""), "f-dim t-xs");
-        if (u.id === "delay" || u.id === "reverb" || u.id === "beatrepeat") s += T(X0, 384, "also along time: it reads the stream of earlier frames at the same layer", "f-acc t-xs");
+        if (u.id === "delay" || u.id === "reverb" || u.id === "beatrepeat" || u.id === "antisynthesis" || u.id === "antithesis") s += T(X0, 384, "also along time: it reads the stream of earlier frames at the same layer", "f-acc t-xs");
       }
       svg.innerHTML = s;
       var msg = !u ? "" : out
@@ -244,6 +244,13 @@ function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").repla
       s += R(8 + p * 17, 32, 14, 60, "f-acc", ' opacity="' + (0.5 + 0.4 * Math.sin(ph * 6.28)) + '"');
       return s + T(8, 112, "a decaying average of earlier frames", "f-dim t-xs");
     },
+    antisynthesis: function (t) {
+      var s = "", p = 11, i, ph = (t / 900) % 1, k = 0.5 + 0.5 * Math.sin(ph * 6.28);
+      for (i = 0; i < 12; i++) { var w = Math.pow(0.8, p - 1 - i); s += R(8 + i * 17, 92 - (i < p ? 40 * w : 0), 14, i < p ? 40 * w : 0, "f-blue", ' opacity="' + (0.25 + 0.4 * w) + '"'); }
+      s += L(4, 92 - 40 * 0.55, 200, 92 - 40 * 0.55, "s-blue", ' stroke-dasharray="3 3"');
+      s += R(8 + p * 17, 92 - 40 * (0.55 + 0.9 * k), 14, 40 * (0.55 + 0.9 * k), "f-acc", ' opacity="0.9"');
+      return s + T(8, 112, "each frame pushed away from the average", "f-dim t-xs");
+    },
     beatrepeat: function (t) {
       var s = "", p = Math.floor(t / 500) % 12, i;
       for (i = 0; i < 12; i++) { var rep = i % 8 >= 6; s += R(8 + i * 17, 70, 14, 22, i === p ? "f-acc" : "f-panel", ' rx="2" style="stroke:' + (rep ? "var(--blue)" : "var(--fig-line)") + '"'); }
@@ -287,6 +294,12 @@ function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").repla
       for (i = 0; i < 16; i++) { var h = Math.abs(Math.sin(i * 2.3 + t / 700)) * (0.4 + 0.6 * rnd(i)), o = Math.min(h, ceil); s += R(10 + i * 12.5, 92 - h * 70, 9, (h - o) * 70, "f-red", ' opacity="0.35"'); s += R(10 + i * 12.5, 92 - o * 70, 9, o * 70, "f-acc"); }
       s += L(6, 92 - ceil * 70, 214, 92 - ceil * 70, "s-ink", ' stroke-dasharray="3 3"');
       return s + T(8, 112, "the largest components clamped", "f-dim t-xs");
+    },
+    antithesis: function (t) {
+      var s = "", i, a = 0.5 - 0.5 * Math.cos(t / 900), y0 = 58;
+      s += L(6, y0, 214, y0, "s-line");
+      for (i = 0; i < 18; i++) { var v = Math.sin(i * 2.1 + 0.4) * Math.pow(i + 1, -0.4) * 40, o = i < 6 ? v * (1 - 2 * a) : v; s += R(10 + i * 11, y0, 8, -v, "", ' fill="none" style="stroke:var(--fig-dim)"'); s += R(10 + i * 11, y0, 8, -o, i < 6 ? "f-acc" : "f-blue", ' opacity="0.8"'); }
+      return s + T(8, 112, "the first axes turned to the other side of the mean", "f-dim t-xs");
     },
     eq: function (t) {
       var s = "", i, g = [1.3, 1, 0.7], cls = ["f-acc", "f-blue", "f-green"];

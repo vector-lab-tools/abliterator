@@ -2815,8 +2815,8 @@ uvloop==0.23.0 \
     # via
     #   -c tested.txt
     #   orbax-checkpoint
-vector-abliteration-units==0.3.0 \
-    --hash=sha256:ac96a764efa285eef802861e913783f709112386f7824d14f0d8463c65617584
+vector-abliteration-units==0.3.3 \
+    --hash=sha256:6f005eb0e51e76708d99d20c68aad8498a97822eba89f939376f4b7c47f49763
     # via -r requirements-mrt2.txt
 wadler-lindig==0.1.8 \
     --hash=sha256:1a94d51cd26100dda9e430c64539c5b92b9788c87f10db3e1c87503ab814411a \

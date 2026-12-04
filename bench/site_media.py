@@ -95,9 +95,9 @@ def sweep(control, preset, seed, rowsrc):
 
 
 # the units' groups on the page: by what they act on
-GROUPS = {"delay": "time", "reverb": "time", "beatrepeat": "time", "compressor": "size",
+GROUPS = {"delay": "time", "reverb": "time", "beatrepeat": "time", "antisynthesis": "time", "compressor": "size",
           "saturator": "element", "erosion": "element", "gate": "element", "limiter": "element",
-          "eq": "subspace", "multiband": "subspace", "shifter": "subspace", "abliterate": "block", "neuron": "block"}
+          "eq": "subspace", "multiband": "subspace", "shifter": "subspace", "antithesis": "subspace", "abliterate": "block", "neuron": "block"}
 
 
 def units_media(preset="warm-drone", seed=1):

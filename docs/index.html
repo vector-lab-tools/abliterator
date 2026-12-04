@@ -212,6 +212,8 @@
       <table>
         <thead><tr><th>Unit</th><th>What it does to the stream</th></tr></thead>
         <tbody>          <tr><td><a href="units.html#u-abliterate">Abliterate</a></td><td>Removes a direction from what attention and the MLPs write</td></tr>
+          <tr><td><a href="units.html#u-antisynthesis">Anti-Synthesis</a></td><td>Pushes each frame away from a decaying average of the frames before it</td></tr>
+          <tr><td><a href="units.html#u-antithesis">Antithesis</a></td><td>Turns the stream to its opposite along its first principal directions</td></tr>
           <tr><td><a href="units.html#u-multiband">Band Shrink</a></td><td>The same, on three bands of principal directions separately</td></tr>
           <tr><td><a href="units.html#u-limiter">Component Clamp</a></td><td>Clamps the largest components at a quantile ceiling</td></tr>
           <tr><td><a href="units.html#u-beatrepeat">Frame Repeat</a></td><td>Replays the stream of the frames just before over the last few of each run</td></tr>
@@ -229,10 +231,18 @@
       </table>
     </div>
     <p class="unit-desk-note">Each unit as a card on the Model layers row, at the defaults measured on this engine, with the display it shows while the model plays. The displays here are drawn from simulated readings, so the page could be captured without the engine. Scroll along the row; a name opens the unit's card, with its whole sweep to listen to.</p>
-    <div class="unit-desk" tabindex="0" aria-label="The thirteen units' strips; scroll sideways for more">
+    <div class="unit-desk" tabindex="0" aria-label="The fifteen units' strips; scroll sideways for more">
         <figure class="ucard">
           <a class="shot" href="img/strips/abliterate.webp" data-cap="Abliterate on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/abliterate.webp" width="576" height="516" loading="lazy" alt="The Abliterate strip at its defaults."></a>
           <figcaption><b><a href="units.html#u-abliterate">Abliterate</a></b><span class="uwhat">Removes a direction from what attention and MLPs write, with a strength that peaks at one block and tapers</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/antisynthesis.webp" data-cap="Anti-Synthesis on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/antisynthesis.webp" width="288" height="516" loading="lazy" alt="The Anti-Synthesis strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-antisynthesis">Anti-Synthesis</a></b><span class="uwhat">Pushes each position away from a decaying average of the positions before it</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/antithesis.webp" data-cap="Antithesis on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/antithesis.webp" width="288" height="516" loading="lazy" alt="The Antithesis strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-antithesis">Antithesis</a></b><span class="uwhat">Turns the stream into its opposite along its first principal directions</span></figcaption>
         </figure>
         <figure class="ucard">
           <a class="shot" href="img/strips/multiband.webp" data-cap="Band Shrink on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/multiband.webp" width="288" height="516" loading="lazy" alt="The Band Shrink strip at its defaults."></a>

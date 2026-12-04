@@ -1,7 +1,7 @@
 {
  "format": "abliterator.calibration.v1",
  "engine": "mrt2",
- "made": "2026-11-16 12:34",
+ "made": "2026-12-04 20:41",
  "method": "For each control and preset, a step is marked broken when the output clips (more than 0.1% of samples at full scale), falls toward silence (more than a quarter of it below \u221255 dBFS, or 24 dB under the control's default), is overdriven (louder than \u221212 dBFS RMS: the model's output at the defaults sits between \u221228 and \u221241), or turns to noise (spectral flatness above 0.3 and three times the default's). The control's safe range is the run of unbroken steps around its default that every preset shares. Within it, the knob is laid out by timbre: equal travel gives equal change in the level-free spectrum (measure.timbre_distance between neighbouring steps, averaged over presets), so the knob spends its travel where the sound changes and passes quickly where it does not. A changed sampler takes a different path, so every step also differs by what seeds alone do (the noise floor: the defaults on other seeds); that is subtracted first. 40% of the travel is spread evenly over the steps, so every setting stays in reach, and a control whose changes stay within the floor is laid out in even steps. A dose knob is laid out on each side of 0 separately, so 0 stays at the centre.",
  "renders": 260,
  "controls": {
@@ -3700,6 +3700,1351 @@
     [
      1.0,
      1.0
+    ]
+   ],
+   "moved_default": false
+  },
+  "unit:antisynthesis:amount": {
+   "unit": true,
+   "vau_default": 0.5,
+   "steps": [
+    0.0,
+    0.4,
+    0.5,
+    0.8,
+    1.2,
+    1.6,
+    2.0
+   ],
+   "presets": {
+    "warm-drone": [
+     {
+      "value": 0.0,
+      "broken": [],
+      "rms_db": -27.82,
+      "level_db": 0.0,
+      "timbre_db": 0.0,
+      "centroid_hz": 136.9,
+      "flatness": 0.0
+     },
+     {
+      "value": 0.4,
+      "broken": [],
+      "rms_db": -14.41,
+      "level_db": 13.4,
+      "timbre_db": 14.041,
+      "centroid_hz": 134.2,
+      "flatness": 5e-05
+     },
+     {
+      "value": 0.5,
+      "broken": [],
+      "rms_db": -15.97,
+      "level_db": 11.8,
+      "timbre_db": 19.82,
+      "centroid_hz": 239.1,
+      "flatness": 0.0001
+     },
+     {
+      "value": 0.8,
+      "broken": [],
+      "rms_db": -12.39,
+      "level_db": 15.4,
+      "timbre_db": 19.183,
+      "centroid_hz": 229.4,
+      "flatness": 0.00755
+     },
+     {
+      "value": 1.2,
+      "broken": [],
+      "rms_db": -21.62,
+      "level_db": 6.2,
+      "timbre_db": 20.747,
+      "centroid_hz": 397.6,
+      "flatness": 0.0063
+     },
+     {
+      "value": 1.6,
+      "broken": [],
+      "rms_db": -12.2,
+      "level_db": 15.6,
+      "timbre_db": 18.067,
+      "centroid_hz": 149.2,
+      "flatness": 0.00904
+     },
+     {
+      "value": 2.0,
+      "broken": [],
+      "rms_db": -21.62,
+      "level_db": 6.2,
+      "timbre_db": 20.747,
+      "centroid_hz": 397.6,
+      "flatness": 0.0063
+     }
+    ],
+    "shimmer": [
+     {
+      "value": 0.0,
+      "broken": [],
+      "rms_db": -38.88,
+      "level_db": 0.0,
+      "timbre_db": 0.0,
+      "centroid_hz": 1028.2,
+      "flatness": 0.0
+     },
+     {
+      "value": 0.4,
+      "broken": [],
+      "rms_db": -33.15,
+      "level_db": 5.7,
+      "timbre_db": 22.09,
+      "centroid_hz": 975.9,
+      "flatness": 0.00166
+     },
+     {
+      "value": 0.5,
+      "broken": [],
+      "rms_db": -22.61,
+      "level_db": 16.3,
+      "timbre_db": 21.275,
+      "centroid_hz": 432.8,
+      "flatness": 0.00134
+     },
+     {
+      "value": 0.8,
+      "broken": [],
+      "rms_db": -16.58,
+      "level_db": 22.3,
+      "timbre_db": 27.858,
+      "centroid_hz": 2078.2,
+      "flatness": 0.00518
+     },
+     {
+      "value": 1.2,
+      "broken": [],
+      "rms_db": -14.74,
+      "level_db": 24.1,
+      "timbre_db": 25.922,
+      "centroid_hz": 183.8,
+      "flatness": 0.00785
+     },
+     {
+      "value": 1.6,
+      "broken": [],
+      "rms_db": -17.0,
+      "level_db": 21.9,
+      "timbre_db": 22.44,
+      "centroid_hz": 178.4,
+      "flatness": 0.00087
+     },
+     {
+      "value": 2.0,
+      "broken": [],
+      "rms_db": -17.54,
+      "level_db": 21.3,
+      "timbre_db": 21.217,
+      "centroid_hz": 290.8,
+      "flatness": 0.00952
+     }
+    ]
+   },
+   "swept": [
+    0.0,
+    2.0
+   ],
+   "default": 0.5,
+   "safe": [
+    0.0,
+    2.0
+   ],
+   "curve": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5217,
+     0.4
+    ],
+    [
+     0.655,
+     0.5
+    ],
+    [
+     0.8,
+     0.8
+    ],
+    [
+     0.8667,
+     1.2
+    ],
+    [
+     0.9333,
+     1.6
+    ],
+    [
+     1.0,
+     2.0
+    ]
+   ],
+   "moved_default": false
+  },
+  "unit:antisynthesis:at": {
+   "unit": true,
+   "vau_default": 6.0,
+   "steps": [
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0
+   ],
+   "presets": {
+    "warm-drone": [
+     {
+      "value": 2.0,
+      "broken": [],
+      "rms_db": -16.86,
+      "level_db": 11.0,
+      "timbre_db": 12.918,
+      "centroid_hz": 127.3,
+      "flatness": 2e-05
+     },
+     {
+      "value": 4.0,
+      "broken": [],
+      "rms_db": -15.97,
+      "level_db": 11.8,
+      "timbre_db": 13.401,
+      "centroid_hz": 85.4,
+      "flatness": 1e-05
+     },
+     {
+      "value": 6.0,
+      "broken": [],
+      "rms_db": -15.97,
+      "level_db": 11.8,
+      "timbre_db": 19.82,
+      "centroid_hz": 239.1,
+      "flatness": 0.0001
+     },
+     {
+      "value": 8.0,
+      "broken": [],
+      "rms_db": -20.2,
+      "level_db": 7.6,
+      "timbre_db": 17.27,
+      "centroid_hz": 104.7,
+      "flatness": 0.0002
+     },
+     {
+      "value": 10.0,
+      "broken": [],
+      "rms_db": -20.71,
+      "level_db": 7.1,
+      "timbre_db": 11.778,
+      "centroid_hz": 205.1,
+      "flatness": 0.00098
+     },
+     {
+      "value": 12.0,
+      "broken": [],
+      "rms_db": -20.58,
+      "level_db": 7.2,
+      "timbre_db": 16.478,
+      "centroid_hz": 108.3,
+      "flatness": 0.00012
+     }
+    ],
+    "shimmer": [
+     {
+      "value": 2.0,
+      "broken": [],
+      "rms_db": -19.76,
+      "level_db": 19.1,
+      "timbre_db": 26.743,
+      "centroid_hz": 108.7,
+      "flatness": 0.00021
+     },
+     {
+      "value": 4.0,
+      "broken": [],
+      "rms_db": -21.8,
+      "level_db": 17.1,
+      "timbre_db": 21.261,
+      "centroid_hz": 337.3,
+      "flatness": 0.00149
+     },
+     {
+      "value": 6.0,
+      "broken": [],
+      "rms_db": -22.61,
+      "level_db": 16.3,
+      "timbre_db": 21.275,
+      "centroid_hz": 432.8,
+      "flatness": 0.00134
+     },
+     {
+      "value": 8.0,
+      "broken": [],
+      "rms_db": -18.05,
+      "level_db": 20.8,
+      "timbre_db": 24.895,
+      "centroid_hz": 964.1,
+      "flatness": 0.00515
+     },
+     {
+      "value": 10.0,
+      "broken": [],
+      "rms_db": -15.97,
+      "level_db": 22.9,
+      "timbre_db": 23.993,
+      "centroid_hz": 1146.9,
+      "flatness": 0.00135
+     },
+     {
+      "value": 12.0,
+      "broken": [],
+      "rms_db": -19.59,
+      "level_db": 19.3,
+      "timbre_db": 20.322,
+      "centroid_hz": 421.0,
+      "flatness": 0.00066
+     }
+    ]
+   },
+   "swept": [
+    2.0,
+    12.0
+   ],
+   "kind": "placement",
+   "safe_places": [
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0
+   ],
+   "default": 6.0,
+   "safe": [
+    2.0,
+    12.0
+   ],
+   "curve": []
+  },
+  "unit:antisynthesis:decay": {
+   "unit": true,
+   "vau_default": 0.9,
+   "steps": [
+    0.0,
+    0.1998,
+    0.3996,
+    0.5994,
+    0.7992,
+    0.9,
+    0.999
+   ],
+   "presets": {
+    "warm-drone": [
+     {
+      "value": 0.0,
+      "broken": [],
+      "rms_db": -19.13,
+      "level_db": 8.7,
+      "timbre_db": 17.124,
+      "centroid_hz": 238.4,
+      "flatness": 0.00051
+     },
+     {
+      "value": 0.1998,
+      "broken": [],
+      "rms_db": -18.02,
+      "level_db": 9.8,
+      "timbre_db": 12.688,
+      "centroid_hz": 142.7,
+      "flatness": 2e-05
+     },
+     {
+      "value": 0.3996,
+      "broken": [],
+      "rms_db": -25.17,
+      "level_db": 2.6,
+      "timbre_db": 14.584,
+      "centroid_hz": 305.6,
+      "flatness": 0.00011
+     },
+     {
+      "value": 0.5994,
+      "broken": [],
+      "rms_db": -18.76,
+      "level_db": 9.1,
+      "timbre_db": 11.739,
+      "centroid_hz": 167.5,
+      "flatness": 1e-05
+     },
+     {
+      "value": 0.7992,
+      "broken": [],
+      "rms_db": -15.09,
+      "level_db": 12.7,
+      "timbre_db": 18.756,
+      "centroid_hz": 95.8,
+      "flatness": 6e-05
+     },
+     {
+      "value": 0.9,
+      "broken": [],
+      "rms_db": -15.97,
+      "level_db": 11.8,
+      "timbre_db": 19.82,
+      "centroid_hz": 239.1,
+      "flatness": 0.0001
+     },
+     {
+      "value": 0.999,
+      "broken": [],
+      "rms_db": -14.81,
+      "level_db": 13.0,
+      "timbre_db": 21.422,
+      "centroid_hz": 498.2,
+      "flatness": 4e-05
+     }
+    ],
+    "shimmer": [
+     {
+      "value": 0.0,
+      "broken": [],
+      "rms_db": -36.37,
+      "level_db": 2.5,
+      "timbre_db": 16.727,
+      "centroid_hz": 517.7,
+      "flatness": 8e-05
+     },
+     {
+      "value": 0.1998,
+      "broken": [],
+      "rms_db": -22.25,
+      "level_db": 16.6,
+      "timbre_db": 25.392,
+      "centroid_hz": 447.2,
+      "flatness": 0.00485
+     },
+     {
+      "value": 0.3996,
+      "broken": [
+       "falls silent (-28 dBFS)"
+      ],
+      "rms_db": -28.01,
+      "level_db": 10.9,
+      "timbre_db": 12.702,
+      "centroid_hz": 673.8,
+      "flatness": 0.02601
+     },
+     {
+      "value": 0.5994,
+      "broken": [],
+      "rms_db": -33.07,
+      "level_db": 5.8,
+      "timbre_db": 15.407,
+      "centroid_hz": 595.5,
+      "flatness": 0.00013
+     },
+     {
+      "value": 0.7992,
+      "broken": [],
+      "rms_db": -16.53,
+      "level_db": 22.4,
+      "timbre_db": 22.761,
+      "centroid_hz": 115.8,
+      "flatness": 3e-05
+     },
+     {
+      "value": 0.9,
+      "broken": [],
+      "rms_db": -22.61,
+      "level_db": 16.3,
+      "timbre_db": 21.275,
+      "centroid_hz": 432.8,
+      "flatness": 0.00134
+     },
+     {
+      "value": 0.999,
+      "broken": [],
+      "rms_db": -13.4,
+      "level_db": 25.5,
+      "timbre_db": 15.293,
+      "centroid_hz": 1306.3,
+      "flatness": 0.00383
+     }
+    ]
+   },
+   "swept": [
+    0.0,
+    0.999
+   ],
+   "default": 0.9,
+   "safe": [
+    0.5994,
+    0.999
+   ],
+   "curve": [
+    [
+     0.0,
+     0.5994
+    ],
+    [
+     0.5438,
+     0.7992
+    ],
+    [
+     0.6771,
+     0.9
+    ],
+    [
+     1.0,
+     0.999
+    ]
+   ],
+   "moved_default": false
+  },
+  "unit:antisynthesis:limit": {
+   "unit": true,
+   "vau_default": 0.5,
+   "steps": [
+    0.05,
+    0.24,
+    0.43,
+    0.5,
+    0.62,
+    0.81,
+    1.0
+   ],
+   "presets": {
+    "warm-drone": [
+     {
+      "value": 0.05,
+      "broken": [],
+      "rms_db": -26.19,
+      "level_db": 1.6,
+      "timbre_db": 5.619,
+      "centroid_hz": 123.2,
+      "flatness": 0.0
+     },
+     {
+      "value": 0.24,
+      "broken": [],
+      "rms_db": -19.21,
+      "level_db": 8.6,
+      "timbre_db": 22.358,
+      "centroid_hz": 565.9,
+      "flatness": 0.00062
+     },
+     {
+      "value": 0.43,
+      "broken": [],
+      "rms_db": -15.81,
+      "level_db": 12.0,
+      "timbre_db": 20.206,
+      "centroid_hz": 194.9,
+      "flatness": 0.0002
+     },
+     {
+      "value": 0.5,
+      "broken": [],
+      "rms_db": -15.97,
+      "level_db": 11.8,
+      "timbre_db": 19.82,
+      "centroid_hz": 239.1,
+      "flatness": 0.0001
+     },
+     {
+      "value": 0.62,
+      "broken": [],
+      "rms_db": -14.77,
+      "level_db": 13.1,
+      "timbre_db": 17.294,
+      "centroid_hz": 130.2,
+      "flatness": 0.00026
+     },
+     {
+      "value": 0.81,
+      "broken": [],
+      "rms_db": -15.88,
+      "level_db": 11.9,
+      "timbre_db": 20.62,
+      "centroid_hz": 240.5,
+      "flatness": 0.0002
+     },
+     {
+      "value": 1.0,
+      "broken": [],
+      "rms_db": -15.88,
+      "level_db": 11.9,
+      "timbre_db": 20.62,
+      "centroid_hz": 240.5,
+      "flatness": 0.0002
+     }
+    ],
+    "shimmer": [
+     {
+      "value": 0.05,
+      "broken": [],
+      "rms_db": -33.54,
+      "level_db": 5.3,
+      "timbre_db": 7.269,
+      "centroid_hz": 724.3,
+      "flatness": 0.0
+     },
+     {
+      "value": 0.24,
+      "broken": [],
+      "rms_db": -30.04,
+      "level_db": 8.8,
+      "timbre_db": 17.508,
+      "centroid_hz": 723.3,
+      "flatness": 0.01722
+     },
+     {
+      "value": 0.43,
+      "broken": [],
+      "rms_db": -13.84,
+      "level_db": 25.0,
+      "timbre_db": 25.296,
+      "centroid_hz": 102.5,
+      "flatness": 0.00037
+     },
+     {
+      "value": 0.5,
+      "broken": [],
+      "rms_db": -22.61,
+      "level_db": 16.3,
+      "timbre_db": 21.275,
+      "centroid_hz": 432.8,
+      "flatness": 0.00134
+     },
+     {
+      "value": 0.62,
+      "broken": [],
+      "rms_db": -21.33,
+      "level_db": 17.6,
+      "timbre_db": 23.65,
+      "centroid_hz": 312.2,
+      "flatness": 0.00013
+     },
+     {
+      "value": 0.81,
+      "broken": [],
+      "rms_db": -25.17,
+      "level_db": 13.7,
+      "timbre_db": 20.442,
+      "centroid_hz": 553.8,
+      "flatness": 0.0
+     },
+     {
+      "value": 1.0,
+      "broken": [],
+      "rms_db": -25.17,
+      "level_db": 13.7,
+      "timbre_db": 20.442,
+      "centroid_hz": 553.8,
+      "flatness": 0.0
+     }
+    ]
+   },
+   "swept": [
+    0.05,
+    1.0
+   ],
+   "default": 0.5,
+   "safe": [
+    0.05,
+    1.0
+   ],
+   "curve": [
+    [
+     0.0,
+     0.05
+    ],
+    [
+     0.4932,
+     0.24
+    ],
+    [
+     0.5795,
+     0.43
+    ],
+    [
+     0.6462,
+     0.5
+    ],
+    [
+     0.7129,
+     0.62
+    ],
+    [
+     0.9333,
+     0.81
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "moved_default": false
+  },
+  "unit:antithesis:amount": {
+   "unit": true,
+   "vau_default": 1.0,
+   "steps": [
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0
+   ],
+   "presets": {
+    "warm-drone": [
+     {
+      "value": 0.0,
+      "broken": [],
+      "rms_db": -27.82,
+      "level_db": 0.0,
+      "timbre_db": 0.0,
+      "centroid_hz": 136.9,
+      "flatness": 0.0
+     },
+     {
+      "value": 0.2,
+      "broken": [],
+      "rms_db": -37.54,
+      "level_db": -9.7,
+      "timbre_db": 9.257,
+      "centroid_hz": 288.2,
+      "flatness": 0.0
+     },
+     {
+      "value": 0.4,
+      "broken": [],
+      "rms_db": -36.57,
+      "level_db": -8.8,
+      "timbre_db": 8.255,
+      "centroid_hz": 240.4,
+      "flatness": 1e-05
+     },
+     {
+      "value": 0.6,
+      "broken": [],
+      "rms_db": -36.14,
+      "level_db": -8.3,
+      "timbre_db": 11.028,
+      "centroid_hz": 312.8,
+      "flatness": 0.0
+     },
+     {
+      "value": 0.8,
+      "broken": [],
+      "rms_db": -37.19,
+      "level_db": -9.4,
+      "timbre_db": 8.591,
+      "centroid_hz": 259.1,
+      "flatness": 1e-05
+     },
+     {
+      "value": 1.0,
+      "broken": [],
+      "rms_db": -35.57,
+      "level_db": -7.8,
+      "timbre_db": 9.495,
+      "centroid_hz": 221.2,
+      "flatness": 1e-05
+     }
+    ],
+    "shimmer": [
+     {
+      "value": 0.0,
+      "broken": [],
+      "rms_db": -38.88,
+      "level_db": 0.0,
+      "timbre_db": 0.0,
+      "centroid_hz": 1028.2,
+      "flatness": 0.0
+     },
+     {
+      "value": 0.2,
+      "broken": [],
+      "rms_db": -36.99,
+      "level_db": 1.9,
+      "timbre_db": 17.533,
+      "centroid_hz": 552.9,
+      "flatness": 1e-05
+     },
+     {
+      "value": 0.4,
+      "broken": [],
+      "rms_db": -40.3,
+      "level_db": -1.4,
+      "timbre_db": 16.968,
+      "centroid_hz": 644.4,
+      "flatness": 1e-05
+     },
+     {
+      "value": 0.6,
+      "broken": [],
+      "rms_db": -40.13,
+      "level_db": -1.2,
+      "timbre_db": 16.693,
+      "centroid_hz": 499.7,
+      "flatness": 1e-05
+     },
+     {
+      "value": 0.8,
+      "broken": [],
+      "rms_db": -38.53,
+      "level_db": 0.4,
+      "timbre_db": 17.025,
+      "centroid_hz": 556.9,
+      "flatness": 1e-05
+     },
+     {
+      "value": 1.0,
+      "broken": [],
+      "rms_db": -39.22,
+      "level_db": -0.3,
+      "timbre_db": 16.089,
+      "centroid_hz": 591.5,
+      "flatness": 1e-05
+     }
+    ]
+   },
+   "swept": [
+    0.0,
+    1.0
+   ],
+   "default": 1.0,
+   "safe": [
+    0.0,
+    1.0
+   ],
+   "curve": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.68,
+     0.2
+    ],
+    [
+     0.76,
+     0.4
+    ],
+    [
+     0.84,
+     0.6
+    ],
+    [
+     0.92,
+     0.8
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "moved_default": false
+  },
+  "unit:antithesis:at": {
+   "unit": true,
+   "vau_default": 6.0,
+   "steps": [
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0
+   ],
+   "presets": {
+    "warm-drone": [
+     {
+      "value": 2.0,
+      "broken": [],
+      "rms_db": -35.7,
+      "level_db": -7.9,
+      "timbre_db": 7.345,
+      "centroid_hz": 261.0,
+      "flatness": 2e-05
+     },
+     {
+      "value": 4.0,
+      "broken": [],
+      "rms_db": -37.35,
+      "level_db": -9.5,
+      "timbre_db": 7.306,
+      "centroid_hz": 255.6,
+      "flatness": 1e-05
+     },
+     {
+      "value": 6.0,
+      "broken": [],
+      "rms_db": -35.57,
+      "level_db": -7.8,
+      "timbre_db": 9.495,
+      "centroid_hz": 221.2,
+      "flatness": 1e-05
+     },
+     {
+      "value": 8.0,
+      "broken": [],
+      "rms_db": -41.32,
+      "level_db": -13.5,
+      "timbre_db": 14.962,
+      "centroid_hz": 453.0,
+      "flatness": 1e-05
+     },
+     {
+      "value": 10.0,
+      "broken": [],
+      "rms_db": -42.54,
+      "level_db": -14.7,
+      "timbre_db": 13.677,
+      "centroid_hz": 463.5,
+      "flatness": 2e-05
+     },
+     {
+      "value": 12.0,
+      "broken": [
+       "falls silent (-49 dBFS)"
+      ],
+      "rms_db": -48.51,
+      "level_db": -20.7,
+      "timbre_db": 14.747,
+      "centroid_hz": 406.7,
+      "flatness": 0.0001
+     }
+    ],
+    "shimmer": [
+     {
+      "value": 2.0,
+      "broken": [],
+      "rms_db": -39.43,
+      "level_db": -0.5,
+      "timbre_db": 16.36,
+      "centroid_hz": 551.7,
+      "flatness": 1e-05
+     },
+     {
+      "value": 4.0,
+      "broken": [],
+      "rms_db": -41.36,
+      "level_db": -2.5,
+      "timbre_db": 16.371,
+      "centroid_hz": 560.3,
+      "flatness": 1e-05
+     },
+     {
+      "value": 6.0,
+      "broken": [],
+      "rms_db": -39.22,
+      "level_db": -0.3,
+      "timbre_db": 16.089,
+      "centroid_hz": 591.5,
+      "flatness": 1e-05
+     },
+     {
+      "value": 8.0,
+      "broken": [],
+      "rms_db": -37.4,
+      "level_db": 1.5,
+      "timbre_db": 17.228,
+      "centroid_hz": 205.4,
+      "flatness": 0.0
+     },
+     {
+      "value": 10.0,
+      "broken": [],
+      "rms_db": -43.8,
+      "level_db": -4.9,
+      "timbre_db": 18.095,
+      "centroid_hz": 528.4,
+      "flatness": 5e-05
+     },
+     {
+      "value": 12.0,
+      "broken": [],
+      "rms_db": -44.34,
+      "level_db": -5.5,
+      "timbre_db": 17.673,
+      "centroid_hz": 492.3,
+      "flatness": 2e-05
+     }
+    ]
+   },
+   "swept": [
+    2.0,
+    12.0
+   ],
+   "kind": "placement",
+   "safe_places": [
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0
+   ],
+   "default": 6.0,
+   "safe": [
+    2.0,
+    12.0
+   ],
+   "curve": []
+  },
+  "unit:antithesis:axes": {
+   "unit": true,
+   "vau_default": 8.0,
+   "steps": [
+    1.0,
+    8.0,
+    14.0,
+    26.0,
+    39.0,
+    51.0,
+    64.0
+   ],
+   "presets": {
+    "warm-drone": [
+     {
+      "value": 1.0,
+      "broken": [],
+      "rms_db": -27.25,
+      "level_db": 0.6,
+      "timbre_db": 11.165,
+      "centroid_hz": 103.3,
+      "flatness": 1e-05
+     },
+     {
+      "value": 8.0,
+      "broken": [],
+      "rms_db": -35.57,
+      "level_db": -7.8,
+      "timbre_db": 9.495,
+      "centroid_hz": 221.2,
+      "flatness": 1e-05
+     },
+     {
+      "value": 14.0,
+      "broken": [],
+      "rms_db": -38.38,
+      "level_db": -10.6,
+      "timbre_db": 10.219,
+      "centroid_hz": 426.3,
+      "flatness": 1e-05
+     },
+     {
+      "value": 26.0,
+      "broken": [],
+      "rms_db": -38.04,
+      "level_db": -10.2,
+      "timbre_db": 10.363,
+      "centroid_hz": 494.1,
+      "flatness": 1e-05
+     },
+     {
+      "value": 39.0,
+      "broken": [],
+      "rms_db": -30.27,
+      "level_db": -2.4,
+      "timbre_db": 8.006,
+      "centroid_hz": 195.6,
+      "flatness": 1e-05
+     },
+     {
+      "value": 51.0,
+      "broken": [],
+      "rms_db": -32.35,
+      "level_db": -4.5,
+      "timbre_db": 8.838,
+      "centroid_hz": 296.4,
+      "flatness": 1e-05
+     },
+     {
+      "value": 64.0,
+      "broken": [],
+      "rms_db": -30.07,
+      "level_db": -2.2,
+      "timbre_db": 7.736,
+      "centroid_hz": 201.6,
+      "flatness": 0.0
+     }
+    ],
+    "shimmer": [
+     {
+      "value": 1.0,
+      "broken": [],
+      "rms_db": -37.22,
+      "level_db": 1.7,
+      "timbre_db": 10.211,
+      "centroid_hz": 632.0,
+      "flatness": 0.0
+     },
+     {
+      "value": 8.0,
+      "broken": [],
+      "rms_db": -39.22,
+      "level_db": -0.3,
+      "timbre_db": 16.089,
+      "centroid_hz": 591.5,
+      "flatness": 1e-05
+     },
+     {
+      "value": 14.0,
+      "broken": [],
+      "rms_db": -39.54,
+      "level_db": -0.7,
+      "timbre_db": 16.955,
+      "centroid_hz": 704.9,
+      "flatness": 0.0
+     },
+     {
+      "value": 26.0,
+      "broken": [],
+      "rms_db": -39.0,
+      "level_db": -0.1,
+      "timbre_db": 16.374,
+      "centroid_hz": 650.5,
+      "flatness": 0.0
+     },
+     {
+      "value": 39.0,
+      "broken": [],
+      "rms_db": -39.81,
+      "level_db": -0.9,
+      "timbre_db": 16.597,
+      "centroid_hz": 590.0,
+      "flatness": 1e-05
+     },
+     {
+      "value": 51.0,
+      "broken": [],
+      "rms_db": -39.24,
+      "level_db": -0.4,
+      "timbre_db": 17.508,
+      "centroid_hz": 626.5,
+      "flatness": 0.0
+     },
+     {
+      "value": 64.0,
+      "broken": [],
+      "rms_db": -40.21,
+      "level_db": -1.3,
+      "timbre_db": 16.472,
+      "centroid_hz": 635.5,
+      "flatness": 1e-05
+     }
+    ]
+   },
+   "swept": [
+    1.0,
+    64.0
+   ],
+   "default": 8.0,
+   "safe": [
+    1.0,
+    64.0
+   ],
+   "curve": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.6667,
+     8.0
+    ],
+    [
+     0.7333,
+     14.0
+    ],
+    [
+     0.8,
+     26.0
+    ],
+    [
+     0.8667,
+     39.0
+    ],
+    [
+     0.9333,
+     51.0
+    ],
+    [
+     1.0,
+     64.0
+    ]
+   ],
+   "moved_default": false
+  },
+  "unit:antithesis:swing": {
+   "unit": true,
+   "vau_default": 0.0,
+   "steps": [
+    0.0,
+    26.0,
+    51.0,
+    77.0,
+    102.0,
+    128.0
+   ],
+   "presets": {
+    "warm-drone": [
+     {
+      "value": 0.0,
+      "broken": [],
+      "rms_db": -35.57,
+      "level_db": -7.8,
+      "timbre_db": 9.495,
+      "centroid_hz": 221.2,
+      "flatness": 1e-05
+     },
+     {
+      "value": 26.0,
+      "broken": [],
+      "rms_db": -33.46,
+      "level_db": -5.6,
+      "timbre_db": 9.17,
+      "centroid_hz": 240.4,
+      "flatness": 0.0
+     },
+     {
+      "value": 51.0,
+      "broken": [],
+      "rms_db": -36.62,
+      "level_db": -8.8,
+      "timbre_db": 8.601,
+      "centroid_hz": 268.3,
+      "flatness": 1e-05
+     },
+     {
+      "value": 77.0,
+      "broken": [],
+      "rms_db": -35.65,
+      "level_db": -7.8,
+      "timbre_db": 9.539,
+      "centroid_hz": 275.3,
+      "flatness": 1e-05
+     },
+     {
+      "value": 102.0,
+      "broken": [],
+      "rms_db": -35.33,
+      "level_db": -7.5,
+      "timbre_db": 6.736,
+      "centroid_hz": 248.2,
+      "flatness": 1e-05
+     },
+     {
+      "value": 128.0,
+      "broken": [],
+      "rms_db": -33.49,
+      "level_db": -5.7,
+      "timbre_db": 6.827,
+      "centroid_hz": 203.1,
+      "flatness": 0.0
+     }
+    ],
+    "shimmer": [
+     {
+      "value": 0.0,
+      "broken": [],
+      "rms_db": -39.22,
+      "level_db": -0.3,
+      "timbre_db": 16.089,
+      "centroid_hz": 591.5,
+      "flatness": 1e-05
+     },
+     {
+      "value": 26.0,
+      "broken": [],
+      "rms_db": -39.33,
+      "level_db": -0.4,
+      "timbre_db": 17.348,
+      "centroid_hz": 500.1,
+      "flatness": 1e-05
+     },
+     {
+      "value": 51.0,
+      "broken": [],
+      "rms_db": -38.22,
+      "level_db": 0.7,
+      "timbre_db": 15.1,
+      "centroid_hz": 554.5,
+      "flatness": 1e-05
+     },
+     {
+      "value": 77.0,
+      "broken": [],
+      "rms_db": -38.34,
+      "level_db": 0.5,
+      "timbre_db": 15.864,
+      "centroid_hz": 507.4,
+      "flatness": 1e-05
+     },
+     {
+      "value": 102.0,
+      "broken": [],
+      "rms_db": -38.28,
+      "level_db": 0.6,
+      "timbre_db": 16.104,
+      "centroid_hz": 583.2,
+      "flatness": 1e-05
+     },
+     {
+      "value": 128.0,
+      "broken": [],
+      "rms_db": -38.93,
+      "level_db": -0.0,
+      "timbre_db": 17.688,
+      "centroid_hz": 576.5,
+      "flatness": 1e-05
+     }
+    ]
+   },
+   "swept": [
+    0.0,
+    128.0
+   ],
+   "default": 0.0,
+   "safe": [
+    0.0,
+    128.0
+   ],
+   "curve": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     26.0
+    ],
+    [
+     0.4,
+     51.0
+    ],
+    [
+     0.6,
+     77.0
+    ],
+    [
+     0.8,
+     102.0
+    ],
+    [
+     1.0,
+     128.0
     ]
    ],
    "moved_default": false

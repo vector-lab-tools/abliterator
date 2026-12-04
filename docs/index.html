@@ -206,20 +206,20 @@
     <div class="table-wrap">
       <table>
         <thead><tr><th>Unit</th><th>What it does to the stream</th></tr></thead>
-        <tbody>          <tr><td>Abliterate</td><td>Removes a direction from what attention and the MLPs write</td></tr>
-          <tr><td>Band Shrink</td><td>The same, on three bands of principal directions separately</td></tr>
-          <tr><td>Component Clamp</td><td>Clamps the largest components at a quantile ceiling</td></tr>
-          <tr><td>Frame Repeat</td><td>Replays the stream of the frames just before over the last few of each run</td></tr>
+        <tbody>          <tr><td><a href="units.html#u-abliterate">Abliterate</a></td><td>Removes a direction from what attention and the MLPs write</td></tr>
+          <tr><td><a href="units.html#u-multiband">Band Shrink</a></td><td>The same, on three bands of principal directions separately</td></tr>
+          <tr><td><a href="units.html#u-limiter">Component Clamp</a></td><td>Clamps the largest components at a quantile ceiling</td></tr>
+          <tr><td><a href="units.html#u-beatrepeat">Frame Repeat</a></td><td>Replays the stream of the frames just before over the last few of each run</td></tr>
 
-          <tr><td>Lookback</td><td>Adds the stream from a few frames back, with feedback</td></tr>
-          <tr><td>Neuron</td><td>Edits named MLP neurons: scale, add, set, zero</td></tr>
-          <tr><td>Norm Shrink</td><td>Above a threshold, reduces the stream's size by a ratio</td></tr>
-          <tr><td>Principal Bands</td><td>Scales three bands of the stream's principal directions</td></tr>
-          <tr><td>Quantise</td><td>Rounds the stream to fewer levels</td></tr>
-          <tr><td>Rotate</td><td>Rotates the stream in the plane of two directions</td></tr>
-          <tr><td>Running Average</td><td>Adds a decaying average of the earlier frames</td></tr>
-          <tr><td>Sparsify</td><td>Keeps each position's largest components and zeroes the rest</td></tr>
-          <tr><td>Tanh Squash</td><td>Soft-clips each dimension, harder as the drive rises</td></tr>
+          <tr><td><a href="units.html#u-delay">Lookback</a></td><td>Adds the stream from a few frames back, with feedback</td></tr>
+          <tr><td><a href="units.html#u-neuron">Neuron</a></td><td>Edits named MLP neurons: scale, add, set, zero</td></tr>
+          <tr><td><a href="units.html#u-compressor">Norm Shrink</a></td><td>Above a threshold, reduces the stream's size by a ratio</td></tr>
+          <tr><td><a href="units.html#u-eq">Principal Bands</a></td><td>Scales three bands of the stream's principal directions</td></tr>
+          <tr><td><a href="units.html#u-erosion">Quantise</a></td><td>Rounds the stream to fewer levels</td></tr>
+          <tr><td><a href="units.html#u-shifter">Rotate</a></td><td>Rotates the stream in the plane of two directions</td></tr>
+          <tr><td><a href="units.html#u-reverb">Running Average</a></td><td>Adds a decaying average of the earlier frames</td></tr>
+          <tr><td><a href="units.html#u-gate">Sparsify</a></td><td>Keeps each position's largest components and zeroes the rest</td></tr>
+          <tr><td><a href="units.html#u-saturator">Tanh Squash</a></td><td>Soft-clips each dimension, harder as the drive rises</td></tr>
         </tbody>
       </table>
     </div>
@@ -285,10 +285,192 @@
     <p>Speed plays the model's sound slower, down to an eighth, and <b>Mode</b> sets how it does so. <b>Tape</b> lets the pitch fall with it. <b>Stretch</b> keeps the pitch (it is a phase vocoder with locked phases). <b>Smear</b> keeps it as well, but it washes the sound out over windows of a third of a second, after Paulstretch. <b>Off</b> plays at 1× and keeps the setting. The model only writes as fast as its sound is used, and so a saved sound will replay its speed exactly. <a href="engine.html#speed">Speed in depth</a>.</p>
 
     <h3 id="sources">5 · Sources</h3>
-    <p>Before the effects, the Sources row adds sounds that play along with the model, up to six: Oscillators, a synth that takes its notes and loudness from what the model plays or holds a frequency you set; Partials, the model's strongest partials resynthesised as gliding sines; a Sub an octave or two under its bass; Crystal, glints and sheen in the top; Wind, noise on its root note; Cloud, grains of its own last seconds; Memory, what it played up to two minutes ago; and Loop, a saved clip or a sample from disk. <a href="sources.html">Sources in depth</a> has each one.</p>
+    <p>Before the effects, the Sources row adds sounds that play along with the model and are added to its sound, up to six, so that the effects work on both. Each takes its notes, its loudness or its material from what the model plays.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Source</th><th>What it adds to the sound</th></tr></thead>
+        <tbody>
+          <tr><td><a href="sources.html#s-synth">Oscillators</a></td><td>Plays the notes it hears in the model, or a frequency you set, on a subtractive voice</td></tr>
+          <tr><td><a href="sources.html#s-partials">Partials</a></td><td>Resynthesises the model's strongest partials as sines that glide</td></tr>
+          <tr><td><a href="sources.html#s-sub">Sub</a></td><td>Adds a sub-bass an octave or two under the model's bass</td></tr>
+          <tr><td><a href="sources.html#s-crystal">Crystal</a></td><td>Adds glints on the model's notes, high up, or harmonics above its top end</td></tr>
+          <tr><td><a href="sources.html#s-wind">Wind</a></td><td>Adds noise through a resonant band on the model's root note</td></tr>
+          <tr><td><a href="sources.html#s-cloud">Cloud</a></td><td>Scatters grains of the model's own last seconds</td></tr>
+          <tr><td><a href="sources.html#s-memory">Memory</a></td><td>Plays back what the model played up to two minutes ago</td></tr>
+          <tr><td><a href="sources.html#s-loop">Loop</a></td><td>Loops a saved clip, or a sample loaded from disk</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="unit-desk-note">Each source as a card on the Sources row, with the model stopped, so its lights are dark. Scroll along the row; a name opens its entry on the Sources page.</p>
+    <div class="unit-desk" tabindex="0" aria-label="The eight sources' cards; scroll sideways for more">
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-synth.webp" data-cap="Oscillators on the Sources row, at its defaults, the model stopped, so its lights are dark. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-synth.webp" width="848" height="475" loading="lazy" alt="The Oscillators card on the Sources row, at its defaults."></a>
+          <figcaption><b><a href="sources.html#s-synth">Oscillators</a></b><span class="uwhat">A subtractive voice on the notes the model plays, or at a frequency you set, through a Moog-style ladder</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-partials.webp" data-cap="Partials on the Sources row, with its Ghost preset, the model stopped, so its lights are dark. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-partials.webp" width="624" height="343" loading="lazy" alt="The Partials card on the Sources row, with its Ghost preset."></a>
+          <figcaption><b><a href="sources.html#s-partials">Partials</a></b><span class="uwhat">The model's strongest partials played back as sines that glide, shifted or stretched apart</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-sub.webp" data-cap="Sub on the Sources row, with its Octave Down preset, the model stopped, so its lights are dark. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-sub.webp" width="624" height="429" loading="lazy" alt="The Sub card on the Sources row, with its Octave Down preset."></a>
+          <figcaption><b><a href="sources.html#s-sub">Sub</a></b><span class="uwhat">A sub-bass under the model's bass, its bass line divided note for note, or a sine on its root</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-crystal.webp" data-cap="Crystal on the Sources row, with its Sparkle preset, the model stopped, so its lights are dark. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-crystal.webp" width="736" height="429" loading="lazy" alt="The Crystal card on the Sources row, with its Sparkle preset."></a>
+          <figcaption><b><a href="sources.html#s-crystal">Crystal</a></b><span class="uwhat">Bell-like glints on the model's notes, high up, or new harmonics from its own top end</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-wind.webp" data-cap="Wind on the Sources row, with its Whistling Wind preset, the model stopped, so its lights are dark. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-wind.webp" width="736" height="429" loading="lazy" alt="The Wind card on the Sources row, with its Whistling Wind preset."></a>
+          <figcaption><b><a href="sources.html#s-wind">Wind</a></b><span class="uwhat">Noise from brown to white through a resonant band on the model's root note, drifting slowly</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-cloud.webp" data-cap="Cloud on the Sources row, with its Soft Cloud preset, the model stopped, so its lights are dark. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-cloud.webp" width="488" height="343" loading="lazy" alt="The Cloud card on the Sources row, with its Soft Cloud preset."></a>
+          <figcaption><b><a href="sources.html#s-cloud">Cloud</a></b><span class="uwhat">Grains of the model's own last ten seconds, transposed and scattered across the stereo field</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-memory.webp" data-cap="Memory on the Sources row, with its A Minute Ago preset, the model stopped, so its lights are dark. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-memory.webp" width="488" height="383" loading="lazy" alt="The Memory card on the Sources row, with its A Minute Ago preset."></a>
+          <figcaption><b><a href="sources.html#s-memory">Memory</a></b><span class="uwhat">What the model played up to two minutes ago, quiet and dulled, under what it plays now</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-loop.webp" data-cap="Loop on the Sources row, with a saved clip chosen, the model stopped, so its lights are dark. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-loop.webp" width="624" height="395" loading="lazy" alt="The Loop card on the Sources row, with a saved clip chosen."></a>
+          <figcaption><b><a href="sources.html#s-loop">Loop</a></b><span class="uwhat">A saved clip, or a sample loaded from disk, looped under the model with its join crossfaded</span></figcaption>
+        </figure>
+    </div>
+    <p><a href="sources.html"><b>Sources</b></a> has a page of its own, with how each one works and its controls.</p>
 
     <h3 id="effects">6 · Effects</h3>
-    <p>A chain of up to eight effects on the sound: reverb, plate and hall (each of the last two in a 2020s, 1980s or 1970s colour), delay, chorus, drive, tape, pan, EQ, EQ 8, filter, crush, phaser, flanger, tremolo, compressor, resonator, freq shift, pitch, shimmer, freeze, trim (gain, width, phase and a mono check) and de-click, in any order. They are written for this instrument and give the same output at any block size, and a change to the chain dips the output for a moment rather than clicking. <a href="effects.html">Effects in depth</a> has each one, with figures of EQ 8, Tape and Pan.</p>
+    <p>A chain of up to eight effects on the sound, in any order. They are written for this instrument and give the same output at any block size, and a change to the chain dips the output for a moment rather than clicking.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Effect</th><th>What it does to the sound</th></tr></thead>
+        <tbody>
+          <tr><td><a href="effects.html#reverb">Reverb</a></td><td>An eight-line feedback delay network</td></tr>
+          <tr><td><a href="effects.html#plate">Plate</a></td><td>Dattorro's plate: a dense, bright tail</td></tr>
+          <tr><td><a href="effects.html#hall">Hall</a></td><td>A larger network whose delays drift slowly at random</td></tr>
+          <tr><td><a href="effects.html#delay">Delay</a></td><td>Repeats, with feedback and ping-pong</td></tr>
+          <tr><td><a href="effects.html#shimmer">Shimmer</a></td><td>A reverb whose tail is pitch-shifted on each pass</td></tr>
+          <tr><td><a href="effects.html#chorus">Chorus</a></td><td>A modulated short delay</td></tr>
+          <tr><td><a href="effects.html#phaser">Phaser</a></td><td>A chain of allpass filters swept by an LFO, with feedback</td></tr>
+          <tr><td><a href="effects.html#flanger">Flanger</a></td><td>A short delay swept by an LFO, with feedback</td></tr>
+          <tr><td><a href="effects.html#tremolo">Tremolo</a></td><td>The level swung by an LFO</td></tr>
+          <tr><td><a href="effects.html#pan">Pan</a></td><td>Places the sound left or right, or swings it with an auto-pan</td></tr>
+          <tr><td><a href="effects.html#peq">EQ 8</a></td><td>Eight bands to drag over the live spectrum: cuts, shelves, bells and a notch</td></tr>
+          <tr><td><a href="effects.html#eq">EQ</a></td><td>Three bands</td></tr>
+          <tr><td><a href="effects.html#filter">Filter</a></td><td>Low-, high- or band-pass with resonance</td></tr>
+          <tr><td><a href="effects.html#tape">Tape</a></td><td>A tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss</td></tr>
+          <tr><td><a href="effects.html#resonator">Resonator</a></td><td>Tuned comb filters that ring at a root note and a chord</td></tr>
+          <tr><td><a href="effects.html#pitch">Pitch</a></td><td>A delay-line pitch shifter with two crossfaded read heads</td></tr>
+          <tr><td><a href="effects.html#freqshift">Freq Shift</a></td><td>Moves every frequency up or down by the same number of hertz</td></tr>
+          <tr><td><a href="effects.html#freeze">Freeze</a></td><td>A spectral hold of the last moment of sound</td></tr>
+          <tr><td><a href="effects.html#drive">Drive</a></td><td>Saturation with a tone control</td></tr>
+          <tr><td><a href="effects.html#crush">Crush</a></td><td>Fewer bits and a lower rate</td></tr>
+          <tr><td><a href="effects.html#abliterated">Abliterated</a></td><td>Heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer</td></tr>
+          <tr><td><a href="effects.html#compressor">Compressor</a></td><td>Turns the loud parts down above a threshold, by a ratio</td></tr>
+          <tr><td><a href="effects.html#trim">Trim</a></td><td>Gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter</td></tr>
+          <tr><td><a href="effects.html#declick">De-click</a></td><td>Redraws the few-sample bursts a unit can make the model write</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="unit-desk-note">Each effect as a card on the effect chain. Scroll along the row; a name opens its entry on the Effects page.</p>
+    <div class="unit-desk" tabindex="0" aria-label="The effects' cards; scroll sideways for more">
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-reverb.webp" data-cap="Reverb on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-reverb.webp" width="480" height="436" loading="lazy" alt="The Reverb card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#reverb">Reverb</a></b><span class="uwhat">An eight-line feedback delay network</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-plate.webp" data-cap="Plate on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-plate.webp" width="480" height="436" loading="lazy" alt="The Plate card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#plate">Plate</a></b><span class="uwhat">Dattorro's plate: a dense, bright tail</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-hall.webp" data-cap="Hall on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-hall.webp" width="480" height="436" loading="lazy" alt="The Hall card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#hall">Hall</a></b><span class="uwhat">A larger network whose delays drift slowly at random</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-delay.webp" data-cap="Delay on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-delay.webp" width="480" height="436" loading="lazy" alt="The Delay card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#delay">Delay</a></b><span class="uwhat">Repeats, with feedback and ping-pong</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-shimmer.webp" data-cap="Shimmer on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-shimmer.webp" width="480" height="381" loading="lazy" alt="The Shimmer card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#shimmer">Shimmer</a></b><span class="uwhat">A reverb whose tail is pitch-shifted on each pass</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-chorus.webp" data-cap="Chorus on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-chorus.webp" width="480" height="436" loading="lazy" alt="The Chorus card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#chorus">Chorus</a></b><span class="uwhat">A modulated short delay</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-phaser.webp" data-cap="Phaser on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-phaser.webp" width="480" height="381" loading="lazy" alt="The Phaser card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#phaser">Phaser</a></b><span class="uwhat">A chain of allpass filters swept by an LFO, with feedback</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-flanger.webp" data-cap="Flanger on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-flanger.webp" width="480" height="335" loading="lazy" alt="The Flanger card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#flanger">Flanger</a></b><span class="uwhat">A short delay swept by an LFO, with feedback</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-tremolo.webp" data-cap="Tremolo on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-tremolo.webp" width="480" height="257" loading="lazy" alt="The Tremolo card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#tremolo">Tremolo</a></b><span class="uwhat">The level swung by an LFO</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-pan.webp" data-cap="Pan on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-pan.webp" width="308" height="469" loading="lazy" alt="The Pan card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#pan">Pan</a></b><span class="uwhat">Places the sound left or right, or swings it with an auto-pan</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-peq.webp" data-cap="EQ 8 on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-peq.webp" width="1120" height="464" loading="lazy" alt="The EQ 8 card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#peq">EQ 8</a></b><span class="uwhat">Eight bands to drag over the live spectrum: cuts, shelves, bells and a notch</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-eq.webp" data-cap="EQ on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-eq.webp" width="480" height="436" loading="lazy" alt="The EQ card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#eq">EQ</a></b><span class="uwhat">Three bands</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-filter.webp" data-cap="Filter on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-filter.webp" width="480" height="436" loading="lazy" alt="The Filter card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#filter">Filter</a></b><span class="uwhat">Low-, high- or band-pass with resonance</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-tape.webp" data-cap="Tape on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-tape.webp" width="480" height="469" loading="lazy" alt="The Tape card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#tape">Tape</a></b><span class="uwhat">A tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-resonator.webp" data-cap="Resonator on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-resonator.webp" width="480" height="381" loading="lazy" alt="The Resonator card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#resonator">Resonator</a></b><span class="uwhat">Tuned comb filters that ring at a root note and a chord</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-pitch.webp" data-cap="Pitch on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-pitch.webp" width="480" height="335" loading="lazy" alt="The Pitch card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#pitch">Pitch</a></b><span class="uwhat">A delay-line pitch shifter with two crossfaded read heads</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-freqshift.webp" data-cap="Freq Shift on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-freqshift.webp" width="480" height="335" loading="lazy" alt="The Freq Shift card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#freqshift">Freq Shift</a></b><span class="uwhat">Moves every frequency up or down by the same number of hertz</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-freeze.webp" data-cap="Freeze on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-freeze.webp" width="480" height="257" loading="lazy" alt="The Freeze card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#freeze">Freeze</a></b><span class="uwhat">A spectral hold of the last moment of sound</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-drive.webp" data-cap="Drive on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-drive.webp" width="308" height="436" loading="lazy" alt="The Drive card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#drive">Drive</a></b><span class="uwhat">Saturation with a tone control</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-crush.webp" data-cap="Crush on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-crush.webp" width="480" height="469" loading="lazy" alt="The Crush card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#crush">Crush</a></b><span class="uwhat">Fewer bits and a lower rate</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-abliterated.webp" data-cap="Abliterated on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-abliterated.webp" width="480" height="469" loading="lazy" alt="The Abliterated card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#abliterated">Abliterated</a></b><span class="uwhat">Heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-compressor.webp" data-cap="Compressor on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-compressor.webp" width="480" height="365" loading="lazy" alt="The Compressor card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#compressor">Compressor</a></b><span class="uwhat">Turns the loud parts down above a threshold, by a ratio</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-trim.webp" data-cap="Trim on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-trim.webp" width="480" height="519" loading="lazy" alt="The Trim card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#trim">Trim</a></b><span class="uwhat">Gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-declick.webp" data-cap="De-click on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-declick.webp" width="308" height="469" loading="lazy" alt="The De-click card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#declick">De-click</a></b><span class="uwhat">Redraws the few-sample bursts a unit can make the model write</span></figcaption>
+        </figure>
+    </div>
+    <p><a href="effects.html"><b>Effects</b></a> has a page of its own, with how each one works, its controls, and figures of EQ 8 classic, Tape, Pan, Trim and Abliterated.</p>
 
     <h3 id="output">7 · Output</h3>
     <p>De-click and auto level come before the effects; Dynamics (a compressor and gate), Width and Spread, a low-pass, a soft limiter and the volume after them. A dropout is covered by the last block played on, mirrored and fading, so it makes no click. <a href="output.html">Output in depth</a> has each stage, with figures of De-click, Dynamics and the dropout cover.</p>

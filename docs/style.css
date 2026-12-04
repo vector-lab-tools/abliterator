@@ -368,6 +368,8 @@ figcaption b { color: var(--ink); font-weight: 600; }
 .ucard.wide { flex-basis: 214px; }
 .ucard .shot { width: 116px; border-radius: 10px; }
 .ucard.wide .shot { width: 182px; }
+.ucard.src { flex-basis: 220px; }                     /* a source's card is landscape: wider, at the same row height */
+.ucard.src .shot { width: 204px; }
 .ucard .shot img { width: 100%; height: auto; }
 .ucard figcaption { font-size: 0.8rem; line-height: 1.4; color: var(--ink-dim); display: flex; flex-direction: column; gap: 0.25rem; }
 .ucard figcaption b { color: var(--ink); font-size: 0.9rem; }

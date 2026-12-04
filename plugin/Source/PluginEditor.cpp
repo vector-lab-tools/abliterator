@@ -4,6 +4,7 @@
 
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
+#include "WebZoom.h"
 
 namespace abliterator
 {
@@ -70,6 +71,14 @@ AbliteratorEditor::AbliteratorEditor (AbliteratorProcessor& p)
     messageLine.setJustificationType (juce::Justification::centred);
 
     styleButton (reloadButton);
+    styleButton (zoomOutButton);
+    styleButton (zoomInButton);
+    styleLabel (zoomLabel, 11.0f, dimColour);
+    zoomLabel.setJustificationType (juce::Justification::centred);
+    zoomOutButton.setTooltip ("Smaller");
+    zoomInButton.setTooltip ("Larger");
+    zoomOutButton.onClick = [this] { stepZoom (-1); };
+    zoomInButton.onClick = [this] { stepZoom (1); };
     styleButton (openButton);
     reloadButton.onClick = [this] { loadPage(); };
     openButton.onClick = [] { openApp(); };
@@ -78,6 +87,9 @@ AbliteratorEditor::AbliteratorEditor (AbliteratorProcessor& p)
     addAndMakeVisible (detailLine);
     addAndMakeVisible (warningLine);
     addAndMakeVisible (reloadButton);
+    addAndMakeVisible (zoomOutButton);
+    addAndMakeVisible (zoomLabel);
+    addAndMakeVisible (zoomInButton);
     addChildComponent (messageLine);
     addChildComponent (openButton);
 
@@ -113,6 +125,10 @@ void AbliteratorEditor::resized()
     auto strip = area.removeFromTop (kStripHeight).reduced (10, 3);
 
     reloadButton.setBounds (strip.removeFromRight (64));
+    strip.removeFromRight (12);
+    zoomInButton.setBounds (strip.removeFromRight (24));
+    zoomLabel.setBounds (strip.removeFromRight (44));
+    zoomOutButton.setBounds (strip.removeFromRight (24));
     strip.removeFromRight (8);
     statusLine.setBounds (strip.removeFromLeft (130));
     detailLine.setBounds (strip.removeFromLeft (300));
@@ -132,6 +148,12 @@ void AbliteratorEditor::loadPage()
     page->failed = false;
     retryTicks = 0;
     page->goToURL (kPageUrl);
+}
+
+void AbliteratorEditor::stepZoom (int direction)
+{
+    owner.setZoom (owner.zoom + direction * AbliteratorProcessor::kZoomStep);
+    timerCallback();
 }
 
 void AbliteratorEditor::showPage (bool show)
@@ -167,6 +189,14 @@ void AbliteratorEditor::timerCallback()
                                    : "Waiting for the Abliterator page...",
                          juce::dontSendNotification);
     openButton.setVisible (! show && ! running);
+
+    // The zoom is set on the web view once it is on screen, and again whenever it changes.
+    if (pageShown && std::abs (appliedZoom - owner.zoom) > 0.001 && setWebViewZoom (*this, owner.zoom))
+        appliedZoom = owner.zoom;
+
+    zoomLabel.setText (juce::String (juce::roundToInt (owner.zoom * 100.0)) + "%", juce::dontSendNotification);
+    zoomOutButton.setEnabled (owner.zoom > AbliteratorProcessor::kZoomMin + 0.001);
+    zoomInButton.setEnabled (owner.zoom < AbliteratorProcessor::kZoomMax - 0.001);
 
     statusLine.setText (! running ? "Engine not running"
                                   : (playing ? "Engine playing" : "Engine ready"),

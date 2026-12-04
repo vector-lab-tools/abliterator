@@ -53,9 +53,15 @@ public:
 
     Ring& getRing() noexcept { return ring; }
 
-    // The editor's size, kept between openings of the window and with the plugin's state.
-    // Read and written on the message thread only.
+    // The editor's size and the page's zoom, kept between openings of the window and with the
+    // plugin's state. Read and written on the message thread only.
     int editorWidth = 1280, editorHeight = 820;
+    double zoom = 1.0;
+
+    // The zoom chosen, kept with the state and as the starting zoom of new instances.
+    void setZoom (double z);
+
+    static constexpr double kZoomMin = 0.5, kZoomMax = 1.5, kZoomStep = 0.1;
 
 private:
     // Output frames handled per pass through the resampler. Host blocks longer than this are

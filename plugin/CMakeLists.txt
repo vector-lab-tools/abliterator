@@ -59,7 +59,8 @@ target_sources(Abliterator
     PRIVATE
         Source/Ring.cpp
         Source/PluginProcessor.cpp
-        Source/PluginEditor.cpp)
+        Source/PluginEditor.cpp
+        Source/WebZoom.mm)
 
 target_include_directories(Abliterator PRIVATE Source)
 

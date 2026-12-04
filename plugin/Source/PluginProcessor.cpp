@@ -11,9 +11,31 @@
 namespace abliterator
 {
 
+namespace
+{
+    // ~/Library/Application Support/Abliterator/plugin.settings: the last zoom chosen, for new instances.
+    std::unique_ptr<juce::PropertiesFile> openSettings()
+    {
+        juce::PropertiesFile::Options o;
+        o.applicationName = "plugin";
+        o.filenameSuffix = "settings";
+        o.folderName = "Abliterator";
+        o.osxLibrarySubFolder = "Application Support";
+        return std::make_unique<juce::PropertiesFile> (o);
+    }
+
+    double clampZoom (double z)
+    {
+        return juce::jlimit (AbliteratorProcessor::kZoomMin, AbliteratorProcessor::kZoomMax, std::round (z * 10.0) / 10.0);
+    }
+}
+
 AbliteratorProcessor::AbliteratorProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
+    if (auto settings = openSettings())
+        zoom = clampZoom (settings->getDoubleValue ("zoom", 1.0));   // the last zoom chosen; a saved set's own zoom replaces it
+
     // Latency stays at the default of zero. The engine is a live source with no timeline the
     // host could line up, so there is nothing for delay compensation to move earlier: the ring
     // lead (about 80 ms) and the resampler's delay (about 2 ms) are part of playing live, as
@@ -206,9 +228,21 @@ void AbliteratorProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
 }
 
 //==============================================================================
+void AbliteratorProcessor::setZoom (double z)
+{
+    zoom = clampZoom (z);
+
+    if (auto settings = openSettings())
+    {
+        settings->setValue ("zoom", zoom);
+        settings->saveIfNeeded();
+    }
+}
+
 void AbliteratorProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
     juce::ValueTree state ("Abliterator");
+    state.setProperty ("zoom", zoom, nullptr);
     state.setProperty ("editorWidth", editorWidth, nullptr);
     state.setProperty ("editorHeight", editorHeight, nullptr);
     juce::MemoryOutputStream out (dest, false);
@@ -223,6 +257,7 @@ void AbliteratorProcessor::setStateInformation (const void* data, int size)
     {
         editorWidth = juce::jlimit (900, 4000, (int) state.getProperty ("editorWidth", editorWidth));
         editorHeight = juce::jlimit (560, 3000, (int) state.getProperty ("editorHeight", editorHeight));
+        zoom = clampZoom ((double) state.getProperty ("zoom", zoom));
     }
 }
 

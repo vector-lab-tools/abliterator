@@ -3,9 +3,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // The plugin's window: the Abliterator page in plugin mode (http://127.0.0.1:8775/?plugin=1) in a
-// web view, under a strip that shows the engine's state, the ring fill and the underruns. While the
-// engine is not running the web view is hidden and the window says so, with a button that opens
-// the Abliterator app. The window can be resized; its size is kept with the plugin's state.
+// web view, under a strip that shows the engine's state, the ring fill and the underruns, with
+// the page's zoom (− and +) and Reload. While the engine is not running the web view is hidden and
+// the window says so, with a button that opens the Abliterator app. The window can be resized;
+// its size and zoom are kept with the plugin's state, and the last zoom chosen is where new
+// instances start.
 
 #pragma once
 
@@ -39,6 +41,7 @@ private:
     void timerCallback() override;
     void loadPage();
     void showPage (bool show);
+    void stepZoom (int direction);
 
     AbliteratorProcessor& owner;
 
@@ -46,6 +49,9 @@ private:
     juce::Label detailLine;
     juce::Label warningLine;
     juce::TextButton reloadButton { "Reload" };
+    juce::TextButton zoomOutButton { juce::String::fromUTF8 ("\xe2\x88\x92") };   // minus sign
+    juce::TextButton zoomInButton { "+" };
+    juce::Label zoomLabel;
 
     juce::Label messageLine;
     juce::TextButton openButton { "Open Abliterator" };
@@ -54,6 +60,7 @@ private:
     bool pageShown = false;
     bool wasRunning = false;
     int retryTicks = 0;
+    double appliedZoom = -1.0;      // the zoom the web view has; -1 until it has been set
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AbliteratorEditor)
 };

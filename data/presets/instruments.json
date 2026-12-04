@@ -765,6 +765,73 @@
     },
     "tip": "Only the four strongest, very slow: a few sines tracing the harmony"
    }
+  ],
+  "loop": [
+   {
+    "name": "Whole Clip",
+    "params": {
+     "start": 0.0,
+     "length": 1.0,
+     "xfade": 50.0,
+     "pitch": 0,
+     "follow": 0.0,
+     "level": -6.0,
+     "mix": 0.5
+    },
+    "tip": "All of it, looping, its join crossfaded over 50 ms"
+   },
+   {
+    "name": "Short Phrase",
+    "params": {
+     "start": 0.0,
+     "length": 0.15,
+     "xfade": 30.0,
+     "pitch": 0,
+     "follow": 0.0,
+     "level": -8.0,
+     "mix": 0.5
+    },
+    "tip": "Its first sixth, round and round"
+   },
+   {
+    "name": "Octave Down",
+    "params": {
+     "start": 0.0,
+     "length": 1.0,
+     "xfade": 200.0,
+     "pitch": -12,
+     "follow": 0.0,
+     "level": -8.0,
+     "mix": 0.5
+    },
+    "tip": "Half speed, an octave down, like tape"
+   },
+   {
+    "name": "Slow Bed",
+    "params": {
+     "start": 0.0,
+     "length": 1.0,
+     "xfade": 600.0,
+     "pitch": -5,
+     "follow": 0.3,
+     "level": -12.0,
+     "mix": 0.5
+    },
+    "tip": "A little slower and lower, long crossfades: a bed under the model"
+   },
+   {
+    "name": "With the Model",
+    "params": {
+     "start": 0.0,
+     "length": 1.0,
+     "xfade": 100.0,
+     "pitch": 0,
+     "follow": 1.0,
+     "level": -6.0,
+     "mix": 0.5
+    },
+    "tip": "As loud as the model is: it swells and fades with it"
+   }
   ]
  }
 }

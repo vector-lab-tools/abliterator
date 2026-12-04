@@ -353,9 +353,11 @@ async function delMine(kind, id, q) {
   try { const j = await api("/api/mypresets/delete", { kind, id, name: q.name }); Object.assign(MY, j.all); info(`deleted ${q.name}`, "ok"); return true; }
   catch (e) { fail(e); return false; }
 }
-function presetItems(builtIn, mine, apply, del) {
+// def: the card's starting settings, first in the menu as Default, so a card can always be put back as it came
+function presetItems(builtIn, mine, apply, del, def) {
   const list = [];
-  if (builtIn?.length) list.push({ head: "Presets" }, ...builtIn.map((q) => ({ label: q.name, title: q.tip || "", run: () => apply(q) })));
+  const first = def ? [{ label: "Default", title: "The card's starting settings", run: () => apply({ name: "Default", params: def }) }] : [];
+  if (builtIn?.length || first.length) list.push({ head: "Presets" }, ...first, ...(builtIn || []).map((q) => ({ label: q.name, title: q.tip || "", run: () => apply(q) })));
   if (mine?.length) list.push({ head: "User Presets" }, ...mine.map((q) => ({ label: q.name, title: `Saved ${q.made || ""}`, run: () => apply(q), del: () => del(q) })));
   if (!list.length) return [];
   return [...((builtIn?.length || 0) + (mine?.length || 0) > 10 ? [{ filter: "Find a preset" }] : []), { scroll: list }];
@@ -886,6 +888,7 @@ async function loadFx() {
     const j = await api("/api/fxtypes");
     PFX.types = j.types || {}; PFX.order = Object.keys(PFX.types); PFX.max = j.max || 8;
     PINS.types = j.ins || {}; PINS.order = Object.keys(PINS.types); PINS.max = j.ins_max || 4;
+    await loadSamples();
   } catch (e) { PFX.loading = false; return; }                     // tried again at the next status
   PFX.loading = false;
   if (!PFX.order.length) return;
@@ -914,9 +917,9 @@ function followFx(R = PFX) {
   }
   if (changed) { MOD.spec.routes = routes; sendMod(); drawTiles(); }
 }
-const INS_GROUPS = [["Synthesis", ["synth", "partials"]], ["Low end", ["sub"]], ["Top end", ["crystal"]], ["Texture", ["wind", "cloud"]], ["Time", ["memory"]]];
+const INS_GROUPS = [["Synthesis", ["synth", "partials"]], ["Low end", ["sub"]], ["Top end", ["crystal"]], ["Texture", ["wind", "cloud"]], ["Time", ["memory"]], ["Recorded", ["loop"]]];
 const FX_GROUPS = [["Space", ["reverb", "plate", "hall", "delay", "shimmer"]], ["Modulation", ["chorus", "phaser", "flanger", "tremolo", "pan"]], ["Tone", ["peq", "eq", "filter", "tape", "resonator"]], ["Pitch and time", ["pitch", "freqshift", "freeze"]], ["Distortion", ["drive", "crush", "abliterated"]], ["Dynamics and stereo", ["compressor", "trim"]], ["Repair", ["declick"]]];
-const FX_WHAT = { partials: "additive: the model's strongest partials played back as sines that glide, shifted or stretched apart", wind: "air and breath: noise through a resonant band on the model's root note, or at a frequency you set, drifting slowly", memory: "what the model played up to two minutes ago, quiet and dulled, under what it plays now", cloud: "a granular cloud from the model's own last seconds, transposed and scattered", crystal: "texture in the top: bell-like glints on the model's notes, high up (Glints), or its own top end bent into new harmonics (Exciter)", sub: "a sub an octave or two under the model's bass: its bass line divided note for note (Follow), or a sine on its root note (Root)", synth: "a subtractive voice that plays along: detuned saws, squares or sines through a Moog-style ladder filter, on the notes it hears in its input or at a frequency you set, changing slowly", phaser: "a chain of allpass filters swept by an LFO, with feedback", flanger: "a short delay swept by an LFO, with feedback", tremolo: "the level swung by an LFO", compressor: "turns the loud parts down above a threshold, by a ratio", resonator: "tuned comb filters that ring at a root note and a chord", freqshift: "moves every frequency up or down by the same number of hertz", pitch: "a delay-line pitch shifter with two crossfaded read heads", shimmer: "a reverb whose tail is pitch-shifted on each pass", freeze: "a spectral hold of the last moment of sound", trim: "gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter", abliterated: "heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer", reverb: "an eight-line feedback delay network", plate: "Dattorro's plate: a dense, bright tail", hall: "a larger network whose delays drift slowly at random",
+const FX_WHAT = { loop: "a saved clip, or a short sample loaded from disk, looped under the model", partials: "additive: the model's strongest partials played back as sines that glide, shifted or stretched apart", wind: "air and breath: noise through a resonant band on the model's root note, or at a frequency you set, drifting slowly", memory: "what the model played up to two minutes ago, quiet and dulled, under what it plays now", cloud: "a granular cloud from the model's own last seconds, transposed and scattered", crystal: "texture in the top: bell-like glints on the model's notes, high up (Glints), or its own top end bent into new harmonics (Exciter)", sub: "a sub an octave or two under the model's bass: its bass line divided note for note (Follow), or a sine on its root note (Root)", synth: "a subtractive voice that plays along: detuned saws, squares or sines through a Moog-style ladder filter, on the notes it hears in its input or at a frequency you set, changing slowly", phaser: "a chain of allpass filters swept by an LFO, with feedback", flanger: "a short delay swept by an LFO, with feedback", tremolo: "the level swung by an LFO", compressor: "turns the loud parts down above a threshold, by a ratio", resonator: "tuned comb filters that ring at a root note and a chord", freqshift: "moves every frequency up or down by the same number of hertz", pitch: "a delay-line pitch shifter with two crossfaded read heads", shimmer: "a reverb whose tail is pitch-shifted on each pass", freeze: "a spectral hold of the last moment of sound", trim: "gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter", abliterated: "heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer", reverb: "an eight-line feedback delay network", plate: "Dattorro's plate: a dense, bright tail", hall: "a larger network whose delays drift slowly at random",
   delay: "repeats, with feedback and ping-pong", chorus: "a modulated short delay", drive: "saturation with a tone control", pan: "places the sound left or right, or swings it with an auto-pan", tape: "a tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss", eq: "three bands", eq8: "the earlier EQ 8: a low cut, six fixed bells and a high cut, kept so saved work plays as it did", peq: "eight bands to drag over the live spectrum: cuts, shelves, bells and a notch", filter: "low-, high- or band-pass with resonance", crush: "fewer bits and a lower rate", declick: "redraws the few-sample bursts a unit can make the model write" };
 function addFx(type, slot, R = PFX) {
   slot ??= R.slots.length;
@@ -957,12 +960,13 @@ const FX_ROWS = {
   wind: [["freq", "octave", "colour", "reso", "drift", "rate"], ["width", "follow", "level", "mix"]],
   memory: [["time", "tone", "feedback"], ["width", "level", "mix"]],
   partials: [["count", "hold", "glide", "shift", "stretch"], ["spread", "follow", "level", "mix"]],
+  loop: [["start", "length", "xfade", "pitch"], ["follow", "level", "mix"]],
   cloud: [["size", "density", "reach", "pitch"], ["scatter", "spread", "level", "mix"]],
 };
 const FX_SPACE = new Set(["reverb", "plate", "hall", "delay", "shimmer"]);
 const FX_NARROW = new Set(["drive", "pan", "declick"]);
 const FX_WIDE = new Set(["synth"]);
-const FX_MID = new Set(["sub", "partials"]);                            // two rows of five
+const FX_MID = new Set(["sub", "partials", "loop"]);                            // two rows of five
 const FX_SIX = new Set(["crystal", "wind"]);                        // rows of six
 // each source's lights in its header, of a kind that suits it: Oscillators a light per voice, Sub five cells of level,
 // Crystal three lights, left, centre and right, that flash where each glint lands
@@ -970,6 +974,7 @@ const SRC_IND = {
   synth: `<span class="srci srcv" title="A light for each voice, as bright as it sounds now">${"<i></i>".repeat(4)}</span>`,
   sub: `<span class="srci srcc" title="The sub's level now">${"<i></i>".repeat(5)}</span>`,
   crystal: `<span class="srci srcl" title="Glints: a flash where each lands, left, centre or right. Exciter: its level">${"<i></i>".repeat(3)}</span>`,
+  loop: `<span class="srci srcl" title="Where it is in the loop">${"<i></i>".repeat(8)}</span>`,
   partials: `<span class="srci srcl" title="How many partials are sounding, of Count">${"<i></i>".repeat(6)}</span>`,
   wind: `<span class="srci srcc" title="The wind's level now">${"<i></i>".repeat(3)}</span>`,
   memory: `<span class="srci srcc" title="The level of the memory playing now">${"<i></i>".repeat(7)}</span>`,
@@ -1179,7 +1184,7 @@ function drawFx(R = PFX) {
     el.querySelector(".pw").addEventListener("click", () => { fxSet(i, { on: !sl.on }, R); drawFx(R); });
     const fm = el.querySelector(".spre");
     fm.addEventListener("click", () => menu(fm, [
-      ...presetItems(T.presets, MY.fx[sl.type], (q) => { fxSet(i, { params: { ...R.slots[i].params, ...q.params } }, R); drawFx(R); }, (q) => delMine("fx", sl.type, q)),
+      ...presetItems(T.presets, MY.fx[sl.type], (q) => { fxSet(i, { params: { ...R.slots[i].params, ...q.params } }, R); drawFx(R); }, (q) => delMine("fx", sl.type, q), fxDefaults(sl.type, R)),
       ...mineItems("fx", sl.type, () => ({ ...R.slots[i].params }), () => undefined),
       { sep: true },
       { label: "Remove", danger: true, title: "Or select the card and press Delete", run: () => removeFx(sl, i, R) }], "cardmenu"));
@@ -1243,6 +1248,7 @@ function drawFx(R = PFX) {
     }
     const bot = el.querySelector(".fxb");
     for (const q of T.params) {
+      if (q.scale === "text" && sl.type === "loop") { bot.appendChild(loopPicker(R, i, q)); continue; }
       if (q.scale === "toggle") { const t = toggle(q.label, () => get(q) >= 0.5, (v) => put(q, v ? 1 : 0)); bot.appendChild(t); R.ctl.push(t); continue; }
       if (!q.scale.startsWith("choice:")) continue;
       const opts = q.scale.slice(7).split(",");
@@ -1285,6 +1291,38 @@ function paintFxLeds(s) {
     m.clip.classList.toggle("on", now < m.hold);
   }
 }
+// Loop's clip: a sample loaded from disk (data/samples/) or a saved clip, and an icon that loads a sample
+const SAMPLES = { list: [], max: 60 };
+async function loadSamples() { try { const j = await api("/api/samples"); SAMPLES.list = j.samples || []; SAMPLES.max = j.max_s || 60; } catch (e) { /* tried again on the next load */ } }
+const LOAD_ICON = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.8 4.2h4.1l1.5 1.5h6.8v7.6H1.8z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 12V7.6M6.1 9.4 8 7.5l1.9 1.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function loopPicker(R, i, q) {
+  const cur = String(R.slots[i].params[q.key] || "");
+  const opt = (x) => `<option value="${esc(x.id)}" ${x.id === cur ? "selected" : ""}>${esc(x.name)}${x.seconds ? ` · ${(+x.seconds).toFixed(1)} s` : ""}</option>`;
+  const clips = (SND.list || []).filter((x) => x.id);
+  const box = h(`<div class="lpick"><select title="What it loops: a sample loaded from disk, or a clip saved from the model" aria-label="Loop clip">
+    <option value="" ${cur ? "" : "selected"}>Choose a sample or clip</option>
+    ${SAMPLES.list.length ? `<optgroup label="Samples">${SAMPLES.list.map(opt).join("")}</optgroup>` : ""}
+    ${clips.length ? `<optgroup label="Clips">${clips.map(opt).join("")}</optgroup>` : ""}</select>
+    <button type="button" class="lload" title="Load a sample from disk: WAV, AIFF, FLAC, OGG or MP3, up to ${SAMPLES.max} s" aria-label="Load a sample from disk">${LOAD_ICON}</button>
+    <input type="file" hidden accept=".wav,.aif,.aiff,.flac,.ogg,.mp3,audio/*"></div>`);
+  const sel = box.querySelector("select"), file = box.querySelector("input");
+  const set = (v) => { R.slots[i].params[q.key] = v; R.touched = Date.now(); R.flush(); };
+  sel.addEventListener("change", () => set(sel.value));
+  box.querySelector(".lload").addEventListener("click", () => file.click());
+  file.addEventListener("change", async () => {
+    const f = file.files[0]; file.value = "";
+    if (!f) return;
+    info(`Loading ${f.name}…`, "", 3000);
+    try {
+      const r = await fetch("/api/samples", { method: "POST", headers: { "X-Abliterator": "1", "X-Name": encodeURIComponent(f.name) }, body: f });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || r.statusText);
+      await loadSamples(); set(j.id); drawFx(R);
+      info(`${j.name}: ${(+j.seconds).toFixed(1)} s, looping`, "", 3000);
+    } catch (e) { fail(e); }
+  });
+  return box;
+}
 // a source card's lights (SRC_IND), from its reading: each falls back slowly so a short burst is seen
 function paintSrcInd(m, r) {
   const lvl = Math.max(0, Math.min(1, ((r.level ?? -120) + 60) / 54));          // -60 to -6 dBFS RMS of what it adds
@@ -1295,6 +1333,9 @@ function paintSrcInd(m, r) {
       m.b[j] = Math.max(Math.min(1, v[j] || 0), m.b[j] * 0.7);
       c.style.opacity = (0.15 + 0.85 * m.b[j]).toFixed(2);
     });
+  } else if (m.ind === "loop") {
+    const j = r.ready ? Math.min(7, Math.floor((r.pos || 0) * 8)) : -1;
+    m.cells.forEach((c, k) => { c.style.opacity = k === j ? "1" : "0.15"; });
   } else if (m.ind === "partials") {
     const share = r.count ? (r.active || 0) / r.count : 0;
     m.b[0] = Math.max(share, m.b[0] * 0.8);
@@ -1581,13 +1622,17 @@ function unitGroups() {
   U.units.forEach((u) => { (by[u.group || "other"] = by[u.group || "other"] || { title: u.group_title || "VAU units", us: [] }).us.push(u); });
   return GROUP_ORDER.filter((g) => by[g]).map((g) => [by[g].title, by[g].us]);
 }
-function addStrip(u, slot = U.chain.length) {
+function unitDefaults(u) {
   const params = {};
   for (const p of u.params) {
     let v = p.default ?? (p.kind === "direction" ? (S.dirs[0]?.name || "") : p.kind === "choice" ? p.choices[0] : "");
     if (p.kind === "direction" && !S.dirs.some((d) => d.name === v)) v = S.dirs[0]?.name || "";
     params[p.key] = v;
   }
+  return params;
+}
+function addStrip(u, slot = U.chain.length) {
+  const params = unitDefaults(u);
   const tk = u.site === "output" ? "block" : "layer";
   const pd = u.place_default;                                   // measured: the nearest placement that holds up
   const layer = tk === "block" ? (pd === undefined || pd === -1 ? "all" : pd) : (pd === undefined ? 6 : pd);
@@ -1863,7 +1908,7 @@ function stripEl(c, k) {
     const mb = h(`<button class="spre" title="Presets and settings for this card" aria-label="Card menu" aria-haspopup="menu">▾</button>`);
     const apply = (q) => { Object.assign(c.params, q.params); if (q.block !== undefined) c.layer = q.block; drawStrips(); sendChain(); };
     mb.addEventListener("click", () => menu(mb, [
-      ...presetItems(u.presets, MY.units[c.id], apply, (q) => delMine("units", c.id, q)),
+      ...presetItems(u.presets, MY.units[c.id], apply, (q) => delMine("units", c.id, q), unitDefaults(u)),
       ...mineItems("units", c.id, () => ({ ...c.params }), () => c.layer),
       { head: "Card" },
       { label: "Snap-back", check: !U.noSnap.has(uid), sub: "Return the model to its pre-unit state immediately when the unit is switched off",
@@ -2593,21 +2638,29 @@ $("#pw-ins").addEventListener("click", () => {
 });
 $("#inslabel").textContent = ROWLABEL;
 // the folded Sources strip's meter: what the row adds, -60 to -6 dBFS RMS up its height, falling back slowly
-const INSM = { v: 0 };
+// Sources and Effects each fold to a narrow strip with a meter of what the row changes (-60 to -6 dBFS RMS, falling back slowly)
+const ROWM = { ins: 0, fx: 0 };
 function paintInsMeter(s) {
-  const lv = s.playing && s.stages && s.stages.ins_level != null ? s.stages.ins_level : -120;
-  INSM.v = Math.max(Math.max(0, Math.min(1, (lv + 60) / 54)), INSM.v * 0.8);
-  const n = Math.round(INSM.v * 10);
-  document.querySelectorAll("#insmeter i").forEach((c, j) => c.classList.toggle("on", j < n));
+  for (const [k, el] of [["ins", "#insmeter"], ["fx", "#fxmeter"]]) {
+    const lv = s.playing && s.stages && s.stages[`${k}_level`] != null ? s.stages[`${k}_level`] : -120;
+    ROWM[k] = Math.max(Math.max(0, Math.min(1, (lv + 60) / 54)), ROWM[k] * 0.8);
+    const n = Math.round(ROWM[k] * 10);
+    document.querySelectorAll(`${el} i`).forEach((c, j) => c.classList.toggle("on", j < n));
+  }
 }
-function foldIns(f) {
-  $("#pn-ins").classList.toggle("folded", f);
-  const b = $("#insfold"); b.textContent = f ? "›" : "‹"; b.setAttribute("aria-expanded", String(!f));
-  b.title = f ? `Unfold ${ROWLABEL}` : `Fold ${ROWLABEL} to a narrow strip; they keep playing`;
-  try { localStorage.setItem("aa-ins-fold", f ? "1" : ""); } catch (e) { /* storage blocked */ }
+const FOLDS = { ins: ["#pn-ins", "#insfold", "aa-ins-fold", () => ROWLABEL, "they keep playing"], fx: ["#pn-fx", "#fxfold", "aa-fx-fold", () => "Effects", "they keep working"] };
+function foldRow(k, f) {
+  const [pn, btn, store, label, note] = FOLDS[k];
+  $(pn).classList.toggle("folded", f);
+  const b = $(btn); b.textContent = f ? "›" : "‹"; b.setAttribute("aria-expanded", String(!f));
+  b.title = f ? `Unfold ${label()}` : `Fold ${label()} to a narrow strip; ${note}`;
+  try { localStorage.setItem(store, f ? "1" : ""); } catch (e) { /* storage blocked */ }
 }
-$("#insfold").addEventListener("click", () => foldIns(!$("#pn-ins").classList.contains("folded")));
-try { if (localStorage.getItem("aa-ins-fold")) foldIns(true); } catch (e) { /* storage blocked */ }
+const foldIns = (f) => foldRow("ins", f);
+for (const k of Object.keys(FOLDS)) {
+  $(FOLDS[k][1]).addEventListener("click", () => foldRow(k, !$(FOLDS[k][0]).classList.contains("folded")));
+  try { if (localStorage.getItem(FOLDS[k][2])) foldRow(k, true); } catch (e) { /* storage blocked */ }
+}
 $("#pw-layers").addEventListener("click", async () => {
   SW.layers = !SW.layers; SW.touched = Date.now(); paintSwitches();
   try { const r = await api("/api/chain", { lines: U.chain.filter((c) => c.on).map(lineOf), on: SW.layers }); showChainErrors(r.report || []); info(SW.layers ? "Model layers on" : "Model layers off: the model plays without vector bending", "", 2000); } catch (e) { fail(e); }
@@ -3233,6 +3286,32 @@ function sparkline(vals) {
   const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * w},${hh - 4 - ((v - mn) / (mx - mn || 1)) * (hh - 8)}`).join(" ");
   return `<svg class="spark" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#d9aa3f" stroke-width="2"/></svg>`;
 }
+// Settings, Storage: Sessions and Exports, cleared into a trash folder of their own (nothing erased), and the trash
+// emptied for good only after a second question
+const fmtBytes = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : b >= 1e3 ? `${Math.round(b / 1e3)} kB` : `${b} B`);
+async function drawStorage(box) {
+  box.innerHTML = `<p>Reading…</p>`;
+  let d;
+  try { d = await api("/api/storage"); } catch (e) { box.innerHTML = `<p>${esc(e.message)}</p>`; return; }
+  if (SET.tab !== "storage") return;
+  const what = { sessions: ["Sessions", "Every take recorded while the model played: its sound and its recipe"], exports: ["Exports", "The mixes and tracks exported from Session"] };
+  box.innerHTML = Object.entries(what).map(([k, [name, note]]) => `<h4>${name}</h4><p class="setnote">${note}.</p>` + kv([["Files", d[k].files], ["Size", fmtBytes(d[k].bytes)], ["In its trash", fmtBytes(d[k].trash_bytes)]])
+    + `<div class="setrow"><button type="button" class="setbtn" data-clear="${k}" ${d[k].files ? "" : "disabled"}>Clear ${name.toLowerCase()}</button>`
+    + `<button type="button" class="setbtn danger" data-empty="${k}" ${d[k].trash_bytes ? "" : "disabled"}>Empty trash</button></div>`).join("")
+    + `<p class="setnote">Clear moves the files into data/sessions/trash/ or data/exports/trash/, so they can still be taken back; it does not free space. Empty trash erases that folder for good.</p>`;
+  box.querySelectorAll("[data-clear]").forEach((b) => b.addEventListener("click", async () => {
+    const k = b.dataset.clear, [name] = what[k];
+    if (!confirm(`Clear ${name.toLowerCase()}? ${d[k].files} files (${fmtBytes(d[k].bytes)}) go into data/${k}/trash/, where they can still be taken back.`)) return;
+    try { const r = await api("/api/storage/clear", { what: k }); info(`${name}: ${r.moved} files moved to ${r.to || "trash"}`, "", 4000); } catch (e) { fail(e); }
+    drawStorage(box);
+  }));
+  box.querySelectorAll("[data-empty]").forEach((b) => b.addEventListener("click", async () => {
+    const k = b.dataset.empty, [name] = what[k];
+    if (!confirm(`Empty the ${name.toLowerCase()} trash? This erases ${fmtBytes(d[k].trash_bytes)} for good: it cannot be undone.`)) return;
+    try { const r = await api("/api/storage/empty", { what: k }); info(`${name} trash emptied: ${fmtBytes(r.freed)} freed`, "", 4000); } catch (e) { fail(e); }
+    drawStorage(box);
+  }));
+}
 function drawSettings() {
   document.querySelectorAll("#setpanel .settabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.t === SET.tab));
   const box = $("#setbody"), d = SET.data;
@@ -3242,6 +3321,7 @@ function drawSettings() {
     box.querySelectorAll("[data-th]").forEach((b) => b.addEventListener("click", () => { theme = b.dataset.th; setTheme(theme); try { localStorage.setItem("aa-theme-picked", theme); } catch (e) { /* private window */ } drawXY(); drawSettings(); }));
     return;
   }
+  if (SET.tab === "storage") { drawStorage(box); return; }
   if (!d) { box.innerHTML = `<p>Reading…</p>`; return; }
   const sw = d.software;
   if (SET.tab === "about") {

@@ -520,6 +520,27 @@ def sounds():
     return {"sounds": library.sounds()}
 
 
+@app.get("/api/samples")
+def samples():
+    """Samples loaded from disk for the Loop source (data/samples/)."""
+    from abliterator import src_loop
+    return {"samples": src_loop.samples(), "max_s": src_loop.MAX_S}
+
+
+@app.post("/api/samples")
+async def add_sample(request: Request):
+    """A sample for the Loop source: the file's bytes as the body, its name in X-Name."""
+    from urllib.parse import unquote
+    from abliterator import src_loop
+    data = await request.body()
+    if len(data) > 64 * 1024 * 1024:
+        return err("That file is over 64 MB; a loop sample can be up to a minute long.")
+    try:
+        return src_loop.load(data, unquote(request.headers.get("x-name", "sample"))[:200])
+    except ValueError as e:
+        return err(str(e))
+
+
 @app.post("/api/sounds/snapshot")
 async def sound_snapshot(request: Request):
     """Save the last few seconds of what the engine generated as a sound in the library, or, with from_frame,
@@ -722,6 +743,67 @@ def paths():
     """Where this server keeps its files, for the app's Show Data Folder and Show Logs (the app may be showing a
     server started from the source tree)."""
     return {"data": str(DATA), "logs": str(LOGS)}
+
+
+STORE = {"sessions": "Sessions", "exports": "Exports"}
+
+
+def _size(folder: Path):
+    n, b = 0, 0
+    if folder.exists():
+        for q in folder.iterdir():
+            if q.is_file():
+                n += 1
+                b += q.stat().st_size
+    return n, b
+
+
+def _tree(folder: Path) -> int:
+    return sum(q.stat().st_size for q in folder.rglob("*") if q.is_file()) if folder.exists() else 0
+
+
+@app.get("/api/storage")
+def storage():
+    """Sessions and Exports: their files and size, and what their trash holds."""
+    out = {}
+    for k in STORE:
+        n, b = _size(DATA / k)
+        out[k] = {"files": n, "bytes": b, "trash_bytes": _tree(DATA / k / "trash")}
+    return out
+
+
+@app.post("/api/storage/clear")
+async def storage_clear(request: Request):
+    """Moves every file in data/sessions/ or data/exports/ into its trash/<time>/ folder: nothing is erased. Refused
+    while the model plays, since a session is written as it plays."""
+    what = (await request.json()).get("what")
+    if what not in STORE:
+        return err("Clear sessions or exports.")
+    if active().status().get("playing"):
+        return err("Stop playing first: a session is written while the model plays.")
+    folder = DATA / what
+    dest = folder / "trash" / time.strftime("%Y%m%d-%H%M%S")
+    moved = 0
+    if folder.exists():
+        for q in list(folder.iterdir()):
+            if q.is_file():
+                dest.mkdir(parents=True, exist_ok=True)
+                q.rename(dest / q.name)
+                moved += 1
+    return {"moved": moved, "to": str(dest.relative_to(DATA)) if moved else None, **storage()}
+
+
+@app.post("/api/storage/empty")
+async def storage_empty(request: Request):
+    """Erases data/sessions/trash/ or data/exports/trash/, for good. The page asks first."""
+    what = (await request.json()).get("what")
+    if what not in STORE:
+        return err("Empty the sessions' trash or the exports'.")
+    t = DATA / what / "trash"
+    freed = _tree(t)
+    if t.exists():
+        shutil.rmtree(t)
+    return {"freed": freed, **storage()}
 
 
 @app.get("/api/exports")

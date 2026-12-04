@@ -971,23 +971,23 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 .strip.steercard.bypassed .st, .strip.steercard.folded .st { writing-mode: vertical-rl; transform: rotate(180deg); }
 .strip.steercard.bypassed .st { color: #7d8290; }
 .strip.steercard.bypassed .fold { display: none; }
-.steercard .fold, #pn-ins .fold { flex: none; width: 16px; height: 16px; padding: 0; border: 1px solid #3a3f4a; border-radius: 4px; background: none; color: #8a8f9b; font: 600 11px/1 var(--mono); cursor: pointer; }
-.steercard .fold:hover, #pn-ins .fold:hover { color: var(--gold); border-color: var(--gold); }
-#pn-ins .fold { margin-left: auto; }
+.steercard .fold, #pn-ins .fold, #pn-fx .fold { flex: none; width: 16px; height: 16px; padding: 0; border: 1px solid #3a3f4a; border-radius: 4px; background: none; color: #8a8f9b; font: 600 11px/1 var(--mono); cursor: pointer; }
+.steercard .fold:hover, #pn-ins .fold:hover, #pn-fx .fold:hover { color: var(--gold); border-color: var(--gold); }
+:is(#pn-ins, #pn-fx) .fold { margin-left: auto; }
 /* Sources folded to a narrow strip: its light, its name upright, the unfold button */
-#pn-ins.folded { width: 38px; padding: 10px 4px; }
-#pn-ins.folded .fxrow { display: none; }
-#pn-ins.folded .ph { flex-direction: column; justify-content: flex-start; gap: 10px; margin: 0; }
-#pn-ins.folded .ph .fold { margin: 0; order: 1; } #pn-ins.folded .ph .pw { order: 2; } #pn-ins.folded .ph b { order: 3; }
+:is(#pn-ins, #pn-fx).folded { flex: none; width: 38px; min-width: 0; padding: 10px 4px; }
+:is(#pn-ins, #pn-fx).folded .fxrow { display: none; }
+:is(#pn-ins, #pn-fx).folded .ph { flex-direction: column; justify-content: flex-start; gap: 10px; margin: 0; }
+:is(#pn-ins, #pn-fx).folded .ph .fold { margin: 0; order: 1; } :is(#pn-ins, #pn-fx).folded .ph .pw { order: 2; } :is(#pn-ins, #pn-fx).folded .ph b { order: 3; writing-mode: vertical-rl; transform: rotate(180deg); }
 /* folded, a small meter of what Sources add, so the strip shows they are playing */
 .insmeter { display: none; }
 /* ten cells from the bottom, coloured as the desk's other cell meters but stopping at amber: it shows what is added, not clipping */
-#pn-ins.folded .insmeter { display: flex; flex-direction: column-reverse; gap: 2px; order: 4; width: 2px; height: 58px; }
+:is(#pn-ins, #pn-fx).folded .insmeter { display: flex; flex-direction: column-reverse; gap: 2px; order: 4; width: 2px; height: 58px; }
 .insmeter i { flex: 1; border-radius: 1px; background: #23272f; }
 .insmeter i.on { background: #4d8f52; }
 .insmeter i.on:nth-child(n+7) { background: #a08a3c; }
 .insmeter i.on:nth-child(n+9) { background: #a06a32; }
-#pn-ins.bypassed .insmeter i.on { background: #5a606c; }
+:is(#pn-ins, #pn-fx).bypassed .insmeter i.on { background: #5a606c; }
 #pn-ins.folded .ph b { writing-mode: vertical-rl; transform: rotate(180deg); }
 /* a card's (?) sits at its bottom right: the row of menus and switches keeps clear of it */
 .fxs .fxb { margin-right: 18px; }
@@ -1211,3 +1211,16 @@ html, body { overscroll-behavior-x: none; }
 
 /* Sources holds up to six cards: past the line's width they go on to a second line, not off its end */
 #pn-ins .fxrow { flex-wrap: wrap; row-gap: 8px; overflow-x: visible; }
+
+/* Loop's picker: its clip or sample, and the load icon */
+.lpick { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.lpick select { min-width: 0; max-width: 200px; font: 10.5px var(--mono); background: #14161b; color: #d9dbe1; border: 1px solid #3a3f4a; border-radius: 4px; padding: 2px 4px; }
+.lload { flex: none; width: 22px; height: 20px; padding: 0; display: grid; place-items: center; border: 1px solid #3a3f4a; border-radius: 4px; background: none; color: #9aa0ac; cursor: pointer; }
+.lload:hover, .lload:focus-visible { color: var(--gold); border-color: var(--gold); outline: none; }
+
+/* Settings, Storage */
+.setrow { display: flex; gap: 8px; margin: 6px 0 4px; }
+.setbtn { font: 12px var(--mono); padding: 4px 10px; border-radius: 5px; border: 1px solid #3a3f4a; background: #1a1d23; color: #d9dbe1; cursor: pointer; }
+.setbtn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+.setbtn.danger:hover:not(:disabled) { border-color: #c0554a; color: #e07a6f; }
+.setbtn:disabled { opacity: .4; cursor: default; }

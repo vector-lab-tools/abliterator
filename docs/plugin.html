@@ -92,7 +92,7 @@
     <h2>Playing</h2>
     <p class="lede">MIDI notes play the plugin. Put it on a MIDI track: a take plays while at least one note is held, and stops a tenth of a second after the last one is released, so a MIDI clip decides when Abliterator plays.</p>
     <p>Which note is played, and how hard, changes nothing: the model plays from its prompt, and the Sources keep following the model's pitches. A program change selects the preset with that number in the preset list, the first being 0. Live releases every note when its transport stops, so stopping Live ends the take. The model needs a moment of lead time, so its sound arrives a little after the note. Space is Live's; the page has no transport of its own in the plugin.</p>
-    <p>To make audio from it, record the plugin onto an audio track as it plays, or export. In an export the plugin waits for the model, which plays only in real time, so the export takes as long as the music. The sound is not locked to Live's bars.</p>
+    <p>To make audio from it, record the plugin onto an audio track as it plays, or export. In an export the plugin waits for the model, which plays only in real time, so the export takes as long as the music. Its output is not locked to Live's BPM setting.</p>
     <h3>The window</h3>
     <p>The plugin's window holds the Abliterator page in plugin mode, which fills the window, and the window can be resized. In the top bar, − and + set the page's zoom, from 50% to 150%. The zoom is kept with the set, and new instances of the plugin start at the last zoom chosen. Reload loads the page again.</p>
     <p>The top bar also shows the engine's state; Fill, the sound buffered ahead of Live; the dropouts the plugin has counted; and Live's sample rate. While the engine is not running the window says so, and offers a button that opens the app.</p>
@@ -140,7 +140,7 @@
     <span class="num">06</span>
     <h2>Limits</h2>
     <ul>
-      <li><b>Real time only.</b> The model plays in real time, so an export of the track takes as long as the music, and its sound is not locked to Live's bars.</li>
+      <li><b>Real time only.</b> The model plays in real time, so an export of the track takes as long as the music, and its output is not locked to Live's BPM setting.</li>
       <li><b>Apple silicon only</b>, with macOS 14 or later.</li>
       <li><b>One Abliterator plugin per set.</b> Two would split the sound between them.</li>
       <li><b>Clips from the app's page.</b> A clip played from the page goes to the Mac's output, not to the track.</li>

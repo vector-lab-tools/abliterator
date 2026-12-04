@@ -1261,6 +1261,7 @@ html, body { overscroll-behavior-x: none; }
    place of the bottom info bar, whose messages (#infotext) move here. Shown only inside the plugin's web view. */
 .plugin footer.infobar, .plugin #modelchip { display: none !important; }
 .plugin main { height: calc(100dvh - 52px); }
+.plugin #top > section { max-width: none; }   /* the plugin's window and zoom set the width: the page fills it */
 .plugbar { margin-left: auto; flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; font-size: 11.5px; white-space: nowrap;
   color: color-mix(in srgb, var(--s-text-2) 55%, transparent); }
 .plugbar .pl-msg, .plugbar #infotext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

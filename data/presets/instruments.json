@@ -1056,6 +1056,27 @@
      "mix": 0.5
     },
     "tip": "One player a part and little vibrato: a string quartet more than an orchestra"
+   },
+   {
+    "name": "Violins and Violas",
+    "params": {
+     "violins": 1.0,
+     "violas": 0.795,
+     "cellos": 0.0,
+     "basses": 0.04,
+     "players": 4,
+     "ensemble": 27.9,
+     "vibrato": 27.0,
+     "attack": 800.0,
+     "legato": 24.1,
+     "hold": 2000.0,
+     "bright": 3985.0,
+     "width": 0.965,
+     "follow": 0.97,
+     "level": -1.5,
+     "mix": 0.4
+    },
+    "tip": "Violins and violas, wide apart, well out of tune with each other and with deep vibrato, moving quickly from note to note"
    }
   ]
  }

@@ -1224,3 +1224,10 @@ html, body { overscroll-behavior-x: none; }
 .setbtn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
 .setbtn.danger:hover:not(:disabled) { border-color: #c0554a; color: #e07a6f; }
 .setbtn:disabled { opacity: .4; cursor: default; }
+
+/* the sound card stopped mid-take: what happened, and Reconnect */
+.audiowarn { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 8px 12px; border: 1px solid #a06a32; border-radius: 8px; background: #2a2118; color: #f0d9b5; font-size: 12.5px; }
+.audiowarn[hidden] { display: none; }
+.audiowarn .aw-t { flex: 1; }
+.audiowarn .aw-go { flex: none; font: 600 12px var(--mono); padding: 4px 12px; border-radius: 5px; border: 1px solid var(--gold); background: none; color: var(--gold); cursor: pointer; }
+.audiowarn .aw-go:hover { background: var(--gold); color: #14161b; }

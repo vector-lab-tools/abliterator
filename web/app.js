@@ -2647,6 +2647,28 @@ $("#pw-ins").addEventListener("click", () => {
 });
 $("#inslabel").textContent = ROWLABEL;
 // the folded Sources strip's meter: what the row adds, -60 to -6 dBFS RMS up its height, falling back slowly
+// The sound card: say which output a take plays on, and if the card stops asking for sound mid-take (the output changed
+// or was unplugged), say so and offer Reconnect, which opens it again on the output the system has now.
+const AUD = { was: false, busy: false };
+function paintAudio(s) {
+  const a = s.audio, box = $("#audiowarn");
+  if (s.playing && !AUD.was && a?.device) info(`Playing on ${a.device}${a.changed ? ": the output has changed since the last ▶" : ""}`, "", 4000);
+  AUD.was = !!s.playing;
+  const stalled = !!(s.playing && a?.stalled);
+  if (box.hidden === !stalled) return;
+  box.hidden = !stalled;
+  if (stalled) box.querySelector(".aw-t").textContent = `The sound has stopped reaching ${a.device || "the sound card"}: the output may have changed or been unplugged. Plug it back in, or choose an output in System Settings, Sound, then reconnect.`;
+}
+$("#audiowarn .aw-go").addEventListener("click", async () => {
+  if (AUD.busy) return;
+  AUD.busy = true; info("Reconnecting to the sound card…", "", 3000);
+  try {
+    const r = await api("/api/audio/reconnect", {});
+    $("#audiowarn").hidden = true;
+    info(r.playing ? `Reconnected: playing on ${r.device}` : "Not playing: press ▶ to play on the current output", "", 4000);
+  } catch (e) { fail(e); }
+  AUD.busy = false;
+});
 // Sources and Effects each fold to a narrow strip with a meter of what the row changes (-60 to -6 dBFS RMS, falling back slowly)
 const ROWM = { ins: 0, fx: 0 };
 function paintInsMeter(s) {
@@ -2762,7 +2784,7 @@ async function poll() {
       if (SPC.scope !== "spec") { newScope(s.scope, s.scope_lr); if (!s.playing) drawScope(s.scope, s.scope_lr); }
       drawField(s.field);
       OM.set(s);
-      drawDoseHist(s); ST.set(s); DYN.set(s); paintFxLeds(s); paintInsMeter(s); paintSpeedModes();
+      drawDoseHist(s); ST.set(s); DYN.set(s); paintFxLeds(s); paintInsMeter(s); paintSpeedModes(); paintAudio(s);
   });
   part("unit displays", () => paintActivity(s));
   part("Signal path", () => drawFlow(s));

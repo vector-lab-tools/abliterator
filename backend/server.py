@@ -296,6 +296,18 @@ async def play(request: Request):
     return status()
 
 
+@app.post("/api/audio/reconnect")
+def audio_reconnect():
+    """Opens the sound card again on the output the system has now, without stopping the model."""
+    eng = active()
+    if not hasattr(eng, "reconnect"):
+        return err("This engine reconnects when ▶ is pressed again.")
+    try:
+        return eng.reconnect()
+    except Exception as e:
+        return err(f"{e}", 500)
+
+
 @app.post("/api/stop")
 def stop():
     try:

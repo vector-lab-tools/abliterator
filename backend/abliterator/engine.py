@@ -94,7 +94,6 @@ class Engine:
             self.spectro.reset()
 
     def play(self, preset: Dict[str, Any], seed: int, cfg: Optional[float] = None):
-        import sounddevice as sd
         from .musicgen import Stepper
         with self._lock:
             if self.playing:
@@ -111,8 +110,9 @@ class Engine:
             self.playing = True
             self.gen_thread = threading.Thread(target=self._generate, daemon=True)
             self.gen_thread.start()
-            self.stream = sd.OutputStream(samplerate=SR, channels=1, blocksize=self.block, latency="low",
-                                          callback=self._callback)
+            from .audio_out import open_output            # on the output the system has now, whatever it had at start
+            self.stream = open_output(samplerate=SR, channels=1, blocksize=self.block, latency="low",
+                                      callback=self._callback)
             self.stream.start()
             self.t_play = time.time()
 

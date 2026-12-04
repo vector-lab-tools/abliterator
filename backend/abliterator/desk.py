@@ -278,14 +278,14 @@ class Desk:
             self.underruns += 1
 
     def _open(self):
-        import sounddevice as sd
         with self.lock:
             if self.playing:
                 return
             for t in self.tracks:
                 t.chain = fx.Chain()
             self.spectro.reset()
-            self.stream = sd.OutputStream(samplerate=SR, channels=2, blocksize=BLOCK, latency="low", callback=self._callback)
+            from .audio_out import open_output            # on the output the system has now, whatever it had at start
+            self.stream = open_output(samplerate=SR, channels=2, blocksize=BLOCK, latency="low", callback=self._callback)
             self.playing = True
             self.stream.start()
 

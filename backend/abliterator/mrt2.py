@@ -99,6 +99,10 @@ class MRT2Engine:
     def play(self, preset: Dict[str, Any], seed: int, sampling: Optional[Dict[str, Any]] = None):
         return self.call("play", timeout=10, preset=preset, seed=seed, sampling=sampling)
 
+    def reconnect(self) -> Dict[str, Any]:
+        """The sound card opened again on the output the system has now, while it plays."""
+        return self.call("reconnect", timeout=10)
+
     def stop(self) -> Optional[str]:
         return self.call("stop", timeout=20).get("saved")
 

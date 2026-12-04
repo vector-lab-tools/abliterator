@@ -741,7 +741,6 @@ class Proc:
         self.field_sums: "collections.deque" = collections.deque(maxlen=24)
 
     def play(self, preset: Dict[str, Any], seed: int, sampling: Optional[Dict[str, Any]] = None):
-        import sounddevice as sd
         if self.playing:
             self.stop()
         self._reset()
@@ -773,10 +772,45 @@ class Proc:
         # 40 ms queued at the card, not "low" (about 12 ms): while a model step runs, the callback can take longer than
         # its block (Smear's FFT, waiting for the interpreter), and CoreAudio plays silence for the shortfall without
         # reporting an underflow. 40 ms covers the longest gaps between callbacks measured under load (27 ms).
-        self.stream = sd.OutputStream(samplerate=SR, channels=CHANNELS, blocksize=self.block, latency=DEVICE_S,
-                                      callback=self._callback)
+        self._open_stream()
         self.playing = True
         self.stream.start()
+
+    def _open_stream(self):
+        """The sound card on the output the system has now (audio_out), noting its name and whether it differs from the
+        last one opened, for the page to say."""
+        from abliterator.audio_out import device_name, open_output   # run as a script: by the package's name
+        self.stream = open_output(samplerate=SR, channels=CHANNELS, blocksize=self.block, latency=DEVICE_S,
+                                  callback=self._callback)
+        name = device_name(self.stream)
+        self.out_changed = bool(getattr(self, "out_device", None)) and name != self.out_device
+        self.out_device = name
+        self.cb_last = time.perf_counter()
+
+    def reconnect(self) -> Dict[str, Any]:
+        """The sound card closed and opened again on the output the system has now, while the model keeps writing: for
+        when the output changed or was unplugged during a take."""
+        if not self.playing:
+            return {"device": getattr(self, "out_device", None), "playing": False}
+        old = self.stream
+        try:
+            old.abort()
+        except Exception:
+            pass
+        try:
+            old.close()
+        except Exception:
+            pass
+        self._open_stream()
+        self.stream.start()
+        return {"device": self.out_device, "changed": self.out_changed, "playing": True}
+
+    def audio(self) -> Dict[str, Any]:
+        """The output it plays on, whether that changed at the last ▶, and whether the card has stopped asking for sound
+        (no callback for half a second while it plays: the output changed or was unplugged)."""
+        quiet = time.perf_counter() - getattr(self, "cb_last", time.perf_counter())
+        return {"device": getattr(self, "out_device", None), "changed": bool(getattr(self, "out_changed", False)),
+                "stalled": bool(self.playing and quiet > 0.5)}
 
     def stop(self) -> Optional[str]:
         if not self.playing:
@@ -912,6 +946,7 @@ class Proc:
         the cover cannot catch), how long each callback takes, and any large jump in the sound at a
         block's edge, with what the block was, are kept for status's `clicks`."""
         t0 = time.perf_counter()
+        self.cb_last = t0                                # the card is asking for sound: see audio()
         ent = (t0, (t.outputBufferDacTime - t.currentTime) * 1000, self.phase, self.in_status, self.gc_on, bool(status.output_underflow))
         if status.output_underflow:
             self.xruns += 1
@@ -1118,7 +1153,7 @@ class Proc:
              "diag": {"status_ms_p50": round(float(np.median(self.status_ms)), 1) if self.status_ms else None, "status_ms_max": round(max(self.status_ms), 1) if self.status_ms else None,
                       "slow_steps": list(self.slow)[-12:], "gc": list(self.gcs)[-20:]},
              "mlp_width": int(self.components[(0, "mlp")].weight.shape[1]) if getattr(self, "components", None) else None,
-             "freezing": self.freezing, "frames_recorded": len(self.recorded), "samples_heard": self.heard_n, "cpu_s": time.process_time()}   # this process's CPU seconds, all threads
+             "audio": self.audio(), "freezing": self.freezing, "frames_recorded": len(self.recorded), "samples_heard": self.heard_n, "cpu_s": time.process_time()}   # this process's CPU seconds, all threads
         if self.playing:
             sm = np.array(self.step_ms) if self.step_ms else np.zeros(1)
             now = self.stream.time
@@ -1436,6 +1471,8 @@ def reader(p: Proc):
                 p.tasks.put((lambda m=m: (p.play(m["preset"], m.get("seed", 0), m.get("sampling")), p.status())[1], rid))
             elif cmd == "stop":
                 p.tasks.put((lambda: {"saved": p.stop()}, rid))
+            elif cmd == "reconnect":                      # the sound card opened again on the current output
+                p.tasks.put((lambda: p.reconnect(), rid))
             elif cmd == "embed":                         # on the main thread, between steps (MLX)
                 def emb(m=m):
                     t0 = time.perf_counter()

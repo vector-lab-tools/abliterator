@@ -120,7 +120,7 @@ A Python backend (FastAPI) holds the desk and talks to the engine, which runs in
 - **MusicGen small**, Meta's (weights CC-BY-NC 4.0), through Hugging Face Transformers. It is downloaded to the machine and not redistributed.
 - **Paulstretch**, by Paul Nasca, for Smear; Laroche and Dolson's phase locking for Stretch. The code is this project's.
 - **Signalsmith Audio**'s "Let's write a reverb", for the design of the reverb. The code is this project's.
-- **Arturia's MiniFreak**, whose knobs keep to musical regions, for the idea behind the calibrated curves; **Ableton Live**, for Session and the layout. Abliterator is not affiliated with either company.
+- Inspiration for Abliterator comes from **Arturia's MiniFreak** and **Ableton Live**. Abliterator is not affiliated with either company.
 
 ## Licence
 

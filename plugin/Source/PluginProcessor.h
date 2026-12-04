@@ -47,10 +47,15 @@ public:
     const juce::String getProgramName (int) override { return {}; }
     void changeProgramName (int, const juce::String&) override {}
 
-    void getStateInformation (juce::MemoryBlock&) override {}
-    void setStateInformation (const void*, int) override {}
+    // The state is the window's size only: the sound's settings live in the engine and its page.
+    void getStateInformation (juce::MemoryBlock&) override;
+    void setStateInformation (const void*, int) override;
 
     Ring& getRing() noexcept { return ring; }
+
+    // The editor's size, kept between openings of the window and with the plugin's state.
+    // Read and written on the message thread only.
+    int editorWidth = 1280, editorHeight = 820;
 
 private:
     // Output frames handled per pass through the resampler. Host blocks longer than this are

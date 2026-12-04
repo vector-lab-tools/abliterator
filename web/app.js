@@ -16,6 +16,13 @@ const STILL = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 
+// Plugin mode (?plugin=1): the page in the Abliterator plugin's window in a host such as Live. The host arranges, mixes,
+// records and watches the CPU, and the sound goes out through the plugin, so the page leaves out the Session and Listen
+// views, the stores of takes, clips and exports, and the sound card's readouts. The class on <html> keys the CSS.
+const PLUGIN = new URLSearchParams(location.search).get("plugin") === "1";
+if (PLUGIN) document.documentElement.classList.add("plugin");
+const OUTNAME = PLUGIN ? "the plugin" : "the sound card";   // where the sound goes, in help text
+
 async function api(path, body) {
   const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Abliterator": "1" }, body: JSON.stringify(body) };
   const r = await fetch(path, opt);
@@ -530,17 +537,18 @@ function assign(src) {
 
 // ------------------------------------------------------------- the views
 let view = "make";
-try { view = localStorage.getItem("aa-view") || "make"; } catch (e) { /* private window */ }
+if (!PLUGIN) try { view = localStorage.getItem("aa-view") || "make"; } catch (e) { /* private window */ }   // the plugin always opens on Synth
 function setView(v) {
+  if (PLUGIN) v = "make";                                // the plugin has Synth only: Session, Listen and Tune are the app's
   view = v;
   $("#vw-make").setAttribute("aria-pressed", v === "make"); $("#vw-ses").setAttribute("aria-pressed", v === "session"); $("#vw-tune").setAttribute("aria-pressed", v === "tune"); $("#vw-listen").setAttribute("aria-pressed", v === "listen");
   $("#v-make").hidden = v !== "make"; $("#v-session").hidden = v !== "session"; $("#v-tune").hidden = v !== "tune"; $("#v-listen").hidden = v !== "listen";
   if (v === "tune") loadTune();
   $("#dock").hidden = v !== "session"; $("#dock-ses").hidden = v !== "session";
   $("#snapbtn").hidden = v !== "make";
-  $("#play").title = v === "make" ? "Play the model" : "Start every track";
-  $("#stop").title = v === "make" ? "Stop the model (the session is saved)" : "Stop every track";
-  try { localStorage.setItem("aa-view", v); } catch (e) { /* private window */ }
+  $("#play").title = v === "make" || PLUGIN ? "Play the model" : "Start every track";
+  $("#stop").title = PLUGIN ? "Stop the model" : v === "make" ? "Stop the model (the session is saved)" : "Stop every track";
+  if (!PLUGIN) try { localStorage.setItem("aa-view", v); } catch (e) { /* private window */ }
   if (MOD.assign && v !== "make") assign(null);
   transport();
 }
@@ -773,7 +781,7 @@ const outToggles = [toggle("Bypass", () => !S.master.on, (v) => sendMaster({ on:
 outToggles[3].title = "De-click: redraws the few-sample bursts a unit can make the model write (Quantise at low bits makes them), across 1.3 ms of look-ahead; drum attacks are left as they are";
 outToggles[0].title = "Bypass: the model straight to Volume, skipping auto level, the Sources, the effects, Dynamics, Width/Spread, the low-pass and the limiter";
 outToggles[1].title = "Auto level: holds the loudness steady (−20 dBFS) while the controls move, so a move is heard as a change of sound more than of level. Saved clips keep it.";
-const leadKnob = knob({ label: "Buffer", min: 1, max: 12, int: true, reset: 2, get: () => +(S.status.lead || 2), put: (v) => { S.status.lead = v; api("/api/lead", { lead: v }).catch(fail); }, fmt: (v) => `${(v + (S.status.lead_boost || 0)) * S.frameMs} ms`, tip: "frames made ahead of the sound card: shorter answers sooner and risks dropouts. Shown in gold when the engine has added frames by itself after a step ran long (given back one at a time after a quiet minute); the readout is then the total" });
+const leadKnob = knob({ label: "Buffer", min: 1, max: 12, int: true, reset: 2, get: () => +(S.status.lead || 2), put: (v) => { S.status.lead = v; api("/api/lead", { lead: v }).catch(fail); }, fmt: (v) => `${(v + (S.status.lead_boost || 0)) * S.frameMs} ms`, tip: `frames made ahead of ${OUTNAME}: shorter answers sooner and risks dropouts. Shown in gold when the engine has added frames by itself after a step ran long (given back one at a time after a quiet minute); the readout is then the total` });
 outKnobs.forEach((k) => $("#outknobs").appendChild(k));
 const widenKnobs = [
   knob({ label: "Width", min: 0, max: 2, step: 0.01, reset: 1, get: () => +(S.master.width ?? 1), put: (v) => sendMaster({ width: v }), fmt: (v) => `${Math.round(v * 100)}%`, mod: "width",
@@ -1395,7 +1403,7 @@ async function playModel() {
 $("#play").addEventListener("click", () => (view !== "session" ? playModel() : deskCall("/api/desk/play")));
 // Space plays or stops, except while typing in a field or a menu
 document.addEventListener("keydown", (e) => {
-  if (e.key !== " " || e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (PLUGIN || e.key !== " " || e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;   // in Live, Space is Live's transport
   const t = e.target;
   if (t.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true'], .addmenu")) return;
   e.preventDefault();
@@ -2142,7 +2150,7 @@ function fxHelp(type, opener) {
     ${H.how ? `<h4>How it works</h4><p class="uh-help">${esc(H.how)}</p>` : ""}
     <h4>Parameters</h4>
     <table class="uh-params"><thead><tr><th>Parameter</th><th>Range</th><th>What it does</th></tr></thead><tbody>${rows}</tbody></table>
-    ${src ? `<p class="uh-help">Every source here is written for this instrument in numpy and scipy and gives the same output whatever block size the sound card asks for, so a saved clip renders as it was heard. Its light switches it on or off with a crossfade, its name drags it to another place in the row, and its knobs take modulation.</p>` : `<p class="uh-help">Every effect here is written for this instrument in numpy and scipy, and gives the same output whatever block size the sound card asks for, so a saved clip renders as it was heard. Switching it on or off crossfades it; the light on its card bypasses it, and its name drags it to another place. The ▾ menu by its name lists its presets and your own (Save preset… keeps the card's settings, × deletes one) and removes it; a card clicked is selected, and Delete or Backspace removes it too. Each knob takes modulation.</p>`}
+    ${src ? `<p class="uh-help">Every source here is written for this instrument in numpy and scipy and gives the same output whatever block size ${OUTNAME} asks for, so a saved clip renders as it was heard. Its light switches it on or off with a crossfade, its name drags it to another place in the row, and its knobs take modulation.</p>` : `<p class="uh-help">Every effect here is written for this instrument in numpy and scipy, and gives the same output whatever block size ${OUTNAME} asks for, so a saved clip renders as it was heard. Switching it on or off crossfades it; the light on its card bypasses it, and its name drags it to another place. The ▾ menu by its name lists its presets and your own (Save preset… keeps the card's settings, × deletes one) and removes it; a card clicked is selected, and Delete or Backspace removes it too. Each knob takes modulation.</p>`}
     <p class="uh-links"><a href="${SITE}${src ? "sources" : "effects"}.html#${H.at || "each"}" target="_blank" rel="noopener">More on the ${src ? "Sources" : "Effects"} page ↗</a></p>`;
   box.hidden = false;
   box._opener = opener;
@@ -2662,9 +2670,17 @@ $("#inslabel").textContent = ROWLABEL;
 // the folded Sources strip's meter: what the row adds, -60 to -6 dBFS RMS up its height, falling back slowly
 // The sound card: say which output a take plays on, and if the card stops asking for sound mid-take (the output changed
 // or was unplugged), say so and offer Reconnect, which opens it again on the output the system has now.
+// In plugin mode the output is the plugin: a stall means the host has stopped reading, and there is no Reconnect.
 const AUD = { was: false, busy: false };
 function paintAudio(s) {
   const a = s.audio, box = $("#audiowarn");
+  if (PLUGIN) {
+    const stalled = !!(s.playing && a?.stalled);
+    if (box.hidden === !stalled) return;
+    box.hidden = !stalled;
+    if (stalled) box.querySelector(".aw-t").textContent = "The plugin has stopped reading the sound. Check that the Abliterator track in Live is on and its device is active.";
+    return;
+  }
   if (s.playing && !AUD.was && a?.device) info(`Playing on ${a.device}${a.changed ? ": the output has changed since the last ▶" : ""}`, "", 4000);
   AUD.was = !!s.playing;
   const stalled = !!(s.playing && a?.stalled);
@@ -2821,7 +2837,7 @@ function drawSounds() {
   const list = SND.list.filter((s) => !q || `${s.name} ${s.preset} ${s.strips.join(" ")}`.toLowerCase().includes(q));
   $("#nsounds").textContent = SND.list.length ? SND.list.length : "";
   const box = $("#sounds");
-  box.innerHTML = list.length ? "" : `<div class="br-none">${SND.list.length ? "No clip matches." : "None yet. Record with ◉, or save the last seconds."}</div>`;
+  box.innerHTML = list.length ? "" : `<div class="br-none">${SND.list.length ? "No clip matches." : (PLUGIN ? "None yet. Clips are recorded on the Abliterator page outside Live." : "None yet. Record with ◉, or save the last seconds.")}</div>`;
   for (const s of list) {
     const strips = s.strips.length ? ` · ${s.strips.length} strip${s.strips.length > 1 ? "s" : ""}` : "";
     const el = h(`<div class="snd ${s.id === SND.fresh ? "fresh" : ""}" draggable="true" data-id="${esc(s.id)}" title="${esc(s.name)}\n${esc(s.preset || "")} · seed ${s.seed} · ${fmtDur(s.seconds)}${s.frozen ? " · frozen" : ""}${s.strips.length ? "\n" + esc(s.strips.join("\n")) : ""}\nDouble-click for its figures and exports; drag onto a track in the Session.">
@@ -2836,7 +2852,7 @@ function drawSounds() {
       try { SND.list = (await api(`/api/sounds/${s.id}`, { name: n })).sounds; drawSounds(); refreshDesk(); } catch (e) { fail(e); }
     });
     el.querySelector('[data-a="del"]').addEventListener("click", async () => {
-      if (!confirm(`Delete “${s.name}”? It is taken off every track and moved to data/snapshots/trash/.`)) return;
+      if (!confirm(PLUGIN ? `Delete “${s.name}”? It is moved to data/snapshots/trash/.` : `Delete “${s.name}”? It is taken off every track and moved to data/snapshots/trash/.`)) return;
       try { const r = await api(`/api/sounds/${s.id}/delete`, {}); SND.list = r.sounds; D.state = r.desk; drawSounds(); showDesk(); } catch (e) { fail(e); }
     });
     box.appendChild(el);
@@ -3086,12 +3102,14 @@ async function pollSounds() {
   setTimeout(pollSounds, 2000);
 }
 async function listSessions() {
+  if (PLUGIN) return;
   try {
     const j = await api("/api/sessions");
     $("#sessions").innerHTML = j.sessions.slice(0, 12).map((n) => `<div class="br-item"><a href="/api/sessions/${esc(n)}.wav" download title="The model's output">${esc(n)}</a><a class="minor" href="/api/sessions/${esc(n)}.post.wav" download title="After the master">post</a></div>`).join("") || `<div class="br-none">None yet. Stop saves the session.</div>`;
   } catch (e) { /* not yet */ }
 }
 async function listExports() {
+  if (PLUGIN) return;
   try {
     const j = await api("/api/exports");
     $("#exports").innerHTML = j.exports.slice(0, 16).map((n) => `<div class="br-item"><a href="/api/exports/${esc(n)}.wav" download>${esc(n)}</a><a class="minor" href="/api/exports/${esc(n)}.json" download>recipe</a></div>`).join("") || `<div class="br-none">None yet.</div>`;
@@ -3215,7 +3233,7 @@ function buildMix() {
 }
 function showDesk() {
   const st = D.state;
-  if (!st) return;
+  if (!st || PLUGIN) return;
   if (!D.mixBuilt) buildMix();
   const key = JSON.stringify(st.tracks.map((t) => [t.name, t.clips, t.current, t.live, t.loop]));
   if (key !== D.sessKey) { D.sessKey = key; drawSession(); }
@@ -3227,7 +3245,7 @@ function showDesk() {
   const live = st.tracks.filter((t) => t.live).length;
   if (view === "session" || live) $("#infostatus").textContent = `tracks: ${live} playing` + (st.latency_ms ? ` · ${st.latency_ms} ms out` : "");
 }
-async function refreshDesk() { try { D.state = await api("/api/desk"); showDesk(); } catch (e) { /* reported by the status poll */ } }
+async function refreshDesk() { if (PLUGIN) return; try { D.state = await api("/api/desk"); showDesk(); } catch (e) { /* reported by the status poll */ } }
 async function pollDesk() {
   try {
     const st = await api("/api/desk");
@@ -3317,7 +3335,8 @@ setView(view);
 drawTiles(); drawEditor();
 loadPresets().catch(() => {});
 loadMine();
-poll(); pollDesk(); pollSounds(); listExports();
+poll(); pollSounds();
+if (!PLUGIN) { pollDesk(); listExports(); }
 requestAnimationFrame(animate);
 
 
@@ -3357,6 +3376,7 @@ async function drawStorage(box) {
   }));
 }
 function drawSettings() {
+  if (PLUGIN && SET.tab === "storage") SET.tab = "model";   // no Storage tab in plugin mode
   document.querySelectorAll("#setpanel .settabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.t === SET.tab));
   const box = $("#setbody"), d = SET.data;
   if (SET.tab === "display") {
@@ -3398,7 +3418,7 @@ function drawSettings() {
     ["Transformer layers", mi.n_layers], ["Steer layer", mi.steer_layer], ["Loaded in", m.load_s && `${m.load_s} s`], ["Presets", d.presets]]);
   h += `<h4>Timing</h4>` + kv([["Buffer", t.lead_frames && `${t.lead_frames} frames (${t.lead_frames * t.frame_ms} ms)`], ["Declared latency", t.latency && `${Math.round(t.latency.declared_first_ms)} ms from a move to the sound`],
     ["Measured latency", t.latency && t.latency.measured_median_ms != null ? `${Math.round(t.latency.measured_median_ms)} ms (median of the last ${t.latency.measured_ms.length})` : "play and move a knob to measure"],
-    ["Step time", t.step_ms_p50 != null ? `${t.step_ms_p50} ms median, ${t.step_ms_p95} ms at the 95th percentile, budget ${t.frame_ms} ms` : "while playing"], ["Dropouts", t.underruns], ["Sound card block", t.block && `${t.block} samples`]]);
+    ["Step time", t.step_ms_p50 != null ? `${t.step_ms_p50} ms median, ${t.step_ms_p95} ms at the 95th percentile, budget ${t.frame_ms} ms` : "while playing"], ["Dropouts", t.underruns], [PLUGIN ? "Output block" : "Sound card block", t.block && `${t.block} samples`]]);
   if (m.directions && m.directions.length) h += `<h4>Directions</h4><table><tr><th>Name</th><th>Pairs</th><th>Separation at layer ${mi.steer_layer}</th><th>Best layer</th><th>Made</th></tr>${m.directions.map((x) => `<tr><td>${esc(x.name)}</td><td>${x.pairs}</td><td>${x.separation_at_steer ?? "–"}</td><td>${x.best_layer ?? "–"}</td><td>${esc(x.made || "")}</td></tr>`).join("")}</table>`;
   if (st) h += `<h4>Stream statistics</h4>` + kv([["Measured", esc(st.made)], ["Reference prompts", st.prompts], ["Samples", `${st.samples} frames (${st.frames} a prompt, the first ${st.skip} skipped)`], ["Stream", `${st.layers} layers × ${st.width} numbers`]]) + `<p style="margin:6px 0 0;color:#8f95a1">The stream's typical size, layer by layer:</p>` + sparkline(st.norm_by_layer);
   if (cal) h += `<h4>Calibration</h4>` + kv([["Measured", esc(cal.made)], ["Renders", cal.renders], ["Controls", cal.controls], ["Presets", esc((cal.presets || []).join(", "))]]);
@@ -3492,6 +3512,7 @@ const OM = (() => {
       $("#om-rms").textContent = on ? fmt(r) : "–";
       const c = on && s.field ? s.field.corr : null;
       $("#om-cor").textContent = c == null ? "–" : (c >= 0 ? "+" : "") + c.toFixed(2); $("#om-cor").className = c != null && c < 0 ? "bad" : "";
+      if (PLUGIN) return;                               // no CPU or GPU load readouts in plugin mode
       // the larger of the 10-second 95th percentile and the slowest step of the last two seconds: a few long steps are what drop out
       const load = on && s.step_ms_p95 != null ? Math.round((Math.max(s.step_ms_p95, s.step_ms_peak || 0) / (S.frameMs || 40)) * 100) : null;
       const cpu = s.cpu_pct;

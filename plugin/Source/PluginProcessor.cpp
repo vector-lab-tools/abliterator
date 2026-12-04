@@ -206,6 +206,27 @@ void AbliteratorProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
 }
 
 //==============================================================================
+void AbliteratorProcessor::getStateInformation (juce::MemoryBlock& dest)
+{
+    juce::ValueTree state ("Abliterator");
+    state.setProperty ("editorWidth", editorWidth, nullptr);
+    state.setProperty ("editorHeight", editorHeight, nullptr);
+    juce::MemoryOutputStream out (dest, false);
+    state.writeToStream (out);
+}
+
+void AbliteratorProcessor::setStateInformation (const void* data, int size)
+{
+    const auto state = juce::ValueTree::readFromData (data, (size_t) size);
+
+    if (state.hasType ("Abliterator"))
+    {
+        editorWidth = juce::jlimit (900, 4000, (int) state.getProperty ("editorWidth", editorWidth));
+        editorHeight = juce::jlimit (560, 3000, (int) state.getProperty ("editorHeight", editorHeight));
+    }
+}
+
+//==============================================================================
 juce::AudioProcessorEditor* AbliteratorProcessor::createEditor()
 {
     return new AbliteratorEditor (*this);

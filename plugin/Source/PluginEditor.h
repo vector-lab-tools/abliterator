@@ -2,12 +2,15 @@
 // Copyright (C) 2026 David M. Berry
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// A small status panel: the engine's state, the ring fill, underruns and the host rate,
-// a warning when the engine falls behind, and a button that opens the Abliterator page.
+// The plugin's window: the Abliterator page in plugin mode (http://127.0.0.1:8775/?plugin=1) in a
+// web view, under a strip that shows the engine's state, the ring fill and the underruns. While the
+// engine is not running the web view is hidden and the window says so, with a button that opens
+// the Abliterator app. The window can be resized; its size is kept with the plugin's state.
 
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_gui_extra/juce_gui_extra.h>
 
 namespace abliterator
 {
@@ -25,15 +28,32 @@ public:
     void resized() override;
 
 private:
+    // The web view, told when a load fails so the editor can show its own message and try again.
+    struct Page : juce::WebBrowserComponent
+    {
+        Page();
+        bool pageLoadHadNetworkError (const juce::String&) override;
+        bool failed = false;
+    };
+
     void timerCallback() override;
+    void loadPage();
+    void showPage (bool show);
 
     AbliteratorProcessor& owner;
 
-    juce::Label title;
     juce::Label statusLine;
     juce::Label detailLine;
     juce::Label warningLine;
+    juce::TextButton reloadButton { "Reload" };
+
+    juce::Label messageLine;
     juce::TextButton openButton { "Open Abliterator" };
+
+    std::unique_ptr<Page> page;
+    bool pageShown = false;
+    bool wasRunning = false;
+    int retryTicks = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AbliteratorEditor)
 };

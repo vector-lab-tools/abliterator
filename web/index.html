@@ -7,6 +7,7 @@
 <title>Abliterator</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
+<script>if (new URLSearchParams(location.search).get("plugin") === "1") document.documentElement.classList.add("plugin");</script>   <!-- plugin mode before the first paint, so hidden parts never show -->
 </head>
 <body>
 <header class="bar">
@@ -55,8 +56,8 @@
       </div>
       <div class="br-body">
         <details open><summary>Clips<span class="n" id="nsounds"></span></summary><div id="sounds"></div></details>
-        <details><summary>Sessions</summary><div id="sessions"></div></details>
-        <details><summary>Exports</summary><div id="exports"></div></details>
+        <details class="br-store"><summary>Sessions</summary><div id="sessions"></div></details>
+        <details class="br-store"><summary>Exports</summary><div id="exports"></div></details>
       </div>
       <button class="br-rail" id="brrail" title="Show the browser" aria-label="Show the browser">▸</button>
     </aside>

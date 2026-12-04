@@ -80,6 +80,20 @@ PROBE_N = 32                              # each strip reports this many of the 
 BOOST_MAX = 4                 # the automatic buffer: at most this many frames above the knob's
 BOOST_HOLD_S = 60.0           # and each kept this long after the last sign of trouble
 SCOPE_S = 3.2                 # the scope's history of the sound as played, in seconds
+# A plugin take (one playing on the plugin's ring, decided at ▶) saves nothing at ■ and keeps only the last
+# PLUGIN_KEEP_S of `recorded` (the model's frames) and of `heard` (the output section's sound), so a take that runs
+# all day in a host stays small. During a take these are read by:
+#   scope()       the last 3 s of `recorded` (75 frames), and only before the first block is played; after that it
+#                 reads scope_hist, which keeps SCOPE_S on its own
+#   status()      frames_recorded and samples_heard, counts of the whole take (rec_n, heard_n), not lengths
+#   heard_from    the snapshot and the session save only, and a plugin take has neither (Snap refuses, ■ saves nothing)
+# The meters, the spectrogram, the goniometer and modulation keep their own histories and do not read these.
+# PLUGIN_KEEP_S covers the scope's 3 s with room to spare. Each list is cut back to PLUGIN_KEEP_S when it reaches
+# twice that, so a cut happens once every PLUGIN_KEEP_S and costs nothing per frame. heard_drop counts the samples
+# cut from the front of `heard`, so heard_from still takes absolute sample offsets from the take's start.
+PLUGIN_KEEP_S = 8.0
+PLUGIN_KEEP_FRAMES = int(PLUGIN_KEEP_S * 1000 / FRAME_MS)
+PLUGIN_KEEP_SAMPLES = int(PLUGIN_KEEP_S * SR)
 
 
 def heard_speed(master: Dict[str, Any]):
@@ -340,6 +354,7 @@ class Proc:
         self.freezing = None
         self.stream = None
         self.pring = None                                 # the plugin's ring (plugin_ring.Ring), opened by main()
+        self.plugin_take = False                          # the last take started on the plugin's ring (set at ▶, kept until the next)
         self.spectro = Spectro(SR)
         self.meters = scp.Scope(self._scope_layer)        # the scopes on the model path: meters, recorded nowhere
         self._reset()
@@ -733,9 +748,11 @@ class Proc:
         self.pending: List[Dict[str, Any]] = []
         self.measured: "collections.deque" = collections.deque(maxlen=20)
         self.moves: List[Dict[str, Any]] = []
-        self.recorded: List[np.ndarray] = []
+        self.recorded: List[np.ndarray] = []              # the model's frames: the whole take, or a plugin take's last PLUGIN_KEEP_S
+        self.rec_n = 0                                    # frames recorded in the take
         self.heard: List[Tuple[np.ndarray, float]] = []   # the output section's sound as it went to the card, each block with its volume
-        self.heard_n = 0                                  # samples in heard
+        self.heard_n = 0                                  # samples heard in the take
+        self.heard_drop = 0                               # samples cut from the front of heard (a plugin take)
         self.scope_hist: collections.deque = collections.deque()   # the scope's last SCOPE_S seconds as played: after Speed, before the output section
         self.scope_n = 0                                             # samples in scope_hist
         self.field_blocks: "collections.deque" = collections.deque(maxlen=2)
@@ -773,7 +790,7 @@ class Proc:
         # 40 ms queued at the card, not "low" (about 12 ms): while a model step runs, the callback can take longer than
         # its block (Smear's FFT, waiting for the interpreter), and CoreAudio plays silence for the shortfall without
         # reporting an underflow. 40 ms covers the longest gaps between callbacks measured under load (27 ms).
-        self._open_output()
+        self.plugin_take = self._open_output() == "ring"   # the take's kind, kept through a reconnect
         self.playing = True
         self.stream.start()
 
@@ -788,12 +805,13 @@ class Proc:
         self.out_device = name
         self.cb_last = time.perf_counter()
 
-    def _open_output(self):
-        """The plugin's ring when the plugin is alive (plugin/RING.md), else the sound card."""
+    def _open_output(self) -> str:
+        """The plugin's ring when the plugin is alive (plugin/RING.md), else the sound card; returns "ring" or "card"."""
         if self.pring is not None and self.pring.plugin_alive():
             self._open_ring()
-        else:
-            self._open_stream()
+            return "ring"
+        self._open_stream()
+        return "card"
 
     def _open_ring(self):
         """A writer on the plugin's ring in the sound card's place: a thread that calls the same callback in blocks
@@ -832,7 +850,8 @@ class Proc:
 
     def reconnect(self) -> Dict[str, Any]:
         """The sound card closed and opened again on the output the system has now, while the model keeps writing: for
-        when the output changed or was unplugged during a take."""
+        when the output changed or was unplugged during a take. The take keeps the kind it started with (plugin_take),
+        whichever output it reopens on."""
         if not self.playing:
             return {"device": getattr(self, "out_device", None), "playing": False}
         old = self.stream
@@ -857,12 +876,16 @@ class Proc:
                 "stalled": bool(self.playing and quiet > 0.5)}
 
     def stop(self) -> Optional[str]:
+        """The take ended; a sound-card take is saved as a session and its name returned. A plugin take has no session
+        and returns None, as an empty take does."""
         if not self.playing:
             return None
         self.playing = False
         self.boost = 0                                   # the automatic buffer's frames end with the take
         self.stream.stop()
         self.stream.close()
+        if self.plugin_take:
+            return None
         return self._save()
 
     def run(self):
@@ -980,10 +1003,31 @@ class Proc:
             self.slow.append({"frame": self.gen, "total": round((td - ta) * 1000, 1), "prep": round((t0 - ta) * 1000, 1),
                               "step": round(self.step_ms[-1], 1), "after": round((td - tc) * 1000 + (tc - t0) * 1000 - self.step_ms[-1], 1),
                               "status_overlap": st_seen, "ahead_ms": round((len(self.ring) * HOP + len(self.buf)) / SR * 1000)})
-        self.recorded.append(a)
+        self._keep_frame(a)
         self.ring.append(a)
         self.gen += 1
         self._ph("idle")
+
+    def _keep_frame(self, a: np.ndarray):
+        """A frame of the model's output kept: all of them, or a plugin take's last PLUGIN_KEEP_S (cut back when twice that)."""
+        self.recorded.append(a)
+        self.rec_n += 1
+        if self.plugin_take and len(self.recorded) >= 2 * PLUGIN_KEEP_FRAMES:
+            del self.recorded[:-PLUGIN_KEEP_FRAMES]
+
+    def _keep_heard(self, y: np.ndarray, volume: float):
+        """A block of the output section's sound kept with its volume: all of them, or a plugin take's last
+        PLUGIN_KEEP_S (cut back when twice that, whole blocks from the front, counted in heard_drop)."""
+        self.heard.append((y, volume))
+        self.heard_n += len(y)
+        if self.plugin_take and self.heard_n - self.heard_drop >= 2 * PLUGIN_KEEP_SAMPLES:
+            cut = self.heard_n - self.heard_drop - PLUGIN_KEEP_SAMPLES
+            k = n = 0
+            while k < len(self.heard) and n + len(self.heard[k][0]) <= cut:
+                n += len(self.heard[k][0])
+                k += 1
+            del self.heard[:k]
+            self.heard_drop += n
 
     def _callback(self, out, frames, t, status):
         """The sound card's callback, timed: the card's own underflows (the callback came too late, which
@@ -1050,8 +1094,7 @@ class Proc:
                 self.master.update(self.master_base)
                 self.master_modded = False
             y = self.master.process(x)
-            self.heard.append((y, float(self.master.volume)))   # kept as played, so a save is only a write
-            self.heard_n += len(y)
+            self._keep_heard(y, float(self.master.volume))      # kept as played, so a save is only a write
             resumed = self.conceal.gaps > 0
             out[:] = self.conceal.good(y)
             self.spectro.feed(y)
@@ -1197,7 +1240,7 @@ class Proc:
              "diag": {"status_ms_p50": round(float(np.median(self.status_ms)), 1) if self.status_ms else None, "status_ms_max": round(max(self.status_ms), 1) if self.status_ms else None,
                       "slow_steps": list(self.slow)[-12:], "gc": list(self.gcs)[-20:]},
              "mlp_width": int(self.components[(0, "mlp")].weight.shape[1]) if getattr(self, "components", None) else None,
-             "audio": self.audio(), "freezing": self.freezing, "frames_recorded": len(self.recorded), "samples_heard": self.heard_n, "cpu_s": time.process_time()}   # this process's CPU seconds, all threads
+             "audio": self.audio(), "freezing": self.freezing, "frames_recorded": self.rec_n, "samples_heard": self.heard_n, "cpu_s": time.process_time()}   # this process's CPU seconds, all threads
         if self.playing:
             sm = np.array(self.step_ms) if self.step_ms else np.zeros(1)
             now = self.stream.time
@@ -1325,9 +1368,11 @@ class Proc:
     def heard_from(self, s0: int = 0, unity: bool = True) -> np.ndarray:
         """The output section's sound as it was played, from sample s0; with unity, divided by the volume each block
         had (the sound as the output section made it). The same samples post_of renders offline, since every stage
-        runs in fixed steps from the start of the take; a dropout's cover is not in it."""
-        parts, at = [], 0
-        for y, v in list(self.heard):
+        runs in fixed steps from the start of the take; a dropout's cover is not in it. s0 counts from the take's start:
+        a plugin take's blocks cut from the front (heard_drop) are not there to return."""
+        at, blocks = self.heard_drop, list(self.heard)
+        parts = []
+        for y, v in blocks:
             n = len(y)
             if at + n > s0:
                 part = y[max(0, s0 - at):]
@@ -1342,6 +1387,8 @@ class Proc:
         is quick, and runs beside the engine's loop, after a stop too."""
         import secrets
         import soundfile as sf
+        if self.plugin_take:
+            raise RuntimeError("Snap is not available in the plugin: a plugin take keeps no recording")
         rec = list(self.recorded)
         if not rec:
             raise RuntimeError("nothing has been played yet")

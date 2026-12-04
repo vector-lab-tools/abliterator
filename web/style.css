@@ -1240,3 +1240,19 @@ html, body { overscroll-behavior-x: none; }
 .fxpan.bands .track i.b2 { background: #e0c48f; }
 /* a narrow card's switch (Pan's Mode) without its label, so its choices fit beside the (?) */
 .fxs.narrow .fxseg > span { display: none; }
+
+/* Plugin mode (?plugin=1, the class "plugin" on <html>): the page in the plugin's window in a host. Left out: the
+   Session and Listen views and the dock, the stores of takes, clips and exports (record, Save last, the clip
+   downloads and the clip window's export, the whole clips browser, Settings' Storage tab; the clip list is still read,
+   for Loop's clip picker), and the
+   readouts of this computer's load and of the output in the top bar. The sound warning has no Reconnect. The page's own ▶ and ■ are hidden: the host's transport starts and stops
+   takes. Tune and the view switch are hidden too: the plugin shows Synth only, and the ranges set in Tune on the
+   app's page are kept by the server and apply here. */
+.plugin #vw-ses, .plugin #vw-listen, .plugin #v-session, .plugin #v-listen, .plugin #dock,
+.plugin #snapbtn, .plugin #pn-engine .engsave,
+.plugin #browser, .plugin .snd .sx a[download],
+.plugin #sndwin .sw-ex,
+.plugin #audiowarn .aw-go,
+.plugin #setpanel .settabs [data-t="storage"],
+.plugin header.bar .loads, .plugin #hdrout,
+.plugin header.bar [aria-label="Transport"], .plugin header.bar [aria-label="View"], .plugin #v-tune { display: none !important; }

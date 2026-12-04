@@ -1979,7 +1979,7 @@ function stripEl(c, k) {
       krow.appendChild(knob({ label: p.label + (p.fragile ? " ⚠" : ""), min: +p.min, max: +p.max, step: p.step || (p.kind === "int" ? 1 : (p.max - p.min) / 200), int: p.kind === "int",
         reset: +(p.default ?? p.min), get: () => +c.params[p.key], put: set, curve: p.taper ? undefined : `unit:${c.id}:${p.key}`, taper: p.taper, mod: tg || undefined,
         fmt: (v) => (p.kind === "int" ? String(Math.round(v)) : Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(2)),
-        tip: (p.tip || "") + (p.fragile ? ". ⚠ Measured: away from this setting the sound breaks on at least one preset; listen in Tune" : "") }));
+        tip: (p.tip || "") + (p.fragile ? ". ⚠ Away from this setting the sound can break; listen in Tune" : "") }));
     }
     if (p.when && !p.when.in.includes(String(c.params[p.when.key]))) {   // dimmed: acts only for some values of another setting
       const el = krow.children.length > k0 ? krow.lastElementChild : box.children.length > b0 ? box.lastElementChild : null;

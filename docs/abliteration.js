@@ -45,7 +45,7 @@
       var key = mode + ":" + s.v;
       if (shown.k !== key && box && window.Spectro) {
         shown.k = key;
-        window.Spectro.show(box, s.src, MODES[mode].title + " · " + (mode === "turn" ? s.v + "°" : fmt(s.v)), (s.rms != null ? s.rms.toFixed(1) + " dBFS" : "") + (s.broken && s.broken.length ? " · broken: " + s.broken[0] : ""));
+        window.Spectro.show(box, s.src, MODES[mode].title + " · " + (mode === "turn" ? s.v + "°" : fmt(s.v)), s.broken && s.broken.length ? "the sound breaks here" : "");
         var lineEl = box.querySelector(".sbline"); if (lineEl) lineEl.textContent = MODES[mode].line(s.v);
       }
       draw(performance.now());
@@ -76,7 +76,7 @@
       out2 += T(440, 172, "the stream is 1,024 numbers; two of its directions are drawn", "f-dim t-xs t-up");
       out2 += T(440, 190, "the sound below is a real render at this setting", "f-dim t-xs t-up");
       svg.innerHTML = out2;
-      var msg = MODES[mode].line(s.v) + (s.rms != null ? " · " + s.rms.toFixed(1) + " dBFS" : "") + (s.broken && s.broken.length ? " · the measures found it broken" : "");
+      var msg = MODES[mode].line(s.v) + (s.broken && s.broken.length ? " · the sound breaks here" : "");
       if (ro.textContent !== msg) ro.textContent = msg;
     }
     el.querySelectorAll("button[data-mode]").forEach(function (b) {
@@ -106,17 +106,14 @@
       for (var l = 1; l <= 12; l++) {
         var x = 40 + (l - 1) * 72, m = st.some(function (q) { return q.v === l; }), g = good.indexOf(l) >= 0;
         s += '<rect x="' + x + '" y="40" width="60" height="44" rx="5" class="f-panel" style="stroke:var(--fig-line)"/>';
-        s += T(x + 8, 66, "block " + l, "f-dim t-xs");
+        s += T(x + 8, 66, "layer " + l, "f-dim t-xs");
         s += C(x + 66, 120, l === pick.v ? 10 : 6, m ? (g ? "f-green" : "f-red") : "f-panel", ' style="stroke:' + (l === pick.v ? "var(--accent)" : "var(--fig-line)") + '" stroke-width="' + (l === pick.v ? 3 : 1) + '" opacity="0.9"');
       }
       s += L(30, 120, 900, 120, "s-ink", ' stroke-width="1.5" opacity="0.4"');
-      var NAMES = { "warm-drone": "Warm drone", "shimmer": "Shimmering pad", "dark-field": "Dark field", "glass": "Glass chords" };
-      var here = "Warm drone (this clip): " + pick.rms_db.toFixed(1) + " dBFS, " + (pick.broken && pick.broken.length ? pick.broken[0] : "held");
-      var there = (pick.others || []).map(function (o) { return (NAMES[o.preset] || o.preset) + ": " + (o.rms_db != null ? o.rms_db.toFixed(1) + " dBFS, " : "") + (o.broken && o.broken.length ? o.broken[0] : "held"); }).join(" · ");
-      s += T(40, 152, "Tanh Squash after block " + pick.v + " · " + (ok ? "held on both presets" : "broke on at least one preset"), ok ? "f-ink t-s" : "f-red t-s");
-      s += T(40, 172, here + (there ? " · " + there : ""), "f-dim t-xs");
+      // one plain statement: where the measurements found it broke the sound, and where it held
+      s += T(40, 156, "At layer " + pick.v + ", Tanh Squash " + (ok ? "holds the sound" : "breaks the sound"), ok ? "f-ink t-s" : "f-red t-s");
       svg.innerHTML = s;
-      if (box && window.Spectro) window.Spectro.show(box, pick.src, "Tanh Squash at layer " + pick.v, pick.rms_db.toFixed(1) + " dBFS");
+      if (box && window.Spectro) window.Spectro.show(box, pick.src, "Tanh Squash at layer " + pick.v, ok ? "" : "the sound breaks here");
     }
     show();
   })();

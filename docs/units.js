@@ -132,8 +132,8 @@ function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").repla
       s += T(ax - 40, sy - 10, "out →", "f-dim t-xs"); s += T(X0 + 430, sy + 44, "then: depth transformer → codec → 1,920 stereo samples", "f-dim t-xs");
       // the legend
       var ly = 270;
-      s += C(X0, ly, 6, "f-green", ' opacity="0.85"'); s += T(X0 + 12, ly + 4, "measured: the sound held", "f-ink t-s");
-      s += C(X0 + 230, ly, 6, "f-red", ' opacity="0.85"'); s += T(X0 + 242, ly + 4, "measured: it broke on a preset", "f-ink t-s");
+      s += C(X0, ly, 6, "f-green", ' opacity="0.85"'); s += T(X0 + 12, ly + 4, "the sound holds", "f-ink t-s");
+      s += C(X0 + 230, ly, 6, "f-red", ' opacity="0.85"'); s += T(X0 + 242, ly + 4, "the sound breaks", "f-ink t-s");
       s += C(X0 + 500, ly, 8, "f-panel", ' style="stroke:var(--accent)" stroke-width="3"'); s += T(X0 + 514, ly + 4, "default placement here", "f-ink t-s");
       if (u) {
         s += T(X0, 318, u.title + (otherName(u) ? "  (VAU: " + u.vau_title + ")" : ""), "f-ink t-l");
@@ -143,8 +143,15 @@ function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").repla
       }
       svg.innerHTML = s;
       var msg = !u ? "" : out
-        ? u.title + " acts inside the blocks; its default here is " + (def === -1 ? "every block" : "block " + (def + 1)) + ". Measured placements: " + measured.map(function (v) { return (v === -1 ? "all" : "block " + (v + 1)) + (good.indexOf(v) >= 0 ? " held" : " broke"); }).join(", ") + "."
-        : u.title + " at layer " + def + " by default. Measured at layers " + measured.join(", ") + "; it held at " + (good.length ? good.join(", ") : "none") + ".";
+        ? u.title + " acts inside the blocks, by default " + (def === -1 ? "in every block" : "in block " + (def + 1)) + "." + (function () {
+            var name = function (v) { return v === -1 ? "every block" : "block " + (v + 1); };
+            var ok = measured.filter(function (v) { return good.indexOf(v) >= 0; }).map(name), bad = measured.filter(function (v) { return good.indexOf(v) < 0; }).map(name);
+            return (ok.length ? " The sound holds in " + ok.join(", ") + "." : "") + (bad.length ? " It breaks in " + bad.join(", ") + "." : "");
+          })()
+        : u.title + " sits at layer " + def + " by default." + (function () {
+            var ok = measured.filter(function (v) { return good.indexOf(v) >= 0; }), bad = measured.filter(function (v) { return good.indexOf(v) < 0; });
+            return (ok.length ? " The sound holds at layer" + (ok.length > 1 ? "s " : " ") + ok.join(", ") + "." : "") + (bad.length ? " It breaks at layer" + (bad.length > 1 ? "s " : " ") + bad.join(", ") + "." : "");
+          })();
       if (ro.textContent !== msg) ro.textContent = msg;
     }
     FRAME.push(function (now) { if (vis) draw(now); });
@@ -179,7 +186,7 @@ function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").repla
     var site = u.site === "output" ? "inside a block" : "the stream at a layer";
     var rows = u.params.filter(function (q) { return q.kind === "knob" || q.kind === "fader" || q.kind === "int"; }).map(function (q) {
       var c = u.controls[q.key] || {}, safe = q.safe || c.safe;
-      return "<tr><td>" + esc(q.label) + (q.fragile ? " ⚠" : "") + "</td><td>" + fmt(q.min) + " to " + fmt(q.max) + "</td><td>" + (safe ? fmt(safe[0]) + (safe[0] === safe[1] ? " only" : " to " + fmt(safe[1])) : "–") + "</td><td>" + (q.default == null ? "–" : fmt(+q.default)) + (c.moved_default ? ' <span class="moved" title="VAU\'s default broke the sound here">(VAU ' + fmt(c.vau_default) + ")</span>" : "") + '</td><td class="tip"><code>' + esc(q.tip || "") + "</code></td></tr>";
+      return "<tr><td>" + esc(q.label) + (q.fragile ? " ⚠" : "") + "</td><td>" + fmt(q.min) + " to " + fmt(q.max) + "</td><td>" + (safe ? fmt(safe[0]) + (safe[0] === safe[1] ? " only" : " to " + fmt(safe[1])) : "–") + "</td><td>" + (q.default == null ? "–" : fmt(+q.default)) + (c.moved_default ? ' <span class="moved" title="VAU\'s own default breaks the sound on this model">(VAU ' + fmt(c.vau_default) + ")</span>" : "") + '</td><td class="tip"><code>' + esc(q.tip || "") + "</code></td></tr>";
     }).join("");
     el.innerHTML = '<header><h4>' + esc(u.title) + "</h4>" + (otherName(u) ? '<span class="vaun">VAU: ' + esc(u.vau_title) + "</span>" : "") + '<span class="usite">' + site + "</span></header>" +
       '<div class="ubody"><a class="ustrip shot" href="img/strips/' + u.id + '.webp" data-cap="' + esc(u.title + " as a card on the Model layers row, at the defaults measured on this engine" + (otherName(u) ? " (VAU: " + u.vau_title + ")" : "")) + '"><img src="img/strips/' + u.id + '.webp" width="132" loading="lazy" alt="' + esc("The " + u.title + " strip: its power light, its place, and its knobs at their defaults") + '"></a>' +
@@ -190,7 +197,7 @@ function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").repla
     if (D.none) {
       var nb = document.createElement("button");
       nb.type = "button"; nb.className = "unone"; nb.textContent = "▶ without the unit";
-      nb.title = "Warm drone, seed 1, no unit: " + D.none.rms_db.toFixed(1) + " dBFS";
+      nb.title = "The Warm drone, seed 1, with no unit";
       nb.addEventListener("click", function () { play(D.none.src, "Warm drone · seed 1 · no unit", nb, false); });
       owners.push(nb); sw.appendChild(nb);
     }
@@ -209,9 +216,9 @@ function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").repla
         var noneLv = D.none ? clamp((D.none.rms_db + 75) / 70, 0, 1) : null;
         b.className = (isDef ? "def " : "") + (br || dead ? "bad" : "");
         b.innerHTML = '<span class="lv">' + (noneLv != null ? '<s style="bottom:' + (noneLv * 100).toFixed(0) + '%"></s>' : "") + '<i style="height:' + (lv * 100).toFixed(0) + '%"></i></span><span>' + esc(lab) + "</span>";
-        b.title = st.line + "\n" + st.rms_db.toFixed(1) + " dBFS, " + Math.round(st.silence * 100) + "% of frames silent" + (br ? "\nbroken: " + st.broken.join("; ") : "") + (isDef ? "\nthe default here" : "") + "\nClick to listen.";
-        b.setAttribute("aria-label", u.title + " " + name + " " + lab + ", " + st.rms_db.toFixed(0).replace("-", "−") + " dBFS" + (br ? ", broken" : "") + ". Play");
-        b.addEventListener("click", function () { play(st.src, u.title + " · " + name.toLowerCase() + " " + lab + " · " + st.rms_db.toFixed(1) + " dBFS", b, false); });
+        b.title = st.line + (br || dead ? "\nThe sound breaks here." : "") + (isDef ? "\nThe default." : "") + "\nClick to listen.";
+        b.setAttribute("aria-label", u.title + " " + name + " " + lab + (br || dead ? ", the sound breaks" : "") + ". Play");
+        b.addEventListener("click", function () { play(st.src, u.title + " · " + name.toLowerCase() + " " + lab + (br || dead ? " · the sound breaks here" : ""), b, false); });
         owners.push(b); bars.appendChild(b);
       });
       row.appendChild(bars); sw.appendChild(row);

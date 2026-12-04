@@ -87,6 +87,10 @@ Tests:
 .venv-mrt2/bin/python -m pytest -q tests/test_mrt2.py tests/test_mlxunits.py
 ```
 
+## Plugin
+
+An AU and VST3 instrument (`plugin/`) that plays the engine's sound into a track in Ableton Live or another host, on Apple silicon with macOS 14 or later. The engine still runs in the app, which must be running with the model ready; MIDI notes on its track play it: a take runs while a note is held, and a program change selects the preset. It is built from the source for now (`plugin/README.md`); an installer package is planned. The [Plugin page](https://vector-lab-tools.github.io/abliterator/plugin.html) covers setting it up, playing it, its parameters and its limits.
+
 ## How it is built
 
 A Python backend (FastAPI) holds the desk and talks to the engine, which runs in its own process (`mrt2_proc.py`) and takes JSON lines on its standard input. The page is plain HTML and JavaScript with no build step.

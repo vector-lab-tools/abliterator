@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plugin · Abliterator</title>
+  <meta name="description" content="The Abliterator plugin: an AU and VST3 instrument that plays the Abliterator engine's sound into a track in Ableton Live or another host, on an Apple silicon Mac.">
+  <meta property="og:title" content="Plugin · Abliterator">
+  <meta property="og:description" content="The Abliterator plugin: an AU and VST3 instrument that plays the Abliterator engine's sound into a track in Ableton Live or another host, on an Apple silicon Mac.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://vector-lab-tools.github.io/abliterator/img/share.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)">
+  <script>(function(){try{var t=localStorage.getItem('abl-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="style.css?v=fe8a2e95">
+  <link rel="stylesheet" href="audio.css?v=ed16efc1">
+</head>
+<body>
+<!-- Written by hand. Copyright (C) 2026 David M. Berry. SPDX-License-Identifier: GPL-3.0-or-later -->
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Abliterator, home">
+      <img src="img/mark.svg" alt="">
+      <span class="brand-block">
+        <span class="brand-name">Abliterator</span>
+        <span class="brand-tagline">Plugin</span>
+      </span>
+    </a>
+    <div class="head-tools">
+      <nav class="site-nav" aria-label="Sections">
+        <a href="./">Home</a>
+        <a href="#what">What it is</a>
+        <a href="#setup">Setting up</a>
+        <a href="#playing">Playing</a>
+        <a href="#parameters">Parameters</a>
+        <a href="#how">How it works</a>
+        <a href="#limits">Limits</a>
+        <a href="faq.html">FAQ</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="ext" href="https://github.com/vector-lab-tools/abliterator">GitHub</a>
+        <a class="ext vau" href="https://vector-lab-tools.github.io/vector-abliteration-units/">VAU ↗</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero hero-short">
+  <canvas class="hero-scope" id="hero-scope" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <span class="kicker">Abliterator · plugin</span>
+    <h1><span class="glitch" id="title" data-text="Plugin">Plugin</span></h1>
+    <p class="tagline">An AU and VST3 instrument that plays Abliterator into a track in Ableton Live or another host, from the Abliterator app running on the same Mac.</p>
+    <p class="tagline">The plugin is new and in testing. Its parameters, MIDI and offline export are being built now.</p>
+  </div>
+</section>
+
+<main class="content" id="main">
+  <!-- 01 -->
+  <section class="section wrap reveal" id="what">
+    <span class="num">01</span>
+    <h2>What it is</h2>
+    <p class="lede">The Abliterator plugin is an AU and VST3 instrument for Ableton Live, and for other hosts that load AU or VST3 plugins, such as Logic. It plays the Abliterator engine's sound into a track.</p>
+    <p>The engine runs in the Abliterator app on the same Mac: the model, the Model layers, Steer, the Sources, the Effects and the output section. The plugin does not run the model itself, so the app has to be running, with the model ready, for the plugin to play. When the plugin is not present, the app plays on the sound card as before.</p>
+    <p>The plugin runs on Macs with Apple silicon and macOS 14 or later.</p>
+  </section>
+
+  <!-- 02 -->
+  <section class="section wrap reveal" id="setup">
+    <span class="num">02</span>
+    <h2>Setting up</h2>
+    <p class="lede">For now the plugin is built from the source, with CMake and JUCE 8. An installer package is planned.</p>
+    <div class="term"><div class="label"><span>Build the plugin</span><span class="raw">AU and VST3</span></div><pre><code><span class="in">cmake -S plugin -B plugin/build -DCMAKE_BUILD_TYPE=Release</span>
+<span class="in">cmake --build plugin/build -j</span></code></pre></div>
+    <p>Run both from the repository's root. The build copies the AU to <code>~/Library/Audio/Plug-Ins/Components</code> and the VST3 to <code>~/Library/Audio/Plug-Ins/VST3</code>.</p>
+    <p>In Live, open Settings, Plug-Ins, turn on Audio Units and the VST3 system folders, and rescan. The plugin appears as Abliterator, under Vector Lab.</p>
+    <p>Before you play, start the Abliterator app and wait until the model is ready.</p>
+    <p>The plugin is built with JUCE 8, used under the AGPLv3, which can be combined with Abliterator's GPL-3.0-or-later, and with the VST3 SDK, which is under the MIT licence from version 3.8.</p>
+  </section>
+
+  <!-- 03 -->
+  <section class="section wrap reveal" id="playing">
+    <span class="num">03</span>
+    <h2>Playing</h2>
+    <p class="lede">MIDI notes play the plugin. Put it on a MIDI track: a take plays while at least one note is held, and stops a tenth of a second after the last one is released, so a MIDI clip decides when Abliterator plays.</p>
+    <p>Which note is played, and how hard, changes nothing: the model plays from its prompt, and the Sources keep following the model's pitches. A program change selects the preset with that number in the preset list, the first being 0. Live releases every note when its transport stops, so stopping Live ends the take. The model needs a moment of lead time, so its sound arrives a little after the note. Space is Live's; the page has no transport of its own in the plugin.</p>
+    <p>To make audio from it, record the plugin onto an audio track as it plays, or export. In an export the plugin waits for the model, which plays only in real time, so the export takes as long as the music. The sound is not locked to Live's bars.</p>
+    <h3>The window</h3>
+    <p>The plugin's window holds the Abliterator page in plugin mode, which fills the window, and the window can be resized. In the top bar, − and + set the page's zoom, from 50% to 150%. The zoom is kept with the set, and new instances of the plugin start at the last zoom chosen. Reload loads the page again.</p>
+    <p>The top bar also shows the engine's state; Fill, the sound buffered ahead of Live; the dropouts the plugin has counted; and Live's sample rate. While the engine is not running the window says so, and offers a button that opens the app.</p>
+    <!-- figure: the plugin in Live -->
+    <h3>What plugin mode leaves out</h3>
+    <p>Plugin mode shows the Synth view only. It has no Session, Listen or Tune view, no clips browser, no recording, saving or exports, no Storage in Settings, no CPU readouts and no transport on the page. It plays Magenta RT 2 only, so there is no choice of model. Ranges set in Tune in the app apply in the plugin.</p>
+    <p>A take played through the plugin saves nothing: no session file is written when it stops, and the engine keeps only the last 8 seconds in memory.</p>
+  </section>
+
+  <!-- 04 -->
+  <section class="section wrap reveal" id="parameters">
+    <span class="num">04</span>
+    <h2>Parameters</h2>
+    <p class="lede">The plugin has nine parameters. Live can automate them and map them to its modulators, such as its LFO.</p>
+    <p>Moving one of these controls on the page moves Live's parameter, so Live can record the move as automation. Macro 1 to 4 reach every knob that macro is linked to in Abliterator's modulation panel. The values are the settings before modulation: a macro linked to Volume changes what is heard, and the Volume parameter stays where it was set.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Range</th><th>Default</th><th>What it sets</th></tr></thead>
+      <tbody>
+        <tr><td>Macro 1</td><td>0 to 1</td><td>0</td><td>Macro 1 in the modulation panel, and with it every knob the macro is linked to</td></tr>
+        <tr><td>Macro 2</td><td>0 to 1</td><td>0</td><td>Macro 2, in the same way</td></tr>
+        <tr><td>Macro 3</td><td>0 to 1</td><td>0</td><td>Macro 3, in the same way</td></tr>
+        <tr><td>Macro 4</td><td>0 to 1</td><td>0</td><td>Macro 4, in the same way</td></tr>
+        <tr><td>Steer X</td><td>−0.4 to 0.4</td><td>0</td><td>The dose along the Steer pad's x direction, the preset's x</td></tr>
+        <tr><td>Steer Y</td><td>−0.4 to 0.4</td><td>0</td><td>The dose along the Steer pad's y direction</td></tr>
+        <tr><td>Strength</td><td>0 to 8</td><td>3</td><td>How strongly the prompt steers the music (sampling guidance)</td></tr>
+        <tr><td>Temperature</td><td>0.5 to 2</td><td>1.3</td><td>The sampling temperature</td></tr>
+        <tr><td>Volume</td><td>0 to 1</td><td>0.5</td><td>The output section's volume</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 05 -->
+  <section class="section wrap reveal" id="how">
+    <span class="num">05</span>
+    <h2>How it works</h2>
+    <p class="lede">The engine writes its sound, after the whole output section, at 48 kHz into a shared buffer held in a file, <code>~/Library/Application Support/Abliterator/plugin.ring</code>. The plugin reads from that buffer on Live's audio thread and converts the sound to the project's sample rate.</p>
+    <p>The engine keeps a little sound in the buffer ahead of what Live has read, which the top bar shows as Fill. When the plugin finds less sound there than it needs, it counts a dropout.</p>
+    <p>Each side raises a counter in the same file while it runs, and each treats the other as present while that counter keeps changing. When a take starts and the plugin is present, the engine writes to the buffer and does not open the sound card; otherwise it plays on the sound card.</p>
+    <p>The plugin writes the MIDI notes it holds and the program changes it receives into the same file. When the first note is pressed the engine starts a take, and when the last is released it stops it. The nine parameters pass through the same file in both directions.</p>
+    <p>The protocol is written up in <a href="https://github.com/vector-lab-tools/abliterator/blob/main/plugin/RING.md"><code>plugin/RING.md</code></a>.</p>
+  </section>
+
+  <!-- 06 -->
+  <section class="section wrap reveal" id="limits">
+    <span class="num">06</span>
+    <h2>Limits</h2>
+    <ul>
+      <li><b>Real time only.</b> The model plays in real time, so an export of the track takes as long as the music, and its sound is not locked to Live's bars.</li>
+      <li><b>Apple silicon only</b>, with macOS 14 or later.</li>
+      <li><b>One Abliterator plugin per set.</b> Two would split the sound between them.</li>
+      <li><b>Clips from the app's page.</b> A clip played from the page goes to the Mac's output, not to the track.</li>
+    </ul>
+  </section>
+
+  <section class="section wrap reveal">
+    <div class="links">
+      <a href="./#start"><b>Getting started</b><span>Installing and running the app</span></a>
+      <a href="./#chain"><b>Signal chain</b><span>The whole path, stage by stage</span></a>
+      <a href="engine.html"><b>Engine</b><span>The model, the sampler, frames and Speed</span></a>
+      <a href="output.html"><b>Output</b><span>De-click to volume, and the dropout cover</span></a>
+      <a href="https://github.com/vector-lab-tools/abliterator/blob/main/plugin/RING.md"><b>The plugin ring</b><span>The protocol between the engine and the plugin</span></a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot">
+      <img src="img/mark.svg" alt="">
+      <div>
+        <p><b>Abliterator</b>, a <a href="https://vector-lab-tools.github.io">Vector Lab</a> tool. David M. Berry, University of Sussex. GPL-3.0-or-later.</p>
+        <p><a href="./">Home</a> · <a href="tech-specs.html">Tech specs</a> · <a href="https://github.com/vector-lab-tools/abliterator">Repository</a> · <a href="https://doi.org/10.5281/zenodo.24517766">DOI</a> · <a href="https://vector-lab-tools.github.io/vector-abliteration-units/">Vector Abliteration Units</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<audio id="player" preload="none"></audio>
+<script src="site.js?v=bdba2d1b"></script>
+</body>
+</html>

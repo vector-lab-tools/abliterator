@@ -2998,7 +2998,7 @@ function drawSoundWin() {
   body.innerHTML = `
     <div class="sw-bar">
       <button class="sw-play" title="Listen">${SND.playing === a.id ? "■" : "▶"}</button>
-      ${a.has_heard ? `<button data-src="heard" aria-pressed="${a.source === "heard"}" title="Output 1-2: after the effects, the output section and Speed, as it was played, at full level">Output 1-2</button><button data-src="model" aria-pressed="${a.source === "model"}" title="Pre-Effect: the model's own audio, before the effects, the output section and Speed">Pre-Effect</button>` : ""}
+      ${a.has_heard ? `<button data-src="heard" aria-pressed="${a.source === "heard"}" title="Output 1-2: after the effects, the output section and Speed, as it was played, with the Volume fades kept and its loudest Volume setting at full level">Output 1-2</button><button data-src="model" aria-pressed="${a.source === "model"}" title="Pre-Effect: the model's own audio, before the effects, the output section and Speed">Pre-Effect</button>` : ""}
       <span class="sw-note">${fmtDur(f.seconds)} · ${f.sample_rate / 1000} kHz · ${f.channels === 2 ? "stereo" : `${f.channels} ch`} · ${esc(f.format)} · ${(f.bytes / 1048576).toFixed(1)} MB</span>
     </div>
     <canvas class="sw-wave" title="Click to listen from there"></canvas>

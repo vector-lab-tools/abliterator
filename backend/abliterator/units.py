@@ -123,6 +123,7 @@ HOST_HEARD = {k: v for k, v in {
     "neuron": _preset("neuron", "Ten Set"),
     "erosion": _preset("erosion", "Bitcrush"),
     "multiband": _preset("multiband", "Low Squeeze"),
+    "antisynthesis": _preset("antisynthesis", "Unsettled"),       # its own defaults with Keep size on; VAU's start too
 }.items() if v}                                       # a preset that failed the held-out check is not in the file
 HOST_PLACE = {k: v for k, v in {"neuron": "10", "limiter": 10}.items() if k in HOST_HEARD}
 
@@ -130,7 +131,8 @@ HOST_PLACE = {k: v for k, v in {"neuron": "10", "limiter": 10}.items() if k in H
 # on some held-out seeds. Anti-Synthesis starts with it on: with it off the sweep (2026-12-04) raised the level by about
 # 10 dB and broke the sound into bursts with silent gaps above amount 0.5.
 KEEP_SIZE = {"key": "keepnorm", "label": "Keep size", "kind": "toggle", "default": 0, "host": True,
-             "tip": "h' ← h' · ‖h‖ / ‖h'‖ at each position: after the change, the stream is scaled back to the size it had"}
+             "tip": "Scales each frame's stream back to the size it had before the unit acted, so the unit changes which way the "
+                    "stream points but not how large it is. With it off, the unit can make the sound louder, or quiet enough to drop out"}
 HOST_EXTRA = {"delay": [KEEP_SIZE], "reverb": [KEEP_SIZE], "antisynthesis": [{**KEEP_SIZE, "default": 1}]}
 
 

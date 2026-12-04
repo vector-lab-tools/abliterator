@@ -9,5 +9,5 @@ soundfile>=0.12
 sounddevice>=0.4.6
 PyYAML>=6.0
 pytest>=8
-vector-abliteration-units @ git+https://github.com/vector-lab-tools/vector-abliteration-units@a4c1a45b5ca75981a448aa25523a52f88582702b
+vector-abliteration-units @ git+https://github.com/vector-lab-tools/vector-abliteration-units@e968e02cca6bd000a0d0d9fab9cfc828dcc9889a
 # torch comes with vau (CPU use only here: the strips' edits run on one position of the stream per step)

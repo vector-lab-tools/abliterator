@@ -1,6 +1,6 @@
 {
  "made": "2026-11-23",
- "how": "Chosen from a search of six seeds × 4 s of the Warm drone (Proc.render), none broken on any seed (calibrate.broken). Figures: median level-free timbre distance from the plain model on the same seed, mean change of centroid and level. A tiny Steer (0.001) gave 4.7 dB: the time units are heard in time, not in the spectrum. Each was then measured again on ten other seeds (21 to 30, 6 s): kept only if it broke on none; `held_out` gives those figures and which measures moved the same way beyond chance (sign-flip tests, Benjamini-Hochberg at 5%).",
+ "how": "Chosen from a search of six seeds × 4 s of the Warm drone (Proc.render), none broken on any seed (calibrate.broken). Figures: median level-free timbre distance from the plain model on the same seed, mean change of centroid and level. A tiny Steer (0.001) gave 4.7 dB: the time units are heard in time, not in the spectrum. Each was then measured again on ten other seeds (21 to 30, 6 s): kept only if it broke on none; `held_out` gives those figures and which measures moved the same way beyond chance (sign-flip tests, Benjamini-Hochberg at 5%). Anti-Synthesis and Antithesis (2026-12-04, Abliterator 0.5.19) went through the same search and held-out check (_tmp/review/anti_presets.py), with Benjamini-Hochberg across their own batch of tests; for Anti-Synthesis the time test is the frame-to-frame similarity at lag 1.",
  "units": {
   "delay": [
    {
@@ -2095,6 +2095,448 @@
      "level_mean": -1.53,
      "shape_db": 7.95,
      "heard": [
+      "shape"
+     ]
+    }
+   }
+  ],
+  "antisynthesis": [
+   {
+    "name": "Unsettled",
+    "block": 6,
+    "params": {
+     "decay": 0.9,
+     "limit": 0.5,
+     "amount": 0.5,
+     "keepnorm": 1
+    },
+    "tip": "Each frame pushed away from the average of about the last 0.4 s, at layer 6, kept to size: louder and steadier from frame to frame",
+    "line": "antisynthesis layer=6 decay=0.9 limit=0.5 amount=0.5 keepnorm=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 12.4,
+     "d_centroid_hz": 66,
+     "d_level_db": 10.6
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 16.06,
+     "centroid_mean": 129.22,
+     "level_mean": 10.22,
+     "shape_db": 13.28,
+     "heard": [
+      "level",
+      "shape",
+      "time"
+     ]
+    }
+   },
+   {
+    "name": "Sharpen",
+    "block": 6,
+    "params": {
+     "decay": 0.6,
+     "limit": 0.3,
+     "amount": 0.4,
+     "keepnorm": 1
+    },
+    "tip": "A short memory (about 0.1 s): each frame pushed away from the few frames just before it, kept to size: louder",
+    "line": "antisynthesis layer=6 decay=0.6 limit=0.3 amount=0.4 keepnorm=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 12.54,
+     "d_centroid_hz": 193,
+     "d_level_db": 4.6
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 11.44,
+     "centroid_mean": -8.07,
+     "level_mean": 6.25,
+     "shape_db": 9.37,
+     "heard": [
+      "level",
+      "shape",
+      "time"
+     ]
+    }
+   },
+   {
+    "name": "Nudge",
+    "block": 6,
+    "params": {
+     "decay": 0.9,
+     "limit": 0.15,
+     "amount": 0.3,
+     "keepnorm": 1
+    },
+    "tip": "A small push, capped low: the gentlest change, a little louder",
+    "line": "antisynthesis layer=6 decay=0.9 limit=0.15 amount=0.3 keepnorm=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 9.14,
+     "d_centroid_hz": 11,
+     "d_level_db": 4.7
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 9.01,
+     "centroid_mean": 42.0,
+     "level_mean": 6.34,
+     "shape_db": 6.65,
+     "heard": [
+      "level",
+      "shape",
+      "time"
+     ]
+    }
+   },
+   {
+    "name": "Early Push",
+    "block": 2,
+    "params": {
+     "decay": 0.9,
+     "limit": 0.5,
+     "amount": 0.5,
+     "keepnorm": 1
+    },
+    "tip": "The push at layer 2, early in the model: louder, the spectral shape changed, the brightness kept",
+    "line": "antisynthesis layer=2 decay=0.9 limit=0.5 amount=0.5 keepnorm=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 11.41,
+     "d_centroid_hz": -15,
+     "d_level_db": 7.1
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 12.35,
+     "centroid_mean": -28.65,
+     "level_mean": 10.55,
+     "shape_db": 10.12,
+     "heard": [
+      "level",
+      "shape",
+      "time"
+     ]
+    }
+   },
+   {
+    "name": "Late Push",
+    "block": 10,
+    "params": {
+     "decay": 0.9,
+     "limit": 0.5,
+     "amount": 0.8,
+     "keepnorm": 1
+    },
+    "tip": "A stronger push at layer 10: louder and brighter",
+    "line": "antisynthesis layer=10 decay=0.9 limit=0.5 amount=0.8 keepnorm=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 19.11,
+     "d_centroid_hz": 462,
+     "d_level_db": 8.3
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 19.03,
+     "centroid_mean": 333.12,
+     "level_mean": 10.29,
+     "shape_db": 16.55,
+     "heard": [
+      "centroid",
+      "level",
+      "shape",
+      "time"
+     ]
+    }
+   },
+   {
+    "name": "Hard Push",
+    "block": 4,
+    "params": {
+     "decay": 0.95,
+     "limit": 0.4,
+     "amount": 1,
+     "keepnorm": 1
+    },
+    "tip": "Amount 1 against about 0.8 s of memory, at layer 4: much louder and brighter",
+    "line": "antisynthesis layer=4 decay=0.95 limit=0.4 amount=1 keepnorm=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 14.08,
+     "d_centroid_hz": 307,
+     "d_level_db": 12.5
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 15.87,
+     "centroid_mean": 598.48,
+     "level_mean": 13.95,
+     "shape_db": 14.26,
+     "heard": [
+      "level",
+      "shape",
+      "time"
+     ]
+    }
+   }
+  ],
+  "antithesis": [
+   {
+    "name": "Negation",
+    "block": 6,
+    "params": {
+     "axes": 8,
+     "swing": 0,
+     "amount": 1
+    },
+    "tip": "The first eight principal directions turned to the other side of the mean, at layer 6: quieter and a little brighter",
+    "line": "antithesis layer=6 axes=8 swing=0 amount=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 8.44,
+     "d_centroid_hz": 33,
+     "d_level_db": -5.5
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 8.59,
+     "centroid_mean": 68.89,
+     "level_mean": -4.69,
+     "shape_db": 5.95,
+     "heard": [
+      "centroid",
+      "level",
+      "shape"
+     ]
+    }
+   },
+   {
+    "name": "First Axis",
+    "block": 6,
+    "params": {
+     "axes": 1,
+     "swing": 0,
+     "amount": 1
+    },
+    "tip": "Only the first principal direction turned over: the spectral shape changed, the level almost kept",
+    "line": "antithesis layer=6 axes=1 swing=0 amount=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 9.16,
+     "d_centroid_hz": 71,
+     "d_level_db": -2.8
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 10.15,
+     "centroid_mean": 42.3,
+     "level_mean": -2.63,
+     "shape_db": 7.37,
+     "heard": [
+      "shape"
+     ]
+    }
+   },
+   {
+    "name": "To the Mean",
+    "block": 6,
+    "params": {
+     "axes": 8,
+     "swing": 0,
+     "amount": 0.5
+    },
+    "tip": "The first eight directions set to the mean rather than turned over: quieter",
+    "line": "antithesis layer=6 axes=8 swing=0 amount=0.5",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 7.68,
+     "d_centroid_hz": 42,
+     "d_level_db": -7.3
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 9.0,
+     "centroid_mean": 22.37,
+     "level_mean": -5.24,
+     "shape_db": 5.54,
+     "heard": [
+      "level",
+      "shape"
+     ]
+    }
+   },
+   {
+    "name": "Hint",
+    "block": 6,
+    "params": {
+     "axes": 4,
+     "swing": 0,
+     "amount": 0.3
+    },
+    "tip": "A small turn on four directions: quieter and brighter",
+    "line": "antithesis layer=6 axes=4 swing=0 amount=0.3",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 12.43,
+     "d_centroid_hz": 287,
+     "d_level_db": -10.2
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 10.91,
+     "centroid_mean": 208.24,
+     "level_mean": -5.22,
+     "shape_db": 8.35,
+     "heard": [
+      "centroid",
+      "level",
+      "shape"
+     ]
+    }
+   },
+   {
+    "name": "Dialectic",
+    "block": 6,
+    "params": {
+     "axes": 8,
+     "swing": 25,
+     "amount": 1
+    },
+    "tip": "Swings between the stream and its opposite, one second each way: quieter and a little brighter",
+    "line": "antithesis layer=6 axes=8 swing=25 amount=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 5.67,
+     "d_centroid_hz": 52,
+     "d_level_db": -6.5
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 7.95,
+     "centroid_mean": 78.15,
+     "level_mean": -6.81,
+     "shape_db": 5.77,
+     "heard": [
+      "centroid",
+      "level",
+      "shape"
+     ]
+    }
+   },
+   {
+    "name": "Flicker",
+    "block": 6,
+    "params": {
+     "axes": 8,
+     "swing": 6,
+     "amount": 1
+    },
+    "tip": "Swings between the stream and its opposite every 240 ms: quieter and brighter",
+    "line": "antithesis layer=6 axes=8 swing=6 amount=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 7.19,
+     "d_centroid_hz": 58,
+     "d_level_db": -6.4
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 8.93,
+     "centroid_mean": 98.68,
+     "level_mean": -7.5,
+     "shape_db": 6.72,
+     "heard": [
+      "centroid",
+      "level",
+      "shape"
+     ]
+    }
+   },
+   {
+    "name": "Slow Turn",
+    "block": 8,
+    "params": {
+     "axes": 16,
+     "swing": 50,
+     "amount": 0.8
+    },
+    "tip": "Sixteen directions at layer 8, two seconds each way: quieter and brighter",
+    "line": "antithesis layer=8 axes=16 swing=50 amount=0.8",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 5.99,
+     "d_centroid_hz": 49,
+     "d_level_db": -4.5
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 8.59,
+     "centroid_mean": 126.43,
+     "level_mean": -4.28,
+     "shape_db": 6.35,
+     "heard": [
+      "centroid",
+      "level",
+      "shape"
+     ]
+    }
+   },
+   {
+    "name": "Late Negation",
+    "block": 10,
+    "params": {
+     "axes": 8,
+     "swing": 0,
+     "amount": 1
+    },
+    "tip": "Negation at layer 10: much quieter and brighter",
+    "line": "antithesis layer=10 axes=8 swing=0 amount=1",
+    "searched": {
+     "seeds": 6,
+     "broken": 0,
+     "timbre_db": 12.53,
+     "d_centroid_hz": 94,
+     "d_level_db": -8.8
+    },
+    "held_out": {
+     "n": 10,
+     "broken": 0,
+     "timbre_median": 11.79,
+     "centroid_mean": 144.0,
+     "level_mean": -9.98,
+     "shape_db": 9.2,
+     "heard": [
+      "centroid",
+      "level",
       "shape"
      ]
     }

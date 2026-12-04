@@ -62,8 +62,9 @@ SESSIONS = DATA / "sessions"
 SNAPSHOTS = DATA / "snapshots"
 DEFAULTS = {"guidance": 3.0, "temperature": 1.3, "top_k": 40}     # the vendor's defaults
 LICENCE = "CC-BY 4.0 (weights), Apache-2.0 (code)"
-HEARD_IS = ("the output section applied (auto level, low-pass, limiter, and their modulation) at full level, the volume "
-            "knob divided out; what the tracks play; 32-bit float")
+HEARD_IS = ("the output section applied (auto level, low-pass, limiter, and their modulation), with the volume knob's "
+            "moves kept and divided by its highest setting in the recording, so its loudest part is at full level and "
+            "its fades are kept; what the tracks play; 32-bit float")
 
 _out_lock = threading.Lock()
 
@@ -1366,19 +1367,22 @@ class Proc:
         return np.concatenate(out) if out else y
 
     def heard_from(self, s0: int = 0, unity: bool = True) -> np.ndarray:
-        """The output section's sound as it was played, from sample s0; with unity, divided by the volume each block
-        had (the sound as the output section made it). The same samples post_of renders offline, since every stage
-        runs in fixed steps from the start of the take; a dropout's cover is not in it. s0 counts from the take's start:
-        a plugin take's blocks cut from the front (heard_drop) are not there to return."""
+        """The output section's sound as it was played, from sample s0; with unity, divided by the highest volume any
+        of those blocks had, so the loudest setting is at full level and the volume knob's moves (a fade in or out)
+        are kept. A dropout's cover is not in it. s0 counts from the take's start: a plugin take's blocks cut from the
+        front (heard_drop) are not there to return."""
         at, blocks = self.heard_drop, list(self.heard)
-        parts = []
+        parts, vmax = [], 0.0
         for y, v in blocks:
             n = len(y)
             if at + n > s0:
-                part = y[max(0, s0 - at):]
-                parts.append(part / max(v, 1e-6) if unity else part)
+                parts.append(y[max(0, s0 - at):])
+                vmax = max(vmax, float(v))
             at += n
-        return np.concatenate(parts) if parts else np.zeros((0, CHANNELS), np.float32)
+        if not parts:
+            return np.zeros((0, CHANNELS), np.float32)
+        out = np.concatenate(parts)
+        return out / max(vmax, 1e-6) if unity else out
 
     def snapshot(self, seconds: float, frm: Optional[int] = None, frm_sample: Optional[int] = None) -> Dict[str, Any]:
         """The last `seconds` of the take, or everything from model frame `frm` (and heard sample `frm_sample`) on,

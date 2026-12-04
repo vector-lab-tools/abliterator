@@ -339,6 +339,7 @@ class Proc:
         self.stream_stats = None
         self.freezing = None
         self.stream = None
+        self.pring = None                                 # the plugin's ring (plugin_ring.Ring), opened by main()
         self.spectro = Spectro(SR)
         self.meters = scp.Scope(self._scope_layer)        # the scopes on the model path: meters, recorded nowhere
         self._reset()
@@ -772,7 +773,7 @@ class Proc:
         # 40 ms queued at the card, not "low" (about 12 ms): while a model step runs, the callback can take longer than
         # its block (Smear's FFT, waiting for the interpreter), and CoreAudio plays silence for the shortfall without
         # reporting an underflow. 40 ms covers the longest gaps between callbacks measured under load (27 ms).
-        self._open_stream()
+        self._open_output()
         self.playing = True
         self.stream.start()
 
@@ -786,6 +787,48 @@ class Proc:
         self.out_changed = bool(getattr(self, "out_device", None)) and name != self.out_device
         self.out_device = name
         self.cb_last = time.perf_counter()
+
+    def _open_output(self):
+        """The plugin's ring when the plugin is alive (plugin/RING.md), else the sound card."""
+        if self.pring is not None and self.pring.plugin_alive():
+            self._open_ring()
+        else:
+            self._open_stream()
+
+    def _open_ring(self):
+        """A writer on the plugin's ring in the sound card's place: a thread that calls the same callback in blocks
+        of self.block frames and keeps the ring's fill near its target lead (plugin_ring.RingWriter). Each call of the
+        callback sets cb_last, so audio() reports a stall when the plugin stops reading."""
+        from abliterator.plugin_ring import RingWriter   # run as a script: by the package's name
+        self.stream = RingWriter(self.pring, self._callback, self.block, prepare=interactive)
+        name = RingWriter.name
+        self.out_changed = bool(getattr(self, "out_device", None)) and name != self.out_device
+        self.out_device = name
+        self.cb_last = time.perf_counter()
+
+    def open_ring(self):
+        """The plugin's ring opened (or made), engine_state 0 until the model is ready, and the heartbeat started. A
+        ring that cannot be opened leaves the engine on the sound card. Called by main(), not by tests."""
+        try:
+            from abliterator.plugin_ring import Ring
+            self.pring = Ring()
+            self.pring.engine_state = 0
+            self.pring.start_heartbeat()
+            import atexit
+            atexit.register(self.close_ring)
+        except Exception:
+            traceback.print_exc()
+            self.pring = None
+
+    def close_ring(self):
+        """engine_state 0 and the heartbeat stopped, as the process ends."""
+        r, self.pring = self.pring, None
+        if r is not None:
+            try:
+                r.engine_state = 0
+                r.stop_heartbeat()
+            except Exception:
+                pass
 
     def reconnect(self) -> Dict[str, Any]:
         """The sound card closed and opened again on the output the system has now, while the model keeps writing: for
@@ -801,13 +844,14 @@ class Proc:
             old.close()
         except Exception:
             pass
-        self._open_stream()
+        self._open_output()
         self.stream.start()
         return {"device": self.out_device, "changed": self.out_changed, "playing": True}
 
     def audio(self) -> Dict[str, Any]:
         """The output it plays on, whether that changed at the last ▶, and whether the card has stopped asking for sound
-        (no callback for half a second while it plays: the output changed or was unplugged)."""
+        (no callback for half a second while it plays: the output changed or was unplugged). On the plugin's ring the
+        writer's last fill is the callback's time, so a plugin that stops reading is reported the same way."""
         quiet = time.perf_counter() - getattr(self, "cb_last", time.perf_counter())
         return {"device": getattr(self, "out_device", None), "changed": bool(getattr(self, "out_changed", False)),
                 "stalled": bool(self.playing and quiet > 0.5)}
@@ -1486,11 +1530,13 @@ def reader(p: Proc):
             elif cmd == "about":
                 send({"id": rid, "ok": True, **p.about()})
             elif cmd == "quit":
+                p.close_ring()
                 os._exit(0)
             else:
                 raise ValueError(f"unknown command {cmd!r}")
         except Exception as e:
             send({"id": rid, "ok": False, "error": f"{type(e).__name__}: {e}"})
+    p.close_ring()
     os._exit(0)                     # the server has gone
 
 
@@ -1501,9 +1547,12 @@ def main():
     sys.stdout = sys.stderr
     prompts = json.loads(os.environ.get("ABLITERATOR_PROMPTS", "[]"))
     p = Proc()
+    p.open_ring()
     threading.Thread(target=reader, args=(p,), daemon=True).start()
     try:
         p.load(prompts)
+        if p.pring is not None:
+            p.pring.engine_state = 1                  # ready
     except Exception as e:
         traceback.print_exc()
         p.error = f"{type(e).__name__}: {e}"

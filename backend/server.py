@@ -276,9 +276,10 @@ def ready_or_409():
     return None
 
 
-@app.post("/api/play")
-async def play(request: Request):
-    b = await request.json()
+def start_take(b: Dict[str, Any]):
+    """A take on the active engine from a ▶ request's body (preset, seed, and sampling or cfg): None when it started,
+    else the error response. ▶ on the page and the host's transport (watch_host) both start takes here; the preset
+    and seed are kept, so the host's transport starts the next take from the last one the page played."""
     if (r := ready_or_409()) is not None:
         return r
     p = next((x for x in presets() if x["id"] == b.get("preset")), None)
@@ -293,7 +294,67 @@ async def play(request: Request):
     except Exception as e:
         traceback.print_exc()
         return err(f"{type(e).__name__}: {e}", 500)
+    state["take"] = {"preset": p["id"], "seed": seed}
+    return None
+
+
+@app.post("/api/play")
+async def play(request: Request):
+    b = await request.json()
+    if (r := start_take(b)) is not None:
+        return r
     return status()
+
+
+def watch_host(every: float = 0.02):
+    """The host's transport, from the plugin ring's host_playing flag (plugin/RING.md), read every 20 ms: 0 to 1
+    starts a Magenta RT 2 take with the desk as it is (start_take, with the preset and seed of the last take and the
+    engine's current sampling; the doses, master, strips and modulation are the engine's own), 1 to 0 stops it. Runs
+    here because the server holds the preset and seed a take starts from and which engine is active; the engine is
+    told only to play or stop, as by ▶ and ■. Only Magenta RT 2 writes to the ring, so the host starts nothing while
+    MusicGen is the active engine."""
+    from abliterator.plugin_ring import HostTransport, Ring
+    try:
+        ring = Ring()
+    except Exception:
+        traceback.print_exc()
+        return
+
+    def start():
+        take = dict(state.get("take") or {"preset": presets()[0]["id"]})
+        try:
+            take["sampling"] = mrt2.status().get("sampling")
+        except Exception:
+            pass
+        r = start_take(take)
+        if r is not None:
+            print(f"the host's transport could not start a take: {r.body.decode(errors='replace')}", file=sys.stderr)
+
+    def stop():
+        try:
+            mrt2.stop()
+        except Exception:
+            traceback.print_exc()
+
+    asked = [0.0]
+
+    def ready():
+        """Magenta RT 2 active and ready. Its state is refreshed by a status call at most twice a second, since with no
+        page open nothing else asks."""
+        if state["active"] != "mrt2":
+            return False
+        if not mrt2.ready() and time.monotonic() - asked[0] > 0.5:
+            asked[0] = time.monotonic()
+            mrt2.status()
+        return mrt2.ready()
+
+    host = HostTransport(ring, start, stop, ready=ready)
+    while True:
+        try:
+            host.tick()
+        except Exception:
+            traceback.print_exc()
+        time.sleep(every)
 
 
 @app.post("/api/audio/reconnect")
@@ -328,6 +389,8 @@ async def control(request: Request):
         if b.get("preset"):
             p = next((x for x in presets() if x["id"] == b["preset"]), None)
             prompt = p["prompt"] if p else None
+            if p and state.get("take"):
+                state["take"]["preset"] = p["id"]          # the host's transport starts the next take from this preset
         sampling = {k: float(v) for k, v in (b.get("sampling") or {}).items() if k in ("guidance", "temperature", "top_k")}
         if "top_k" in sampling:
             sampling["top_k"] = int(min(250, max(1, round(sampling["top_k"]))))
@@ -869,4 +932,5 @@ if __name__ == "__main__":
     import uvicorn
     mrt2.start([p["prompt"] for p in presets()], {p["prompt"]: p["name"] for p in presets()})
     threading.Thread(target=_load, daemon=True).start()
+    threading.Thread(target=watch_host, name="host-transport", daemon=True).start()
     uvicorn.run(app, host=HOST, port=PORT, log_level="warning")

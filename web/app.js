@@ -21,6 +21,28 @@ const h = (html) => { const t = document.createElement("template"); t.innerHTML 
 // views, the stores of takes, clips and exports, and the sound card's readouts. The class on <html> keys the CSS.
 const PLUGIN = new URLSearchParams(location.search).get("plugin") === "1";
 if (PLUGIN) document.documentElement.classList.add("plugin");
+// Inside the plugin's web view (window.__JUCE__, from JUCE's native integration) the top bar shows the plugin's
+// readings, sent ten times a second as abliteratorStatus, and its zoom buttons send abliteratorZoom back. The page's
+// messages move from the bottom info bar, hidden in plugin mode, into the same bar.
+if (PLUGIN && window.__JUCE__?.backend) {
+  const be = window.__JUCE__.backend, bar = document.getElementById("plugbar");
+  bar.hidden = false;
+  bar.querySelector("#pl-msg").replaceWith(document.getElementById("infotext"));
+  document.getElementById("pl-zout").addEventListener("click", () => be.emitEvent("abliteratorZoom", { step: -1 }));
+  document.getElementById("pl-zin").addEventListener("click", () => be.emitEvent("abliteratorZoom", { step: 1 }));
+  document.getElementById("pl-reload").addEventListener("click", () => location.reload());
+  be.addEventListener("abliteratorStatus", (s) => {
+    const st = document.getElementById("pl-state"), d = document.getElementById("pl-detail");
+    st.textContent = `Engine ${s.state}`;
+    st.className = "pl-state" + (s.state === "playing" ? " playing" : "");
+    d.textContent = `Fill ${(+s.fillMs).toFixed(1)} ms · Dropouts ${s.underruns} · ${s.hostRate ? s.hostRate + " Hz" : "–"}`;
+    d.className = "pl-detail" + (s.behind ? " behind" : "");
+    d.title = s.behind ? "The engine is falling behind" : "The sound buffered ahead of Live, the dropouts the plugin has counted, and Live's sample rate";
+    document.getElementById("pl-zoom").textContent = `${Math.round(s.zoom * 100)}%`;
+    document.getElementById("pl-zout").disabled = s.zoom <= s.zoomMin + 0.001;
+    document.getElementById("pl-zin").disabled = s.zoom >= s.zoomMax - 0.001;
+  });
+}
 const OUTNAME = PLUGIN ? "the plugin" : "the sound card";   // where the sound goes, in help text
 
 async function api(path, body) {
@@ -3411,7 +3433,8 @@ function drawSettings() {
     return;
   }
   const m = d.model || {}, mi = m.model || {}, t = m.timing || {}, v = m.versions || {}, st = m.stream_stats, cal = m.calibration, mc = m.machine || {};
-  let h = `<h4>Model in use</h4><div class="engpick" id="engpick" role="group" aria-label="The model that plays"></div>
+  // The plugin plays Magenta RT 2 only (only it writes to the plugin's ring), so it offers no choice of model.
+  let h = PLUGIN ? "" : `<h4>Model in use</h4><div class="engpick" id="engpick" role="group" aria-label="The model that plays"></div>
     <p class="setnote">Magenta RT 2 small is the instrument's model: Steer and the Model layers both act on it. MusicGen small plays with Steer and no model-layer units.</p>`;
   h += `<h4>Model</h4>` + kv([["Engine", esc(mi.model_id || d.engine)], ["Package", esc(mi.package)], ["Weights", esc(mi.dtype)], ["Device", esc(mi.device)],
     ["Licence", esc(mi.licence)], ["Sample rate", mi.sample_rate && `${mi.sample_rate} Hz, ${mi.channels} channels`], ["Frame", mi.frame_ms && `${mi.frame_ms} ms (${Math.round(mi.sample_rate * mi.frame_ms / 1000)} samples)`],
@@ -3427,7 +3450,7 @@ function drawSettings() {
   if (d.model_error) h += `<p>${esc(d.model_error)}</p>`;
   box.innerHTML = h;
   if (S.status) drawEngine(S.status);
-  $("#engpick").addEventListener("click", (e) => { const b = e.target.closest("button[data-e]"); if (b) switchEngine(b.dataset.e); });
+  $("#engpick")?.addEventListener("click", (e) => { const b = e.target.closest("button[data-e]"); if (b) switchEngine(b.dataset.e); });
 }
 // A long first-run measurement (the stream, a direction): a bar and how far it has got, from the engine's [done, total].
 function progressBar(p) {

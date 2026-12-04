@@ -3,11 +3,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // The plugin's window: the Abliterator page in plugin mode (http://127.0.0.1:8775/?plugin=1) in a
-// web view, under a strip that shows the engine's state, the ring fill and the underruns, with
-// the page's zoom (− and +) and Reload. While the engine is not running the web view is hidden and
-// the window says so, with a button that opens the Abliterator app. The window can be resized;
-// its size and zoom are kept with the plugin's state, and the last zoom chosen is where new
-// instances start.
+// web view. The page's top bar shows the engine's state, the ring fill and the underruns, the
+// zoom (− and +) and Reload: the editor sends it those readings ten times a second (the event
+// abliteratorStatus) and takes its zoom steps back (abliteratorZoom). While the engine is not
+// running the web view is hidden, and a strip with the same readings sits over a message and a
+// button that opens the Abliterator app. The window can be resized; its size and zoom are kept
+// with the plugin's state, and the last zoom chosen is where new instances start.
 
 #pragma once
 
@@ -31,9 +32,11 @@ public:
 
 private:
     // The web view, told when a load fails so the editor can show its own message and try again.
+    // It loads only the Abliterator page; any other address opens in the default browser.
     struct Page : juce::WebBrowserComponent
     {
-        Page();
+        explicit Page (const Options&);
+        bool pageAboutToLoad (const juce::String&) override;
         bool pageLoadHadNetworkError (const juce::String&) override;
         bool failed = false;
     };
@@ -42,6 +45,7 @@ private:
     void loadPage();
     void showPage (bool show);
     void stepZoom (int direction);
+    void sendStatus (bool running, bool playing, double fillMs, std::uint32_t underruns, std::uint32_t hostRate);
 
     AbliteratorProcessor& owner;
 

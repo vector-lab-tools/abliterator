@@ -22,6 +22,7 @@ namespace
     constexpr int kRetryTicks = 20;              // a failed load is tried again after 2 s (the timer runs at 10 Hz)
 
     const char* const kPageUrl = "http://127.0.0.1:8775/?plugin=1";
+    const char* const kPageOrigin = "http://127.0.0.1:8775/";
     const char* const kAppPath = "/Applications/Abliterator.app";
 
     void styleLabel (juce::Label& label, float height, juce::Colour colour)
@@ -50,9 +51,19 @@ namespace
     }
 }
 
-AbliteratorEditor::Page::Page()
-    : juce::WebBrowserComponent (juce::WebBrowserComponent::Options{}.withKeepPageLoadedWhenBrowserIsHidden())
+AbliteratorEditor::Page::Page (const Options& options)
+    : juce::WebBrowserComponent (options)
 {
+}
+
+bool AbliteratorEditor::Page::pageAboutToLoad (const juce::String& url)
+{
+    // Native integration is on, so only the Abliterator page may load here.
+    if (url.startsWith (kPageOrigin) || url.startsWith ("about:"))
+        return true;
+
+    juce::URL (url).launchInDefaultBrowser();
+    return false;
 }
 
 bool AbliteratorEditor::Page::pageLoadHadNetworkError (const juce::String&)
@@ -93,7 +104,15 @@ AbliteratorEditor::AbliteratorEditor (AbliteratorProcessor& p)
     addChildComponent (messageLine);
     addChildComponent (openButton);
 
-    page = std::make_unique<Page>();
+    // The page's zoom buttons send abliteratorZoom ({ step: -1 or 1 }); the editor sends the page
+    // its readings as abliteratorStatus (see sendStatus).
+    page = std::make_unique<Page> (juce::WebBrowserComponent::Options{}
+                                       .withKeepPageLoadedWhenBrowserIsHidden()
+                                       .withNativeIntegrationEnabled()
+                                       .withEventListener ("abliteratorZoom", [this] (const juce::var& v)
+                                       {
+                                           stepZoom ((int) v.getProperty ("step", 0) < 0 ? -1 : 1);
+                                       }));
     addChildComponent (*page);
 
     setResizable (true, true);
@@ -112,14 +131,25 @@ AbliteratorEditor::~AbliteratorEditor()
 void AbliteratorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (background);
-    g.setColour (stripColour);
-    g.fillRect (getLocalBounds().removeFromTop (kStripHeight));
+
+    if (! pageShown)
+    {
+        g.setColour (stripColour);
+        g.fillRect (getLocalBounds().removeFromTop (kStripHeight));
+    }
 }
 
 void AbliteratorEditor::resized()
 {
     owner.editorWidth = getWidth();
     owner.editorHeight = getHeight();
+
+    // The page has the readings in its own top bar, so the strip is drawn only while it is hidden.
+    if (page != nullptr && pageShown)
+    {
+        page->setBounds (getLocalBounds());
+        return;
+    }
 
     auto area = getLocalBounds();
     auto strip = area.removeFromTop (kStripHeight).reduced (10, 3);
@@ -162,6 +192,27 @@ void AbliteratorEditor::showPage (bool show)
     page->setVisible (show);
     messageLine.setVisible (! show);
     openButton.setVisible (! show);
+
+    for (auto* c : std::initializer_list<juce::Component*> { &statusLine, &detailLine, &warningLine, &reloadButton,
+                                                             &zoomOutButton, &zoomLabel, &zoomInButton })
+        c->setVisible (! show);
+
+    resized();
+    repaint();
+}
+
+void AbliteratorEditor::sendStatus (bool running, bool playing, double fillMs, std::uint32_t underruns, std::uint32_t hostRate)
+{
+    auto* o = new juce::DynamicObject();
+    o->setProperty ("state", ! running ? "not running" : (playing ? "playing" : "ready"));
+    o->setProperty ("fillMs", fillMs);
+    o->setProperty ("underruns", (int) underruns);
+    o->setProperty ("hostRate", (int) hostRate);
+    o->setProperty ("behind", playing && fillMs < kFallingBehindMs);
+    o->setProperty ("zoom", owner.zoom);
+    o->setProperty ("zoomMin", AbliteratorProcessor::kZoomMin);
+    o->setProperty ("zoomMax", AbliteratorProcessor::kZoomMax);
+    page->emitEventIfBrowserIsVisible ("abliteratorStatus", juce::var (o));
 }
 
 void AbliteratorEditor::timerCallback()
@@ -218,6 +269,9 @@ void AbliteratorEditor::timerCallback()
 
     warningLine.setText (playing && fillMs < kFallingBehindMs ? "The engine is falling behind" : "",
                          juce::dontSendNotification);
+
+    if (pageShown)
+        sendStatus (running, playing, fillMs, s.underruns, s.hostRate);
 }
 
 } // namespace abliterator

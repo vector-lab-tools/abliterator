@@ -1256,3 +1256,23 @@ html, body { overscroll-behavior-x: none; }
 .plugin #setpanel .settabs [data-t="storage"],
 .plugin header.bar .loads, .plugin #hdrout,
 .plugin header.bar [aria-label="Transport"], .plugin header.bar [aria-label="View"], .plugin #v-tune { display: none !important; }
+
+/* Plugin mode: the plugin's readings in the top bar (state, ring fill, dropouts, host rate), the zoom and Reload, in
+   place of the bottom info bar, whose messages (#infotext) move here. Shown only inside the plugin's web view. */
+.plugin footer.infobar, .plugin #modelchip { display: none !important; }
+.plugin main { height: calc(100dvh - 52px); }
+.plugbar { margin-left: auto; flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; font-size: 11.5px; white-space: nowrap;
+  color: color-mix(in srgb, var(--s-text-2) 55%, transparent); }
+.plugbar .pl-msg, .plugbar #infotext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.plugbar #infotext.bad { color: #ff8a7a; }
+.plugbar #infotext.ok { color: var(--live); }
+.plugbar .pl-state { color: var(--s-text-2); }
+.plugbar .pl-state.playing { color: var(--live); }
+.plugbar .pl-detail { font: 500 11px var(--mono); font-variant-numeric: tabular-nums; }
+.plugbar .pl-detail.behind { color: #ff8a7a; }
+.plugbar .pl-zoom { display: inline-flex; align-items: center; gap: 2px; padding: 2px 3px; border: 1px solid rgba(255,255,255,.1); border-radius: 6px; }
+.plugbar .pl-zoom b { min-width: 4.2ch; text-align: center; font: 500 11px var(--mono); color: var(--s-text-2); }
+.plugbar button { background: transparent; border: 1px solid transparent; border-radius: 5px; color: var(--s-text-2); cursor: pointer; font-size: 12px; line-height: 1; padding: 3px 6px; }
+.plugbar button:hover:not(:disabled) { border-color: rgba(255,255,255,.25); color: var(--s-text); }
+.plugbar button:disabled { opacity: .35; cursor: default; }
+.plugbar .pl-reload { border-color: rgba(255,255,255,.1); }

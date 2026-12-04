@@ -24,6 +24,13 @@
     <button class="tp rec" id="snapbtn" title="Record. Press before ▶ to record from the start, or while it plays to record from now; press again, or ■, to save the recording as a clip" aria-label="Record" aria-pressed="false" disabled>◉</button>
   </div>
   <div class="modelchip" id="modelchip" aria-live="polite">connecting…</div>
+  <div class="plugbar" id="plugbar" role="group" aria-label="The plugin" hidden>
+    <span class="pl-msg" id="pl-msg"></span>
+    <span class="pl-state" id="pl-state"></span>
+    <span class="pl-detail" id="pl-detail"></span>
+    <span class="pl-zoom" role="group" aria-label="Zoom"><button type="button" id="pl-zout" title="Smaller" aria-label="Smaller">−</button><b id="pl-zoom">100%</b><button type="button" id="pl-zin" title="Larger" aria-label="Larger">+</button></span>
+    <button type="button" class="pl-reload" id="pl-reload" title="Load the page again">Reload</button>
+  </div>
   <div class="loads"><span title="CPU load: the share of this computer's processor (all its cores) that Abliterator, the server and the model's process, is using">CPU load <b id="om-cpu">–</b></span><span title="GPU load: the model's time to make a frame against the frame's length, taking the slower of its slowest 5% over ten seconds and its slowest step in the last two. Over 100% a step ran longer than a frame lasts; the Buffer's frames in hand cover it, and the engine adds a frame or two by itself when other programs load the computer.">GPU load <b id="om-load">–</b></span></div>
   <div class="hdrout" id="hdrout" role="group" aria-label="Output level and volume"></div>
   <button class="icon-btn" id="setbtn" title="Settings: the model (which one plays, and its data), the display (light or dark), and about Abliterator" aria-haspopup="dialog">⚙</button>

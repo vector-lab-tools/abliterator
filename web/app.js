@@ -936,7 +936,7 @@ const FX_ROWS = {
   delay: [["time", "feedback", "damp", "mix"]],
   chorus: [["rate", "depth", "mix"]],
   drive: [["amount"], ["tone"], ["mix"]],
-  pan: [["pos"], ["rate"], ["depth"]],
+  pan: (p) => (+p.mode === 1 ? [["pos", "rate", "depth"], ["lo", "mid", "hi"], ["x1", "x2", "spread"]] : [["pos"], ["rate"], ["depth"]]),   // Bands: three a row
   tape: [["drive", "wow", "flutter"], ["noise", "mix"]],
   eq: [["low", "mid", "freq", "high"]],
   eq8: [["lowcut", "b60", "b150", "b400"], ["b1k", "b2k5", "b6k", "highcut"]],
@@ -1180,7 +1180,7 @@ function drawFx(R = PFX) {
     const T = R.types[sl.type];
     if (!T) return;
     if (!full) row.appendChild(gapAdd(i, i === 0 ? `Add ${R === PINS ? "a source" : "an effect"} before ${R.what} 1` : `Add ${R === PINS ? "a source" : "an effect"} between ${R.what}s ${i} and ${i + 1}`, (b, k) => fxMenu(b, k, R)));
-    const el = h(`<div class="fxs ${sl.on ? "" : "off"} ${FX_SPACE.has(sl.type) ? "space" : "tone"} ${FX_NARROW.has(sl.type) ? "narrow" : ""} ${FX_WIDE.has(sl.type) ? "wide" : ""} ${FX_MID.has(sl.type) ? "mid" : ""} ${FX_SIX.has(sl.type) ? "six" : ""} ${FX_ZIG.has(sl.type) ? "zig" : ""}"><div class="fxh"><button class="pw ${sl.on ? "on" : ""}" title="On or bypassed"></button>
+    const el = h(`<div class="fxs ${sl.on ? "" : "off"} ${FX_SPACE.has(sl.type) ? "space" : "tone"} ${FX_NARROW.has(sl.type) && !(sl.type === "pan" && +sl.params.mode === 1) ? "narrow" : ""} ${FX_WIDE.has(sl.type) ? "wide" : ""} ${FX_MID.has(sl.type) ? "mid" : ""} ${FX_SIX.has(sl.type) ? "six" : ""} ${FX_ZIG.has(sl.type) && !(sl.type === "pan" && +sl.params.mode === 1) ? "zig" : ""}"><div class="fxh"><button class="pw ${sl.on ? "on" : ""}" title="On or bypassed"></button>
       <b class="fxn" title="Drag to move it in the row">${esc(T.label)}</b><span class="fxi">${i + 1}</span>${R === PINS ? SRC_IND[sl.type] || "" : ""}<button class="spre" title="This card's menu" aria-label="Card menu" aria-haspopup="menu">▾</button></div>
       ${FX_GRAPH.has(sl.type) ? `<div class="fxg"><svg viewBox="0 0 ${GW} ${GH}" preserveAspectRatio="none" aria-hidden="true"></svg></div>` : ""}<div class="fxk"></div><div class="fxb"></div><button class="qhelp" type="button" aria-label="Help: ${esc(T.label)}" title="What ${esc(T.label)} does: how it works and its controls">?</button></div>`);
     el.querySelector(".pw").addEventListener("click", () => { fxSet(i, { on: !sl.on }, R); drawFx(R); });
@@ -1207,8 +1207,9 @@ function drawFx(R = PFX) {
       el.querySelector(".fxk").before(m); R.leds[fxId(sl)] = { gr: [...m.querySelectorAll("i")], grv: m.querySelector("b") };
     }
     if (sl.type === "pan") {
-      const m = h(`<div class="fxpan" title="Where the sound sits now, left to right, the auto-pan included"><span>L</span><div class="track"><i></i></div><span>R</span></div>`);
-      el.querySelector(".fxk").before(m); R.leds[fxId(sl)] = { pan: m.querySelector(".track i") };
+      const bands = +sl.params.mode === 1;
+      const m = h(`<div class="fxpan${bands ? " bands" : ""}" title="${bands ? "Where the low, mid and high bands sit now, left to right, the auto-pan included" : "Where the sound sits now, left to right, the auto-pan included"}"><span>L</span><div class="track">${bands ? '<i class="b0"></i><i class="b1"></i><i class="b2"></i>' : "<i></i>"}</div><span>R</span></div>`);
+      el.querySelector(".fxk").before(m); R.leds[fxId(sl)] = { pan: [...m.querySelectorAll(".track i")] };
     }
     if (sl.type === "wind" || sl.type === "memory") {
       const c = h(`<div class="fxcount" title="${sl.type === "wind" ? "The band's note and centre now" : "How far back it plays"}"><span>${sl.type === "wind" ? "band" : "from"}</span><b>–</b></div>`);
@@ -1236,7 +1237,8 @@ function drawFx(R = PFX) {
     const put = (q, v) => { R.slots[i].params[q.key] = v; R.touched = Date.now(); R.flush(); paintG(); };
     const fmt = (q) => (v) => q.key === "pos" && sl.type === "pan" ? (Math.abs(v) < 0.005 ? "C" : `${v < 0 ? "L" : "R"}${Math.round(Math.abs(v) * 100)}`) : (q.unit === "Hz" ? (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v < 10 ? `${v.toFixed(2)}` : `${Math.round(v)}`) : q.unit === "ms" ? `${Math.round(v)} ms` : q.unit === "s" ? `${v.toFixed(1)} s` : q.unit === "dB" ? `${v > 0 ? "+" : ""}${v.toFixed(1)}` : q.unit === "×" ? `${v.toFixed(1)}×` : q.unit === "ct" ? `${Math.round(v)} ct` : q.unit === "/s" ? `${v < 1 ? v.toFixed(1) : Math.round(v)}/s` : q.unit === "st" ? (q.scale === "int" ? `${v > 0 ? "+" : ""}${Math.round(v)} st` : `±${v.toFixed(1)} st`) : q.unit === "s" && v >= 10 ? `${Math.round(v)} s` : q.scale === "int" ? `${Math.round(v)}` : v.toFixed(2));
     const kbox = el.querySelector(".fxk");
-    const rows = FX_ROWS[sl.type] || [T.params.filter((q) => !q.scale.startsWith("choice") && q.scale !== "toggle").map((q) => q.key)];
+    const rowsOf = FX_ROWS[sl.type];
+    const rows = (typeof rowsOf === "function" ? rowsOf(R.slots[i].params) : rowsOf) || [T.params.filter((q) => !q.scale.startsWith("choice") && q.scale !== "toggle").map((q) => q.key)];
     for (const keys of rows) {
       const r = h(`<div class="fxkr"></div>`);
       for (const key of keys) {
@@ -1257,7 +1259,7 @@ function drawFx(R = PFX) {
       const old = !(q.key in R.slots[i].params);                // a slot saved before this param existed plays as it did then
       const seg = h(`<div class="fxseg" role="group" aria-label="${esc(q.label)}" title="${esc(q.label)}${old ? ": as saved before the colour modes (0.1.5); choose one to change it" : ""}"><span>${esc(q.label)}</span>${opts.map((o, j) => `<button type="button" data-j="${j}">${esc(o)}</button>`).join("")}</div>`);
       const paintSeg = () => seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(!(q.key in R.slots[i].params) ? false : +b.dataset.j === get(q))));
-      seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { put(q, +b.dataset.j); paintSeg(); }));
+      seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { put(q, +b.dataset.j); paintSeg(); if (sl.type === "pan" && q.key === "mode") drawFx(R); }));   // Pan's card changes shape with its mode
       paintSeg(); R.ctl.push({ paint: paintSeg });
       bot.appendChild(seg);
     }
@@ -1285,7 +1287,11 @@ function paintFxLeds(s) {
     if (m.ind) { paintSrcInd(m, by[id] || {}); if (!m.notes) continue; }
     if (m.notes) { m.notes.textContent = (by[id]?.notes || []).join(" ") || "–"; continue; }
     if (m.count) { if (by[id]?.fixed != null) m.count.textContent = by[id].fixed; continue; }
-    if (m.pan) { m.pan.style.left = `${(((by[id]?.pos ?? 0) + 1) / 2 * 100).toFixed(1)}%`; continue; }
+    if (m.pan) {                                                   // one dot, or Bands' three (low, mid, high)
+      const at = m.pan.length > 1 ? (by[id]?.bands || [0, 0, 0]) : [by[id]?.pos ?? 0];
+      m.pan.forEach((d, j) => { d.style.left = `${(((at[j] ?? 0) + 1) / 2 * 100).toFixed(1)}%`; });
+      continue;
+    }
     if (m.gr) { const g = by[id]?.gr ?? 0; m.gr.forEach((c, j) => c.classList.toggle("on", g >= GR_CELLS[j])); m.grv.textContent = g >= 0.05 ? `−${g.toFixed(1)}` : "0.0"; continue; }
     const d = by[id]?.drive ?? 0;
     m.cells.forEach((c, j) => c.classList.toggle("on", d >= DRIVE_CELLS[j]));
@@ -2111,8 +2117,8 @@ const FX_HELP = {
     p: { bits: "how many bits each sample keeps", hold: "how many samples each one is held for", mix: "the crushed sound against the dry" } },
   abliterated: { at: "abliterated", how: "Heavy distortion written for this instrument. Steer sets where it bites: a resonant boost of 12 dB before the clipping, after a low cut at 90 Hz that keeps the lows tight. Crunch drives two tanh stages, each tilted to one side and the second the other way, with a high-pass at 140 Hz between them. Edge blends in a sine wavefolder. Complicate adds an octave up, then a ring modulator. Tone is a two-pole low-pass standing in for a speaker cabinet. A make-up gain follows the input's power against the output's over 300 ms, so the controls change the character more than the level.",
     p: { crunch: "how hard the two stages are driven, from about 2× to 300× (+50 dB) in all", edge: "the wavefolder, folding the clipped wave back on itself up to seven times: it rings like metal", steer: "where the distortion bites: the boost before it", complicate: "over its first half an octave up (the wave rectified), over its second a ring modulator at 1.5 times Steer, whose sum and difference tones clang", tone: "the cabinet low-pass", level: "a trim after the make-up gain", mix: "the distortion against the dry sound: parallel distortion" } },
-  pan: { at: "pan", how: "An equal-power balance: at the centre both sides pass at unity, at either end one side is silent and the other 3 dB up, so the sound keeps its loudness as it moves. Auto rate and depth swing it on a sine whose phase carries on from block to block. A mono sound passes as it is.",
-    p: { pos: "where the sound sits, left (−1) to right (+1)", rate: "how fast the auto-pan swings", depth: "how far it swings" } },
+  pan: { at: "pan", how: "An equal-power balance: at the centre both sides pass at unity, at either end one side is silent and the other 3 dB up, so the sound keeps its loudness as it moves. Auto rate and depth swing it on a sine whose phase carries on from block to block. A mono sound passes as it is. Bands splits the sound into low, mid and high at the two crossovers (fourth-order Linkwitz-Riley, which add back flat) and places each band on its own, so the bass can stay in the centre while the highs move; Pan then moves all three together, and Spread offsets each band's swing so they circle round each other.",
+    p: { pos: "where the sound sits, left (−1) to right (+1); in Bands, it moves all three bands", rate: "how fast the auto-pan swings", depth: "how far it swings", mode: "Simple, one balance for the whole sound; or Bands, low, mid and high placed apart", lo: "where the low band sits (Bands)", mid: "where the mid band sits (Bands)", hi: "where the high band sits (Bands)", x1: "where low turns to mid (Bands)", x2: "where mid turns to high (Bands)", spread: "how far apart the bands' auto-pan swings are, up to a third of a cycle each (Bands)" } },
   declick: { at: "each", how: "The Output section's De-click as an effect, so it can sit where you want it, before a reverb for example. It finds the few-sample bursts a unit pushed hard can make the model write and redraws each as a line between the good samples either side, 1.3 ms late. It counts the bursts it has redrawn.",
     p: { sens: "how readily it acts: at 0 a burst must stand 12 times above the local level, at 0.5 six times (as Output's), at 1 three times", longest: "the longest burst it redraws" } },
 };

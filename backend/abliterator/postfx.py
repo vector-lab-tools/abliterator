@@ -47,7 +47,7 @@ import re
 from typing import Any, Dict, List, NamedTuple, Optional
 
 import numpy as np
-from scipy.signal import ellip, lfilter, sosfilt
+from scipy.signal import butter, ellip, lfilter, sosfilt
 
 from . import SHIPPED
 
@@ -93,7 +93,12 @@ TYPES: Dict[str, Dict[str, Any]] = {
                                          ("flutter", "Flutter", 0.0, 1.0, 0.1, "lin", ""), ("noise", "Hiss", 0.0, 1.0, 0.0, "lin", ""),
                                          ("mix", "Mix", 0.0, 1.0, 1.0, "lin", ""), ("speed", "Speed", 0.0, 3.0, 1.0, "choice:3.75,7.5,15,30", "")]},
     "pan": {"label": "Pan", "params": [("pos", "Pan", -1.0, 1.0, 0.0, "lin", ""), ("rate", "Auto rate", 0.02, 8.0, 0.25, "log", "Hz"),
-                                       ("depth", "Auto depth", 0.0, 1.0, 0.0, "lin", "")]},
+                                       ("depth", "Auto depth", 0.0, 1.0, 0.0, "lin", ""),
+                                       ("mode", "Mode", 0.0, 1.0, 0.0, "choice:Simple,Bands", ""),
+                                       ("lo", "Low", -1.0, 1.0, 0.0, "lin", ""), ("mid", "Mid", -1.0, 1.0, 0.0, "lin", ""),
+                                       ("hi", "High", -1.0, 1.0, 0.0, "lin", ""),
+                                       ("x1", "Low/Mid", 60.0, 1000.0, 250.0, "log", "Hz"), ("x2", "Mid/High", 800.0, 8000.0, 2500.0, "log", "Hz"),
+                                       ("spread", "Spread", 0.0, 1.0, 0.0, "lin", "")]},
     "abliterated": {"label": "Abliterated", "params": [("crunch", "Crunch", 0.0, 1.0, 0.5, "lin", ""), ("edge", "Edge", 0.0, 1.0, 0.2, "lin", ""),
                                                        ("steer", "Steer", 150.0, 5000.0, 900.0, "log", "Hz"), ("complicate", "Complicate", 0.0, 1.0, 0.0, "lin", ""),
                                                        ("tone", "Tone", 1500.0, 12000.0, 5500.0, "log", "Hz"), ("mix", "Mix", 0.0, 1.0, 1.0, "lin", ""),
@@ -788,24 +793,58 @@ class Tape(Effect):
         return dry * (1 - m) + y * m
 
 
+_LR4: Dict[tuple, np.ndarray] = {}                       # Pan's crossover designs, by kind and frequency
+
+
 class Pan(Effect):
     """Equal-power balance of a stereo signal: at Pan 0 both sides pass at unity, at ±1 one side is silent and the
     other 3 dB up. Auto rate and depth swing the position on a sine whose phase is carried from sample to sample, so
-    the swing is the same at any block size. Moves are smoothed over 10 ms. A mono signal passes as it is."""
+    the swing is the same at any block size. Moves are smoothed over 10 ms. A mono signal passes as it is.
+
+    Bands (Mode 1) splits the sound at Low/Mid and Mid/High with fourth-order Linkwitz-Riley crossovers and places each
+    band on its own: Low, Mid and High, each moved by Pan as well. The low band also passes the upper crossover's
+    allpass, so the three bands add back with a flat level whatever the crossovers (only the phase turns, as every
+    crossover's does). Spread offsets each band's auto-pan swing by up to a third of a cycle, so they circle round each
+    other. Simple (Mode 0) is the single balance, as before Bands existed."""
 
     def __init__(self, ch):
         super().__init__(ch)
         self.ph = 0.0
         self.z = None
         self.where = 0.0                                            # the position last played, for the page
+        self.zb = None                                              # Bands: each band's smoothed position
+        self.bands_at = [0.0, 0.0, 0.0]
+        self.xz = {}                                                # the crossovers' filter states
+        self.xs = None
+
+    def _swing(self, n):
+        w = 2 * math.pi * self.p["rate"] / SR
+        ph = self.ph + w * np.arange(n)
+        self.ph = float((self.ph + w * n) % (2 * math.pi))
+        return ph
+
+    def _lr4(self, name, kind, hz, x):
+        key = (kind, round(min(hz, SR * 0.45), 1))
+        sos = _LR4.get(key)
+        if sos is None:
+            sos = butter(2, key[1], kind, fs=SR, output="sos")
+            sos = np.vstack([sos, sos])                             # Linkwitz-Riley: two second-order Butterworths
+            if len(_LR4) > 4000:
+                _LR4.clear()
+            _LR4[key] = sos
+        z = self.xz.get(name)
+        if z is None:
+            z = np.zeros((2, 2, x.shape[1]))
+        y, self.xz[name] = sosfilt(sos, x, axis=0, zi=z)
+        return y
 
     def chunk(self, x):
         if x.shape[1] < 2:
             return x
+        if int(self.p.get("mode", 0)) == 1:
+            return self._bands(x)
         n = len(x)
-        w = 2 * math.pi * self.p["rate"] / SR
-        ph = self.ph + w * np.arange(n)
-        self.ph = float((self.ph + w * n) % (2 * math.pi))
+        ph = self._swing(n)
         target = np.clip(self.p["pos"] + self.p["depth"] * np.sin(ph), -1.0, 1.0)
         a = SMOOTH
         if self.z is None:
@@ -816,6 +855,34 @@ class Pan(Effect):
         out = x.copy()
         out[:, 0] *= np.cos(ang) * math.sqrt(2)
         out[:, 1] *= np.sin(ang) * math.sqrt(2)
+        return out
+
+    def _bands(self, x):
+        p = self.p
+        n = len(x)
+        x1 = float(p.get("x1", 250.0))
+        x2 = max(float(p.get("x2", 2500.0)), x1 * 1.5)
+        low = self._lr4("lp1", "lowpass", x1, x)
+        rest = self._lr4("hp1", "highpass", x1, x)
+        low = self._lr4("ap2l", "lowpass", x2, low) + self._lr4("ap2h", "highpass", x2, low)   # the upper crossover's allpass
+        mid = self._lr4("lp2", "lowpass", x2, rest)
+        high = self._lr4("hp2", "highpass", x2, rest)
+        ph = self._swing(n)
+        sp = float(p.get("spread", 0.0)) * 2 * math.pi / 3
+        a = SMOOTH
+        if self.zb is None:
+            self.zb = [None, None, None]
+        out = np.zeros_like(x)
+        for b, (band, key) in enumerate(((low, "lo"), (mid, "mid"), (high, "hi"))):
+            target = np.clip(p["pos"] + float(p.get(key, 0.0)) + p["depth"] * np.sin(ph + b * sp), -1.0, 1.0)
+            if self.zb[b] is None:
+                self.zb[b] = np.array([target[0] * a])
+            pos, self.zb[b] = lfilter([1 - a], [1, -a], target, zi=self.zb[b])
+            self.bands_at[b] = float(pos[-1])
+            ang = (pos + 1) * (math.pi / 4)
+            out[:, 0] += band[:, 0] * np.cos(ang) * math.sqrt(2)
+            out[:, 1] += band[:, 1] * np.sin(ang) * math.sqrt(2)
+        self.where = float(np.mean(self.bands_at))
         return out
 
 
@@ -1202,6 +1269,8 @@ class Rack:
                 f.peak = 0.0
             elif isinstance(f, Pan):
                 r["pos"] = round(f.where, 3)
+                if int(f.p.get("mode", 0)) == 1:
+                    r["bands"] = [round(v, 3) for v in f.bands_at]           # Bands: where low, mid and high sit
             elif isinstance(f, fx_tone.Compressor):
                 r["gr"] = round(f.gr, 1)
                 f.gr = 0.0

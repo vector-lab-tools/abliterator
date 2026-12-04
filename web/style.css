@@ -1231,3 +1231,11 @@ html, body { overscroll-behavior-x: none; }
 .audiowarn .aw-t { flex: 1; }
 .audiowarn .aw-go { flex: none; font: 600 12px var(--mono); padding: 4px 12px; border-radius: 5px; border: 1px solid var(--gold); background: none; color: var(--gold); cursor: pointer; }
 .audiowarn .aw-go:hover { background: var(--gold); color: #14161b; }
+
+/* Pan in Bands mode: a wider strip, a dot for each band (low dark, mid, high light) */
+.fxpan.bands .track { width: 120px; }
+.fxpan.bands .track i.b0 { background: #7a5f3a; }
+.fxpan.bands .track i.b1 { background: #a8875a; }
+.fxpan.bands .track i.b2 { background: #e0c48f; }
+/* a narrow card's switch (Pan's Mode) without its label, so its choices fit beside the (?) */
+.fxs.narrow .fxseg > span { display: none; }

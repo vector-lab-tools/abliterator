@@ -400,3 +400,10 @@ h3 .meterbadge { font-size: 0.55em; vertical-align: 0.3em; }
 .fxcards figcaption { margin-top: 0.35rem; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-dim); }
 ol.steps { padding-left: 1.3rem; }
 ol.steps li { margin: 0.3rem 0; }
+
+/* a narrow picture beside its paragraph (the folded strips on the Sources page) */
+.sidefig { display: flex; gap: 1.6rem; align-items: flex-start; }
+.sidefig > p { flex: 1; margin-top: 0; }
+.sidefig figure { flex: none; width: 104px; margin: 0.2rem 0 0; }
+.sidefig figcaption { font-size: 0.78rem; line-height: 1.35; margin-top: 0.4rem; }
+@media (max-width: 640px) { .sidefig { flex-direction: column; } }

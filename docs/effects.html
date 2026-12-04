@@ -60,7 +60,7 @@
   <div class="wrap hero-inner">
     <span class="kicker">Abliterator · signal chain · effects</span>
     <h1><span class="glitch" id="title" data-text="Effects">Effects</span></h1>
-    <p class="tagline">The effect chain is audio processing on the sound the model has already written, up to eight effects in any order, each written for this instrument so that it gives the same output whatever block size it is fed.</p>
+    <p class="tagline">The effect chain is audio processing on the sound the model has already written, with the Sources added to it, up to eight effects in any order, each written for this instrument so that it gives the same output whatever block size it is fed.</p>
   </div>
 </section>
 
@@ -69,7 +69,7 @@
   <section class="section wrap reveal" id="chain">
     <span class="num">01</span>
     <h2>The chain</h2>
-    <p class="lede">The effects act on audio the model has already written. The Model layers, in contrast, act inside the model. The chain sits in the output section, where the model's sound (slowed first if Speed is set) goes through De-click and auto level, then through the chain, and then through Dynamics, Width, the low-pass, the limiter and the volume. <b>Bypass</b> on the Output panel skips the output section, the chain included. Session's tracks have effects of their own on each channel strip (gain, high-pass, low-pass, delay and reverb), which are apart from this chain.</p>
+    <p class="lede">The effects act on audio the model has already written. The Model layers, in contrast, act inside the model. The chain sits in the output section, where the model's sound (slowed first if Speed is set) goes through De-click and auto level, then has the <a href="sources.html">Sources</a> added to it, then goes through the chain, and then through Dynamics, Width, the low-pass, the limiter and the volume. <b>Bypass</b> on the Output panel skips the output section, the Sources and the chain included. Session's tracks have effects of their own on each channel strip (gain, high-pass, low-pass, delay and reverb), which are apart from this chain.</p>
     <figure>
       <a class="shot" href="img/chain/fx-row-b.webp" data-cap="A chain of five between IN and OUT while it plays: Tape at 7.5 inches a second with its drive meter, EQ 8 classic with a low cut at 80 Hz and its curve, Crush, Pan with its dot left of centre, and De-click with its count; the dashed + adds a sixth."><img src="img/chain/fx-row-b.webp" width="2628" height="539" loading="lazy" alt="The Effects panel between IN and OUT: cards for Tape, EQ 8 classic, Crush, Pan and De-click, each with its knobs, and a dashed plus at the end."><span class="zoom">Zoom</span></a>
       <figcaption><b>The chain.</b> Up to eight, in one row from IN to OUT.</figcaption>

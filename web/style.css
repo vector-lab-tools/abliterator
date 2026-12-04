@@ -953,8 +953,8 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 .flow .fu circle { fill: #5fae74; }
 .flow .fu.off circle { fill: #4d5260; }
 .flow .fwave { fill: none; stroke: #6d8fb3; stroke-width: .8; }
-.flow #fl-fx rect { fill: #23272f; }
-.flow #fl-fx rect.on { fill: #a8875a; }
+.flow :is(#fl-fx, #fl-ins) rect { fill: #23272f; }
+.flow :is(#fl-fx, #fl-ins) rect.on { fill: #a8875a; }
 .flow .fbar0 { fill: #23272f; }
 .flow .fbar { fill: #5fae74; }
 .strip.steercard .padwrap .ax.x { width: auto; height: auto; padding: 0; border: 0; border-radius: 0; background: none; font: 10.5px var(--mono); color: #7d8290; cursor: default; line-height: 18px; }
@@ -995,7 +995,7 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 /* readings arrive every 120 ms while playing (app.js poll); the transitions smooth the steps */
 .strip .uview i, .strip .uview b, .strip .sq span, .strip .sq div { transition: opacity .3s, background-color .3s, color .3s, box-shadow .3s; }
 .strip .spx .px i { transition: opacity .35s, background-color .35s, box-shadow .35s; }
-.flow #fl-fx rect { transition: fill .3s; }
+.flow :is(#fl-fx, #fl-ins) rect { transition: fill .3s; }
 @media (prefers-reduced-motion: reduce) { .strip .sled.live { animation: none; opacity: .7; } }
 .flow .fu.fs circle { fill: #c99a52; }
 .flow .fu.fs.off circle { fill: #4d5260; }

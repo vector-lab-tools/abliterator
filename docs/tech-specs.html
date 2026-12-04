@@ -98,7 +98,7 @@
 <h3 id="measuring">Measuring</h3>
 <p><code>measure.py</code> takes a render and measures its level, clipping, silent frames, spectral centroid, spectral flatness, long-term spectrum and spectral flux. A render is then called broken by <code>calibrate.broken</code> in four cases: when it clips (more than 0.1% of samples at 0.98 or above), when it falls silent (more than a quarter of its 40 ms frames below −55 dBFS, or a level 24 dB below the plain model’s), when it is overdriven (RMS above −12 dBFS), or when it turns to noise (spectral flatness above 0.3 and three times the plain model’s). Every control and unit setting was swept and measured in this way, and these sweeps make up the calibration that the knobs use (<code>data/calibration/mrt2_small.json</code>). The Tune view lays the same sweeps out as clips, so that a range can be set by ear. The engine’s offline render (<code>Proc.render</code>) gives the same audio as a live take with the same recipe, sample for sample, and every measurement on this page was made through it.</p>
 <h3 id="after-the-model">After the model</h3>
-<p>The output section and the effects (<code>dsp.py</code>, <code>postfx.py</code>) are written in numpy and scipy, so their output is the same at any block size: de-click, auto level, a chain of up to eight effects, a compressor and gate, stereo width and spread, a low-pass, a limiter and a volume. <a href="effects.html">Effects</a> and <a href="output.html">Output</a> describe them. Speed (<code>speed.py</code>) sits between the model and the output section.</p>
+<p>The output section, the Sources and the effects (<code>dsp.py</code>, <code>postfx.py</code>, <code>src_*.py</code>) are written in numpy and scipy, so their output is the same at any block size: de-click, auto level, a row of up to six sources, a chain of up to eight effects, a compressor and gate, stereo width and spread, a low-pass, a limiter and a volume. <a href="sources.html">Sources</a>, <a href="effects.html">Effects</a> and <a href="output.html">Output</a> describe them. Speed (<code>speed.py</code>) sits between the model and the output section.</p>
 <h3 id="where-things-are">Where things are</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -139,6 +139,10 @@
 <tr>
 <td><code>backend/abliterator/dsp.py</code>, <code>postfx.py</code>, <code>speed.py</code></td>
 <td>The output section, the effect chain and Speed</td>
+</tr>
+<tr>
+<td><code>backend/abliterator/fx_synth.py</code>, <code>src_*.py</code></td>
+<td>The Sources: Oscillators, Partials, Sub, Crystal, Wind, Cloud, Memory and Loop</td>
 </tr>
 <tr>
 <td><code>backend/server.py</code>, <code>mrt2.py</code></td>

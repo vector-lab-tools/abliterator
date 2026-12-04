@@ -771,7 +771,7 @@ const outKnobs = [
 const outToggles = [toggle("Bypass", () => !S.master.on, (v) => sendMaster({ on: !v })), toggle("Level", () => !!S.master.level, (v) => sendMaster({ level: v })),
   toggle("Limiter", () => !!S.master.limit, (v) => sendMaster({ limit: v })), toggle("De-click", () => !!S.master.declick, (v) => sendMaster({ declick: v }))];
 outToggles[3].title = "De-click: redraws the few-sample bursts a unit can make the model write (Quantise at low bits makes them), across 1.3 ms of look-ahead; drum attacks are left as they are";
-outToggles[0].title = "Bypass: the model straight to Volume, skipping auto level, the effects, Dynamics, Width/Spread, the low-pass and the limiter";
+outToggles[0].title = "Bypass: the model straight to Volume, skipping auto level, the Sources, the effects, Dynamics, Width/Spread, the low-pass and the limiter";
 outToggles[1].title = "Auto level: holds the loudness steady (−20 dBFS) while the controls move, so a move is heard as a change of sound more than of level. Saved clips keep it.";
 const leadKnob = knob({ label: "Buffer", min: 1, max: 12, int: true, reset: 2, get: () => +(S.status.lead || 2), put: (v) => { S.status.lead = v; api("/api/lead", { lead: v }).catch(fail); }, fmt: (v) => `${(v + (S.status.lead_boost || 0)) * S.frameMs} ms`, tip: "frames made ahead of the sound card: shorter answers sooner and risks dropouts. Shown in gold when the engine has added frames by itself after a step ran long (given back one at a time after a quiet minute); the readout is then the total" });
 outKnobs.forEach((k) => $("#outknobs").appendChild(k));
@@ -1785,7 +1785,7 @@ const UNIT_VIEW = {
 const shortWord = (w) => (String(w).length > 7 ? String(w).slice(0, 6) + "." : String(w));
 const numQ = (v) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(3);
 // The Signal path panel: the stream through the model's layers (Steer and each unit marked where it acts, lit by
-// its reading), the codec, the model's sound and the effects. A stage scrolls to its panel when clicked.
+// its reading), the codec, the model's sound, the Sources and the effects. A stage scrolls to its panel when clicked.
 const FLOW = { el: null, key: null };
 function flowInit(N = 12, codec = "SpectroStream") {
   const host = $("#flow");
@@ -3148,7 +3148,7 @@ function buildMix() {
     }
     const x = h(`<button class="tg" title="Export this track or its clip, before or after its effects">⤓</button>`);
     x.addEventListener("click", () => menu(x, [{ head: `Export ${T().name}` },
-      ...[["clip_pre", "Clip, before effects", "the sound as the model made it"], ["clip_post", "Clip, after effects", `with a ${3} s tail`], ["track_pre", "Track, before effects", "looped to the mix length"], ["track_post", "Track, after effects", "looped, with level and pan"]]
+      ...[["clip_pre", "Clip, before Sources and effects", "the sound as the model made it"], ["clip_post", "Clip, after effects", `with a ${3} s tail`], ["track_pre", "Track, before Sources and effects", "looped to the mix length"], ["track_post", "Track, after effects", "looped, with level and pan"]]
         .map(([w, l, s]) => ({ label: l, sub: s, disabled: T().current === null, run: () => doExport({ what: w, track: t.i }) }))]));
     row.appendChild(x);
     el.appendChild(row);
@@ -3342,7 +3342,7 @@ function drawSettings() {
       <h4>How to cite it</h4><div class="cite" id="cite-h">${esc(harvard)}<button data-c="cite-h">Copy</button></div><div class="cite" id="cite-b">${esc(bib.replace(/\\n/g, "\n"))}<button data-c="cite-b">Copy</button></div>
       <h4>More on the site</h4><div class="links">
         <a href="${sw.site}" target="_blank" rel="noopener"><b>Abliterator</b><span>The instrument, its sounds and how it works</span></a>
-        <a href="${sw.site}#chain" target="_blank" rel="noopener"><b>Signal chain</b><span>Engine, Model layers, Speed, Effects and Output, each with a page of its own</span></a>
+        <a href="${sw.site}#chain" target="_blank" rel="noopener"><b>Signal chain</b><span>Engine, Model layers, Speed, Sources, Effects and Output, each with a page of its own</span></a>
         <a href="${sw.site}units.html" target="_blank" rel="noopener"><b>Model layers</b><span>Where the VAU units live and act, unit by unit</span></a>
         <a href="${sw.site}abliteration.html" target="_blank" rel="noopener"><b>What is Abliteration?</b><span>The word, and what it means for sound design</span></a>
         <a href="${sw.site}faq.html" target="_blank" rel="noopener"><b>FAQ</b><span>Questions people ask about it</span></a>

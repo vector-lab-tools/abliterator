@@ -549,27 +549,27 @@
       s += L(LX0 + LW, 75, CX, 75, "s-dim", ' stroke-dasharray="3 3"');
       s += R(CX, 40, 70, 70, "f-panel", ' rx="6" style="stroke:var(--fig-line)"');
       s += T(CX + 10, 62, "codec", "f-ink t-s"); s += T(CX + 10, 80, "tokens →", "f-dim t-xs"); s += T(CX + 10, 92, "1,920 × 2", "f-dim t-xs");
-      var boxes = [[580, 56, "level", "auto"], [652, 150, "effects", "4 slots"], [818, 54, "LP", "16 kHz"], [888, 58, "limiter", "· vol"]];
+      var boxes = [[576, 54, "level", "auto"], [638, 64, "sources", "added"], [710, 100, "effects", "4 slots"], [818, 54, "LP", "16 kHz"], [888, 58, "limiter", "· vol"]];
       boxes.forEach(function (b, j) {
-        var lit = j !== 1 || st.fx;
-        s += R(b[0], 40, b[1], 70, "f-panel", ' rx="6" style="stroke:' + (j === 1 && st.fx ? "var(--green)" : "var(--fig-line)") + '"');
+        var lit = j !== 2 || st.fx;
+        s += R(b[0], 40, b[1], 70, "f-panel", ' rx="6" style="stroke:' + (j === 2 && st.fx ? "var(--green)" : "var(--fig-line)") + '"');
         s += T(b[0] + 8, 62, b[2], lit ? "f-ink t-s" : "f-dim t-s"); s += T(b[0] + 8, 80, b[3], "f-dim t-xs");
-        if (j === 1) ["drive", "chorus", "delay", "reverb"].forEach(function (nm, q) { s += R(b[0] + 8 + q * 35, 88, 30, 12, q > 1 && st.fx ? "f-green" : "f-dim", ' rx="2" opacity="' + (q > 1 && st.fx ? 0.55 : 0.2) + '"'); s += T(b[0] + 10 + q * 35, 97, nm.slice(0, 5), "f-bg t-xs", ' style="font-size:7px"'); });
+        if (j === 2) ["drive", "chorus", "delay", "reverb"].forEach(function (nm, q) { s += R(b[0] + 6 + q * 22, 88, 20, 12, q > 1 && st.fx ? "f-green" : "f-dim", ' rx="2" opacity="' + (q > 1 && st.fx ? 0.55 : 0.2) + '"'); s += T(b[0] + 8 + q * 22, 97, nm.slice(0, 3), "f-bg t-xs", ' style="font-size:7px"'); });
       });
-      s += L(CX + 70, 75, 580, 75, "s-dim"); s += L(636, 75, 652, 75, "s-dim"); s += L(802, 75, 818, 75, "s-dim"); s += L(872, 75, 888, 75, "s-dim");
+      s += L(CX + 70, 75, 576, 75, "s-dim"); s += L(630, 75, 638, 75, "s-dim"); s += L(702, 75, 710, 75, "s-dim"); s += L(810, 75, 818, 75, "s-dim"); s += L(872, 75, 888, 75, "s-dim");
       // the audio lane, from the codec to the card
       s += T(CX, laneY - 70, "the audio, as drawn", "f-dim t-xs t-up");
       var d = "", dw = "", X0 = CX, X1 = 946, n = 220;
       for (i = 0; i <= n; i++) {
         var xx = X0 + (X1 - X0) * i / n, p = xx / 9 - t / 140, y = model(p, t);
-        var fxK = st.fx ? clamp((xx - 652) / 60, 0, 1) : 0;
+        var fxK = st.fx ? clamp((xx - 710) / 60, 0, 1) : 0;
         if (fxK > 0) y = y + fxK * (0.35 * model(p - 3.1, t) + 0.22 * model(p - 7.3, t) + 0.09 * Math.sin(p * 13 + t / 90));
         if (xx > 888) y = Math.tanh(y * 1.3);
         var yy = laneY - y * 34;
         d += (i ? "L" : "M") + xx.toFixed(1) + " " + yy.toFixed(1);
       }
       s += P(d, "s-acc", ' stroke-width="1.6" style="filter:drop-shadow(0 0 3px var(--accent))"');
-      [580, 652, 818, 888].forEach(function (bx) { s += L(bx, 112, bx, laneY + 44, "s-line", ' stroke-dasharray="2 4"'); });
+      [576, 638, 710, 818, 888].forEach(function (bx) { s += L(bx, 112, bx, laneY + 44, "s-line", ' stroke-dasharray="2 4"'); });
       s += T(X1 - 30, laneY + 60, "out", "f-dim t-xs t-up");
       f.svg.innerHTML = s;
       var parts = [];

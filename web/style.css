@@ -1208,3 +1208,6 @@ html, body { overscroll-behavior-x: none; }
 .srcc i.on:nth-child(5) { background: #a06a32; }
 .fxs.off .srci i, #pn-ins.bypassed .srci i { opacity: .15 !important; }
 .fxs.off .srcc i.on, #pn-ins.bypassed .srcc i.on { background: #5a606c; }
+
+/* Sources holds up to six cards: past the line's width they go on to a second line, not off its end */
+#pn-ins .fxrow { flex-wrap: wrap; row-gap: 8px; overflow-x: visible; }

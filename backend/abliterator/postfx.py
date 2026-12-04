@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from typing import Any, Dict, List, NamedTuple, Optional
 
 import numpy as np
@@ -117,6 +118,10 @@ def clean_slot(s: Optional[Dict[str, Any]], i: int, types: Optional[Dict[str, Di
     for key, _, lo, hi, d, scale, _u in types[t]["params"]:
         if given and key not in given and key in types[t].get("added", ()):
             continue                                                 # saved before this param existed: runs as it did then
+        if scale == "text":                                          # a name (Loop's clip): letters, digits and hyphens, kept as given
+            v = str(given.get(key, d) or "")
+            ps[key] = v if re.fullmatch(r"[0-9A-Za-z-]{0,40}", v) else d
+            continue
         try:
             v = float(given.get(key, d))
         except (TypeError, ValueError):
@@ -162,11 +167,12 @@ PRESETS = _file_presets()
 
 # The Sources row (before the effects): sound sources that play along with the model, each added to its sound.
 # Its own registry, filled by the instrument modules (fx_synth) with _register_ins.
-INS_MAX = 4
+INS_MAX = 6
 INS_TYPES: Dict[str, Dict[str, Any]] = {}
 INS_CLASSES: Dict[str, Any] = {}
 INS_JUMPS: Dict[str, set] = {}
 INS_PRESETS: Dict[str, List[Dict[str, Any]]] = {}
+INS_READ: Dict[str, Any] = {}                       # each source's reading for its card, from its module
 
 
 def catalogue(types: Optional[Dict[str, Any]] = None, presets: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -1206,12 +1212,8 @@ class Rack:
             if self.ins:                                             # what this card adds, dBFS RMS since last read
                 v = self.added.pop(id(f), 0.0)
                 r["level"] = round(20 * math.log10(v), 1) if v > 1e-6 else -120.0
-            if s["type"] == "synth":
-                r.update(fx_synth.reading(f))
-            elif s["type"] == "sub":
-                r.update(src_sub.reading(f))
-            elif s["type"] == "crystal":
-                r.update(src_crystal.reading(f))                                # the notes it is playing, and the input's loudness
+            if self.ins and s["type"] in INS_READ:
+                r.update(INS_READ[s["type"]](f))                     # what the source shows on its card: notes, voices, glints
             out.append(r)
         return out
 
@@ -1322,6 +1324,8 @@ def _register_ins(m) -> None:
     INS_CLASSES.update(m.INS_CLASSES_NEW)
     INS_JUMPS.update(getattr(m, "INS_JUMPS_NEW", {}))
     INS_PRESETS.update(_file_presets(INS_PRESETS_FILE, m.INS_TYPES_NEW))
+    if hasattr(m, "reading"):
+        INS_READ.update({t: m.reading for t in m.INS_TYPES_NEW})
 
 
-from . import fx_mod, fx_peq, fx_synth, fx_time, fx_tone, src_crystal, src_sub  # noqa: E402,F401
+from . import fx_mod, fx_peq, fx_synth, fx_time, fx_tone, src_cloud, src_crystal, src_memory, src_partials, src_sub, src_wind  # noqa: E402,F401

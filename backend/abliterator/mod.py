@@ -63,7 +63,7 @@ TARGETS = {"guidance": (0.0, 8.0), "temperature": (0.5, 2.0), "lowpass_hz": (100
 DOSE_SPAN = (-0.4, 0.4)
 DOSE_FULL = (-3.0, 3.0)
 LP_OCTAVES = 4.0
-PARAM_TGT = re.compile(r"(unit:\d{1,2}|pfx:[0-7]|ins:[0-3]):[a-z][a-z0-9_]{0,23}")
+PARAM_TGT = re.compile(r"(unit:\d{1,2}|pfx:[0-7]|ins:[0-5]):[a-z][a-z0-9_]{0,23}")
 QUANT = 512                                  # unit knobs move in 1/QUANT of their travel, so a strip re-attaches only on a real change
 
 

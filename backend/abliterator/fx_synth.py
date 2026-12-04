@@ -264,11 +264,18 @@ class Synth(fx.Effect):
 
 
 def reading(f: Synth) -> Dict[str, Any]:
-    if NOTES[int(f.p.get("notes", 0))] == "Hz":
+    """The notes playing, the input's loudness, and how loud each voice is now (0 to 1: its gain, the loudness it
+    follows and Mix's share), with how many voices the mode plays, for the card's lights."""
+    mode = NOTES[int(f.p.get("notes", 0))]
+    if mode == "Hz":
         notes = [f"{2 ** f.lf[0]:.0f} Hz"]
     else:
         notes = [NAMES[q] for q in f.pcs]
-    return {"notes": notes, "env": round(min(1.0, f.env / ENV_REF), 2)}
+    e = min(1.0, f.env / ENV_REF)
+    follow = float(f.p.get("follow", 0.5))
+    loud = ((1 - follow) + follow * e) * (f.gs if f.gs is not None else 1.0)
+    nv = int(f.p.get("voices", 3)) if mode == "Chord" else 2 if mode in ("Fifth", "Octave") else 1
+    return {"notes": notes, "env": round(e, 2), "nv": nv, "voices": [round(float(g) * loud, 2) for g in f.vg[:nv]]}
 
 
 # The first type in the Sources row (postfx.INS_TYPES), not an effect.

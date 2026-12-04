@@ -194,3 +194,20 @@ def test_the_master_reports_what_the_sources_row_adds():
     lv = m.readings()["ins_level"]
     assert -60 < lv < 0
     assert m.readings()["ins_level"] == -120.0                     # reading resets it
+
+
+def test_each_source_reports_what_it_adds():
+    r = fx.Rack(2, instruments=True)
+    r.update([{"id": 1, "type": "synth", "on": True, "params": {**BASE, "mix": 0.5}}, {"id": 2, "type": "sub", "on": True, "params": {"mix": 0.0}}])
+    r.process(chord((220.0,), s=1.0))
+    got = {x["id"]: x["level"] for x in r.readings()}
+    assert -60 < got[1] < 0 and got[2] == -120.0                  # the synth adds; the sub at Mix 0 adds nothing
+    assert all(x["level"] == -120.0 for x in r.readings())        # reading resets it
+
+
+def test_the_reading_has_a_level_for_each_voice():
+    e = synth(notes=0, voices=3)
+    e.process(chord((220.0, 261.63, 329.63)))
+    r = fs.reading(e)
+    assert r["nv"] == 3 and len(r["voices"]) == 3 and all(0 < v <= 1 for v in r["voices"])
+    assert fs.reading(synth(notes=fs.NOTES.index("Fifth")))["nv"] == 2

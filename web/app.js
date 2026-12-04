@@ -956,7 +956,14 @@ const FX_SPACE = new Set(["reverb", "plate", "hall", "delay", "shimmer"]);
 const FX_NARROW = new Set(["drive", "pan", "declick"]);
 const FX_WIDE = new Set(["synth"]);
 const FX_MID = new Set(["sub"]);                            // two rows of five
-const FX_SIX = new Set(["crystal"]);                        // rows of six                         // two long rows of knobs, so the Sources line stays short     // a knob a row, on a narrow card
+const FX_SIX = new Set(["crystal"]);                        // rows of six
+// each source's lights in its header, of a kind that suits it: Oscillators a light per voice, Sub five cells of level,
+// Crystal three lights, left, centre and right, that flash where each glint lands
+const SRC_IND = {
+  synth: `<span class="srci srcv" title="A light for each voice, as bright as it sounds now">${"<i></i>".repeat(4)}</span>`,
+  sub: `<span class="srci srcc" title="The sub's level now">${"<i></i>".repeat(5)}</span>`,
+  crystal: `<span class="srci srcl" title="Glints: a flash where each lands, left, centre or right. Exciter: its level">${"<i></i>".repeat(3)}</span>`,
+};                         // two long rows of knobs, so the Sources line stays short     // a knob a row, on a narrow card
 const FX_ZIG = new Set(["drive", "pan"]);                    // its rows offset left and right
 const FX_GRAPH = new Set(["filter", "eq", "eq8"]);          // a display only where a curve says more than the knobs
 // RBJ biquads as postfx._biquad designs them, for drawing: the magnitude in dB at frequency f
@@ -1156,7 +1163,7 @@ function drawFx(R = PFX) {
     if (!T) return;
     if (!full) row.appendChild(gapAdd(i, i === 0 ? `Add ${R === PINS ? "a source" : "an effect"} before ${R.what} 1` : `Add ${R === PINS ? "a source" : "an effect"} between ${R.what}s ${i} and ${i + 1}`, (b, k) => fxMenu(b, k, R)));
     const el = h(`<div class="fxs ${sl.on ? "" : "off"} ${FX_SPACE.has(sl.type) ? "space" : "tone"} ${FX_NARROW.has(sl.type) ? "narrow" : ""} ${FX_WIDE.has(sl.type) ? "wide" : ""} ${FX_MID.has(sl.type) ? "mid" : ""} ${FX_SIX.has(sl.type) ? "six" : ""} ${FX_ZIG.has(sl.type) ? "zig" : ""}"><div class="fxh"><button class="pw ${sl.on ? "on" : ""}" title="On or bypassed"></button>
-      <b class="fxn" title="Drag to move it in the row">${esc(T.label)}</b><span class="fxi">${i + 1}</span><button class="spre" title="This card's menu" aria-label="Card menu" aria-haspopup="menu">▾</button></div>
+      <b class="fxn" title="Drag to move it in the row">${esc(T.label)}</b><span class="fxi">${i + 1}</span>${R === PINS ? SRC_IND[sl.type] || "" : ""}<button class="spre" title="This card's menu" aria-label="Card menu" aria-haspopup="menu">▾</button></div>
       ${FX_GRAPH.has(sl.type) ? `<div class="fxg"><svg viewBox="0 0 ${GW} ${GH}" preserveAspectRatio="none" aria-hidden="true"></svg></div>` : ""}<div class="fxk"></div><div class="fxb"></div><button class="qhelp" type="button" aria-label="Help: ${esc(T.label)}" title="What ${esc(T.label)} does: how it works and its controls">?</button></div>`);
     el.querySelector(".pw").addEventListener("click", () => { fxSet(i, { on: !sl.on }, R); drawFx(R); });
     const fm = el.querySelector(".spre");
@@ -1201,6 +1208,7 @@ function drawFx(R = PFX) {
       const c = h(`<div class="fxcount" title="Bursts redrawn since this De-click was added"><span>fixed</span><b>0</b></div>`);
       el.querySelector(".fxk").before(c); R.leds[fxId(sl)] = { count: c.querySelector("b") };
     }
+    if (R === PINS && SRC_IND[sl.type]) Object.assign((R.leds[fxId(sl)] ??= {}), { ind: sl.type, cells: [...el.querySelectorAll(".srci i")], b: [0, 0, 0, 0, 0] });
     const byKey = Object.fromEntries(T.params.map((q) => [q.key, q]));
     const get = (q) => +(R.slots[i].params[q.key] ?? q.default);
     const put = (q, v) => { R.slots[i].params[q.key] = v; R.touched = Date.now(); R.flush(); paintG(); };
@@ -1251,6 +1259,7 @@ function paintFxLeds(s) {
   const now = Date.now();
   for (const [id, m] of [...Object.entries(PFX.leds || {}), ...Object.entries(PINS.leds || {})]) {
     if (m.peq) { m.spec = by[id]?.spec || null; m.peq.draw(); continue; }
+    if (m.ind) { paintSrcInd(m, by[id] || {}); if (!m.notes) continue; }
     if (m.notes) { m.notes.textContent = (by[id]?.notes || []).join(" ") || "–"; continue; }
     if (m.count) { if (by[id]?.fixed != null) m.count.textContent = by[id].fixed; continue; }
     if (m.pan) { m.pan.style.left = `${(((by[id]?.pos ?? 0) + 1) / 2 * 100).toFixed(1)}%`; continue; }
@@ -1259,6 +1268,31 @@ function paintFxLeds(s) {
     m.cells.forEach((c, j) => c.classList.toggle("on", d >= DRIVE_CELLS[j]));
     if (d > 4) m.hold = now + 1000;
     m.clip.classList.toggle("on", now < m.hold);
+  }
+}
+// a source card's lights (SRC_IND), from its reading: each falls back slowly so a short burst is seen
+function paintSrcInd(m, r) {
+  const lvl = Math.max(0, Math.min(1, ((r.level ?? -120) + 60) / 54));          // -60 to -6 dBFS RMS of what it adds
+  if (m.ind === "synth") {
+    const nv = r.nv || 1, v = r.voices || [];
+    m.cells.forEach((c, j) => {
+      c.hidden = j >= nv;
+      m.b[j] = Math.max(Math.min(1, v[j] || 0), m.b[j] * 0.7);
+      c.style.opacity = (0.15 + 0.85 * m.b[j]).toFixed(2);
+    });
+  } else if (m.ind === "sub") {
+    m.b[0] = Math.max(lvl, m.b[0] * 0.8);
+    const n = Math.round(m.b[0] * m.cells.length);
+    m.cells.forEach((c, j) => c.classList.toggle("on", j < n));
+  } else if (m.ind === "crystal") {
+    for (let j = 0; j < 3; j++) m.b[j] *= 0.55;
+    if (r.mode === "Exciter") {
+      m.b[3] = Math.max(lvl, m.b[3] * 0.8);
+      for (let j = 0; j < 3; j++) m.b[j] = m.b[3] * 3 > j ? Math.min(1, m.b[3] * 3 - j) : 0;
+    } else {
+      for (const [pan, amp] of r.glints || []) { const j = pan < -0.33 ? 0 : pan > 0.33 ? 2 : 1; m.b[j] = Math.max(m.b[j], Math.min(1, 0.4 + 0.6 * amp)); }
+    }
+    m.cells.forEach((c, j) => { c.style.opacity = (0.15 + 0.85 * m.b[j]).toFixed(2); });
   }
 }
 function adoptFx(fx, R = PFX) {

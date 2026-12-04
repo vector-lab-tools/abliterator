@@ -376,8 +376,8 @@ details.more summary { cursor: pointer; color: var(--text-2); font-size: 12.5px;
   grid-template-columns: minmax(0, 6.2fr) minmax(0, 3.6fr) minmax(0, 1.9fr);
   grid-template-areas: "engine steer out" "bend bend bend" "fx fx fx" "mods mods mods" "edit edit edit"; box-shadow: var(--shadow); }
 #pn-engine { grid-area: engine; } #pn-steer { grid-area: steer; } #pn-out { grid-area: out; } #pn-bend { grid-area: bend; }
-#modstrip { grid-area: mods; } #pn-edit { grid-area: edit; } .fxline { grid-area: fx; display: flex; gap: 8px; min-width: 0; }
-#pn-ins { flex: none; max-width: calc(100% - 320px); }   /* as wide as its cards need; Effects, which scrolls, keeps at least 320 px */ #pn-fx { flex: 1; min-width: 0; }
+#modstrip { grid-area: mods; } #pn-edit { grid-area: edit; } .fxline { grid-area: fx; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+#pn-ins { flex: 0 1 auto; max-width: 100%; }   /* as wide as its cards need; when Effects would get less than 320 px it goes to the next line */ #pn-fx { flex: 1 1 320px; min-width: 320px; }
 @media (max-width: 700px) { .fxline { flex-direction: column; } #pn-ins { max-width: none; } }
 @media (max-width: 1150px) { .synth { grid-template-columns: 1fr 1fr; grid-template-areas: "engine engine" "steer out" "bend bend" "fx fx" "mods mods" "edit edit"; } }
 @media (max-width: 700px) { .synth { grid-template-columns: 1fr; grid-template-areas: "engine" "steer" "out" "bend" "fx" "mods" "edit"; } }
@@ -1195,3 +1195,15 @@ html, body { overscroll-behavior-x: none; }
 .tipbox { position: fixed; z-index: 90; max-width: 320px; padding: 6px 8px; border-radius: 6px; background: #14161b; border: 1px solid #3a3f4a;
   color: #d9dbe1; font: 11.5px/1.4 -apple-system, system-ui, sans-serif; white-space: pre-line; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 .tipbox[hidden] { display: none; }
+
+/* a source card's lights, in its header (SRC_IND): a light per voice (Oscillators), five cells (Sub), three lights (Crystal) */
+.srci { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; }
+.srcv i, .srcl i { width: 5px; height: 5px; border-radius: 50%; background: var(--fxc); opacity: .15; }
+.srcl i { background: #cfe8f2; }
+.srcv i[hidden] { display: none; }
+.srcc i { width: 5px; height: 3px; border-radius: 1px; background: #2a2e37; }
+.srcc i.on { background: #4d8f52; }
+.srcc i.on:nth-child(n+4) { background: #a08a3c; }
+.srcc i.on:nth-child(5) { background: #a06a32; }
+.fxs.off .srci i, #pn-ins.bypassed .srci i { opacity: .15 !important; }
+.fxs.off .srcc i.on, #pn-ins.bypassed .srcc i.on { background: #5a606c; }

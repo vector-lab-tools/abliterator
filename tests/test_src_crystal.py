@@ -71,3 +71,11 @@ def test_same_output_whatever_the_block_size():
             e = crystal(mode=mode, density=12.0)
             b = np.concatenate([e.process(x[i:i + bs]) for i in range(0, len(x), bs)])
             assert np.allclose(a, b, atol=1e-8), (mode, bs)
+
+
+def test_glints_are_reported_once_where_they_land():
+    e = crystal(density=20.0, spread=1.0)
+    e.process(tone(220.0, s=2.0))
+    g = sc.reading(e)["glints"]
+    assert g and all(-1 <= pan <= 1 and 0 < amp <= 1 for pan, amp in g)
+    assert sc.reading(e)["glints"] == []                          # reading clears them

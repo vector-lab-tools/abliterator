@@ -1110,6 +1110,7 @@ class Rack:
         self.ch = ch
         self.ins = instruments                        # the Sources row: its own types, cleaned by clean_ins
         self.classes, self.jumps = (INS_CLASSES, INS_JUMPS) if instruments else (CLASSES, JUMPS)
+        self.added: Dict[int, float] = {}             # Sources: each card's RMS of what it adds, loudest block since last read
         self.slots: List[Dict[str, Any]] = []
         self.fx: List[Optional[Effect]] = []
         self.smooth = False
@@ -1175,6 +1176,10 @@ class Rack:
             new[i] = s
         self.slots = new
 
+    def _added(self, f, d: np.ndarray):
+        if len(d):
+            self.added[id(f)] = max(self.added.get(id(f), 0.0), float(np.sqrt(np.mean(d ** 2))))
+
     def active(self) -> bool:
         return any(s["on"] for s in self.slots) or self.next is not None
 
@@ -1198,7 +1203,10 @@ class Rack:
                 r["fixed"] = f.dc.repaired
             elif s["type"] == "peq":
                 r["spec"] = [round(float(v), 1) for v in f.spec]             # its output's spectrum, for the curve's backdrop
-            elif s["type"] == "synth":
+            if self.ins:                                             # what this card adds, dBFS RMS since last read
+                v = self.added.pop(id(f), 0.0)
+                r["level"] = round(20 * math.log10(v), 1) if v > 1e-6 else -120.0
+            if s["type"] == "synth":
                 r.update(fx_synth.reading(f))
             elif s["type"] == "sub":
                 r.update(src_sub.reading(f))
@@ -1255,6 +1263,8 @@ class Rack:
                     continue
                 y = f.process(x)                                     # every slot runs, so turning one on starts with a settled tail
                 if s["on"]:
+                    if self.ins:
+                        self._added(f, y - x)
                     x = y
             self.t += len(x)
             return x if self.on else dry
@@ -1278,7 +1288,10 @@ class Rack:
             L = max(1, min(L, n - pos))
             xin = y = x[pos:pos + L]
             for i in range(len(self.fx)):
+                pre = y
                 y = self._slot(i, y, t)
+                if self.ins:
+                    self._added(self.fx[i], y - pre)
             ks = _ramp(self.kon, self.on, L, FADE)                  # the panel's switch, crossfaded
             if not (self.kon == FADE and ks[-1] == FADE):
                 y = xin if self.kon == 0 and ks[-1] == 0 else xin + (ks / FADE).astype(x.dtype)[:, None] * (y - xin)

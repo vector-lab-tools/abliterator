@@ -83,6 +83,7 @@ class Crystal(fx.Effect):
         self.z2 = np.zeros((1, 2, 2))                     # and the second
         self.za = np.zeros((1, 2))                        # the top's own level, per channel
         self.gm = self.gs = None
+        self.flashes: List[tuple] = []                    # (pan, amplitude) of the glints started since the page last read
         w = np.hanning(WIN)
         self.win = w
         f = np.fft.rfftfreq(WIN, 1 / SR)
@@ -120,6 +121,8 @@ class Crystal(fx.Effect):
         left, right = math.cos((pan + 1) * math.pi / 4) * math.sqrt(2), math.sin((pan + 1) * math.pi / 4) * math.sqrt(2)
         t0 = w * WINDOW + int(rng.integers(WINDOW))
         self.glints.append((t0, hz, amp, left, right, max(1.0, p.get("decay", 400.0) / 1000 * SR)))
+        if len(self.flashes) < 64:
+            self.flashes.append((round(pan, 2), round(amp / 0.3, 2)))
         if len(self.glints) > MAX_GLINTS:
             self.glints.pop(0)
 
@@ -197,9 +200,12 @@ class Crystal(fx.Effect):
 
 
 def reading(f: Crystal) -> Dict[str, Any]:
+    """The notes the glints are drawn from, and the glints started since last read (where each sits, -1 left to 1
+    right, and how loud, 0 to 1), for the card's three lights; reading clears them."""
+    flashes, f.flashes = f.flashes, []
     if MODES[int(f.p.get("mode", 0))] == "Exciter":
-        return {"notes": []}
-    return {"notes": [fx_synth.NAMES[q] for q in f.pool]}
+        return {"notes": [], "glints": [], "mode": "Exciter"}
+    return {"notes": [fx_synth.NAMES[q] for q in f.pool], "glints": flashes, "mode": "Glints"}
 
 
 INS_TYPES_NEW = {"crystal": {"label": "Crystal", "params": PARAMS}}

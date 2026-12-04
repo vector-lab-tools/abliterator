@@ -421,7 +421,7 @@ details.more summary { cursor: pointer; color: var(--text-2); font-size: 12.5px;
 .outk { display: grid; gap: 6px; justify-items: center; flex: 1; }
 .outk .tgrow { justify-content: center; }
 #outmeter .master { height: 100%; min-height: 150px; }
-.bend { display: flex; gap: 8px; align-items: stretch; overflow-x: auto; padding-bottom: 2px; min-height: 120px; }
+.bend { display: flex; gap: 8px; align-items: stretch; overflow-x: auto; padding: 3px 3px 4px; min-height: 120px; }   /* room for a selected card's outline, which a scrolling row clips */
 .bend .strip { background: #22262e; }
 .bend .addend { flex: none; width: 34px; border: 1px dashed #3a3f4a; border-radius: 10px; background: transparent; color: #8a8f9b; font: 400 22px/1 var(--mono); cursor: pointer; display: grid; place-items: center; }
 .bend .addend:hover { color: var(--gold); border-color: var(--gold); }
@@ -922,6 +922,7 @@ body.moddrag .knob[data-mod].drophover svg { box-shadow: 0 0 0 3px var(--dragc),
 /* Steer as the first card of the Model layers row, outside the row that scrolls */
 #pn-bend .bendrow { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
 #pn-bend .bendrow > .bend { flex: 1; min-width: 0; }
+#pn-bend .bendrow > .steercard { margin: 3px 0 4px; }                 /* level with the cards in the row beside it */
 .bend .strip.steercard, .strip.steercard { width: auto; flex: none; align-items: stretch; background: #22262e; }
 .steercard .sh { align-items: center; }
 .steercard .st { flex: none; }

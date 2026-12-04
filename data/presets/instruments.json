@@ -832,6 +832,124 @@
     },
     "tip": "As loud as the model is: it swells and fades with it"
    }
+  ],
+  "harmonics": [
+   {
+    "name": "Organ",
+    "params": {
+     "notes": 0,
+     "voices": 3,
+     "octave": 0,
+     "count": 9,
+     "tilt": -3.0,
+     "even": 1.0,
+     "stretch": 1.0,
+     "shimmer": 0.1,
+     "glide": 300.0,
+     "hold": 1000.0,
+     "width": 0.5,
+     "follow": 0.4,
+     "level": -14.0,
+     "mix": 0.5
+    },
+    "tip": "Nine harmonics, gently falling, on the chord the model plays: an organ's steady tone"
+   },
+   {
+    "name": "Clarinet Pad",
+    "params": {
+     "notes": 0,
+     "voices": 3,
+     "octave": 0,
+     "count": 12,
+     "tilt": -6.0,
+     "even": 0.0,
+     "stretch": 1.0,
+     "shimmer": 0.25,
+     "glide": 2000.0,
+     "hold": 2000.0,
+     "width": 0.6,
+     "follow": 0.5,
+     "level": -12.0,
+     "mix": 0.5
+    },
+    "tip": "Odd harmonics only, a hollow tone, gliding slowly between chords"
+   },
+   {
+    "name": "Glass Bell",
+    "params": {
+     "notes": 1,
+     "octave": 1,
+     "count": 8,
+     "tilt": -4.0,
+     "even": 1.0,
+     "stretch": 1.18,
+     "shimmer": 0.4,
+     "glide": 800.0,
+     "hold": 1500.0,
+     "width": 0.8,
+     "follow": 0.6,
+     "level": -14.0,
+     "mix": 0.5
+    },
+    "tip": "The root an octave up, its harmonics stretched apart like a bell's"
+   },
+   {
+    "name": "Breathing Pad",
+    "params": {
+     "notes": 0,
+     "voices": 3,
+     "octave": 0,
+     "count": 16,
+     "tilt": -9.0,
+     "even": 0.7,
+     "stretch": 1.0,
+     "shimmer": 0.8,
+     "glide": 3000.0,
+     "hold": 3000.0,
+     "width": 0.9,
+     "follow": 0.6,
+     "level": -12.0,
+     "mix": 0.5
+    },
+    "tip": "Sixteen soft harmonics, each drifting on its own: a pad that breathes"
+   },
+   {
+    "name": "Pure Root",
+    "params": {
+     "notes": 1,
+     "octave": -1,
+     "count": 3,
+     "tilt": -12.0,
+     "even": 1.0,
+     "stretch": 1.0,
+     "shimmer": 0.2,
+     "glide": 1200.0,
+     "hold": 2000.0,
+     "width": 0.3,
+     "follow": 0.5,
+     "level": -10.0,
+     "mix": 0.5
+    },
+    "tip": "Nearly a sine on the root, an octave down"
+   },
+   {
+    "name": "Stretched Drone",
+    "params": {
+     "notes": 4,
+     "hz": 55.0,
+     "count": 16,
+     "tilt": -6.0,
+     "even": 1.0,
+     "stretch": 1.08,
+     "shimmer": 0.5,
+     "glide": 5000.0,
+     "width": 0.8,
+     "follow": 0.2,
+     "level": -14.0,
+     "mix": 0.5
+    },
+    "tip": "A drone at 55 Hz whose harmonics drift slightly out of tune with each other"
+   }
   ]
  }
 }

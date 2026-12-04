@@ -192,7 +192,7 @@
       <a class="stagecard" href="units.html#steer"><span class="sc-img"><img src="img/c-steer.webp" alt="" loading="lazy"></span><span class="sc-n">2</span><b>Steer</b><span class="sc-t">A dose along a direction, added to the stream at layer 6</span></a>
       <a class="stagecard" href="#layers"><span class="sc-img"><img src="img/c-layer.webp" alt="" loading="lazy"></span><span class="sc-n">3</span><b>Model layers</b><span class="sc-t">VAU units between the twelve transformer layers</span></a>
       <a class="stagecard" href="engine.html#speed"><span class="sc-img"><img src="img/chain/eng-speedpair.webp" alt="" loading="lazy"></span><span class="sc-n">4</span><b>Speed</b><span class="sc-t">The model's sound played slower, by Tape, Stretch or Smear, or Off</span></a>
-      <a class="stagecard" href="sources.html"><span class="sc-img"><img src="img/chain/src-partials.webp" alt="" loading="lazy"></span><span class="sc-n">5</span><b>Sources</b><span class="sc-t">Sounds that play along with the model: a synth, partials, a sub, glints, wind, a cloud, a memory, loops</span></a>
+      <a class="stagecard" href="sources.html"><span class="sc-img"><img src="img/chain/src-partials.webp" alt="" loading="lazy"></span><span class="sc-n">5</span><b>Sources</b><span class="sc-t">Sounds that play along with the model: a synth, harmonics, partials, a sub, glints, wind, a cloud, a memory, loops</span></a>
       <a class="stagecard" href="effects.html"><span class="sc-img"><img src="img/chain/fx-eq8.webp" alt="" loading="lazy"></span><span class="sc-n">6</span><b>Effects</b><span class="sc-t">Up to eight effects on the sound of the model and the Sources</span></a>
       <a class="stagecard" href="output.html"><span class="sc-img"><img src="img/chain/out-panel.webp" alt="" loading="lazy"></span><span class="sc-n">7</span><b>Output</b><span class="sc-t">De-click, auto level, Dynamics, width, low-pass, limiter, volume</span></a>
     </div>
@@ -295,6 +295,7 @@
         <thead><tr><th>Source</th><th>What it adds to the sound</th></tr></thead>
         <tbody>
           <tr><td><a href="sources.html#s-synth">Oscillators</a></td><td>Plays the notes it hears in the model, or a frequency you set, on a subtractive voice</td></tr>
+          <tr><td><a href="sources.html#s-harmonics">Harmonics</a></td><td>Builds an additive voice of sine harmonics on the notes it hears in the model</td></tr>
           <tr><td><a href="sources.html#s-partials">Partials</a></td><td>Resynthesises the model's strongest partials as sines that glide</td></tr>
           <tr><td><a href="sources.html#s-sub">Sub</a></td><td>Adds a sub-bass an octave or two under the model's bass</td></tr>
           <tr><td><a href="sources.html#s-crystal">Crystal</a></td><td>Adds glints on the model's notes, high up, or harmonics above its top end</td></tr>
@@ -306,10 +307,14 @@
       </table>
     </div>
     <p class="unit-desk-note">Each source as a card on the Sources row while the model plays, its lights showing what it does. Scroll along the row; a name opens its entry on the Sources page.</p>
-    <div class="unit-desk" tabindex="0" aria-label="The eight sources' cards; scroll sideways for more">
+    <div class="unit-desk" tabindex="0" aria-label="The sources' cards; scroll sideways for more">
         <figure class="ucard src">
           <a class="shot" href="img/chain/src-synth.webp" data-cap="Oscillators on the Sources row, at its defaults while the model plays. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-synth.webp" width="848" height="475" loading="lazy" alt="The Oscillators card on the Sources row, at its defaults."></a>
           <figcaption><b><a href="sources.html#s-synth">Oscillators</a></b><span class="uwhat">A subtractive voice on the notes the model plays, or at a frequency you set, through a Moog-style ladder</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-harmonics.webp" data-cap="Harmonics on the Sources row, with its Breathing Pad preset, while the model plays, building a chord of E, E♭ and D from the model. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-harmonics.webp" width="848" height="429" loading="lazy" alt="The Harmonics card on the Sources row, with its Breathing Pad preset."></a>
+          <figcaption><b><a href="sources.html#s-harmonics">Harmonics</a></b><span class="uwhat">An additive voice of up to sixteen sine harmonics on the model's notes, tilted, hollowed, stretched and shimmering</span></figcaption>
         </figure>
         <figure class="ucard src">
           <a class="shot" href="img/chain/src-partials.webp" data-cap="Partials on the Sources row, with its Ghost preset while the model plays. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-partials.webp" width="624" height="475" loading="lazy" alt="The Partials card on the Sources row, with its Ghost preset."></a>

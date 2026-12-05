@@ -2896,12 +2896,17 @@ const fmtMade = (m, short = false) => {
   return short && +x[1] === new Date().getFullYear() ? `${+x[3]} ${mon}, ${x[4]}` : `${+x[3]} ${mon} ${x[1]}, ${x[4]}`;
 };
 const fileName = (n) => n.replace(/[\/\\:*?"<>|]+/g, "-").trim() || "sound";
+// Each clip plays through a new Audio element: on one shared element, Safari 27.2 cancelled plays started from the
+// clip window (AbortError), and a new element for each play does not. The Tune grid keeps its own (#audition).
+let CLIP = null;
 function audition(id) {
-  const a = $("#audition");
-  if (SND.playing === id) { a.pause(); SND.playing = null; drawSounds(); return; }
-  a.src = `/api/sounds/${id}.wav`; a.play().catch(fail); SND.playing = id; drawSounds();
+  if (SND.playing === id && CLIP) { CLIP.pause(); SND.playing = null; drawSounds(); return; }
+  if (CLIP) CLIP.pause();
+  $("#audition").pause();
+  const a = CLIP = new Audio(`/api/sounds/${id}.wav`);
+  a.addEventListener("ended", () => { if (CLIP === a) { SND.playing = null; drawSounds(); } });
+  a.play().catch(fail); SND.playing = id; drawSounds();
 }
-$("#audition").addEventListener("ended", () => { SND.playing = null; drawSounds(); });
 $("#brsearch").addEventListener("input", drawSounds);
 
 // the sound window, on a double click: the sound drawn, its figures (/api/sounds/<id>/analysis) and exports
@@ -3032,8 +3037,8 @@ function drawSoundWin() {
   body.querySelector(".sw-play").addEventListener("click", () => audition(a.id));
   const seek = (e) => {
     const cv = e.currentTarget, t = ((e.clientX - cv.getBoundingClientRect().left) / cv.clientWidth) * f.seconds;
-    const au = $("#audition");
     if (SND.playing !== a.id) audition(a.id);
+    const au = CLIP;
     const go = () => { au.currentTime = Math.max(0, Math.min(f.seconds, t)); };
     if (au.readyState >= 1) go(); else au.addEventListener("loadedmetadata", go, { once: true });
   };
@@ -3044,7 +3049,7 @@ function drawSoundWin() {
   let last = "";
   const tick = () => {                                  // redrawn only when the playhead moves or the window is resized
     if ($("#sndwin").hidden) return;
-    const wv = body.querySelector(".sw-wave"), t = SND.playing === a.id ? $("#audition").currentTime : null;
+    const wv = body.querySelector(".sw-wave"), t = SND.playing === a.id && CLIP ? CLIP.currentTime : null;
     const key = `${t}|${wv.clientWidth}`;
     if (key !== last) {
       last = key;
@@ -3340,6 +3345,7 @@ function drawTune() {
 $("#tunegrid").addEventListener("click", (e) => {
   const b = e.target.closest(".tc"); if (!b) return;
   const a = $("#audition");
+  if (CLIP) { CLIP.pause(); if (SND.playing) { SND.playing = null; drawSounds(); } }
   document.querySelectorAll(".tc.playing").forEach((x) => x.classList.remove("playing"));
   if (a.dataset.cur === b.dataset.src && !a.paused) { a.pause(); return; }
   a.src = b.dataset.src; a.dataset.cur = b.dataset.src; a.play().catch(fail); b.classList.add("playing");

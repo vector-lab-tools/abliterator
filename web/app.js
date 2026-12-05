@@ -541,7 +541,7 @@ function effOf(tgt, base, t) {
 // change, still on its way, would be undone by an older answer)
 const flushMod = throttle(async () => {
   const sent = MOD.touched;
-  try { const r = await api("/api/mod", MOD.spec); if (!holding && MOD.touched === sent) { MOD.spec = r.mod; MOD.touched = Date.now(); } } catch (e) { fail(e); }
+  try { const r = await api("/api/mod", { ...MOD.spec, host_n: HOST.n ?? undefined }); if (!holding && MOD.touched === sent) { MOD.spec = r.mod; MOD.touched = Date.now(); } } catch (e) { fail(e); }
 }, 80);
 function sendMod() { MOD.touched = Date.now(); flushMod(); }
 function hintOn(el) {
@@ -598,6 +598,10 @@ $("#brrail").addEventListener("click", () => $("#browser").classList.remove("fol
 
 // ================================================================ MAKE
 const S = { presets: [], dirs: [], ranges: {}, doses: {}, preset: null, playing: false, engine: null, frameMs: 40, status: {}, sampling: {}, master: {} };
+// the plugin's parameters set from the host (status.params): n counts the host's changes the page has taken, and goes
+// with each modulation spec sent, so the engine keeps a macro the host set after it
+const HOST = { n: null };
+const PROG = { n: null };   // the plugin's program changes taken (status.program.n): each later one selects its preset in the menu
 const REC = { armed: false, on: false, from: 0, fromSample: 0, busy: false, stopping: false };   // the record button (see paintRec)
 function range() { return S.ranges[$("#full").checked ? "full" : "musical"] || [-0.4, 0.4]; }
 
@@ -630,6 +634,7 @@ async function loadPresets() {
   $("#preset").innerHTML = groups.map(([g, ps]) => `<optgroup label="${esc(g)}">${ps.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</optgroup>`).join("");
   if (keep && S.presets.some((p) => p.id === keep)) $("#preset").value = keep;
   pickPreset(true);
+  if (S.engine === "mrt2" && S.status.state === "ready" && !S.status.playing) api("/api/control", { preset: S.preset.id }).catch(fail);   // the host's Steer X and Y follow this preset
 }
 function pickPreset(keepSeed) {
   S.preset = S.presets.find((p) => p.id === $("#preset").value) || S.presets[0];
@@ -715,7 +720,7 @@ $("#preset").addEventListener("change", () => {
   pickPreset(false);
   // a preset brings its sampling (Strength, Temperature, Top-k): its own where it gives them, the model's otherwise
   if (S.engine === "mrt2") { sendSampling({ guidance: 3, temperature: 1.3, top_k: 40, ...(S.preset.mrt2 || {}) }); engKnobs.forEach((k) => k.paint?.()); }
-  if (S.playing && S.engine === "mrt2") api("/api/control", { preset: S.preset.id }).catch(fail);
+  if (S.engine === "mrt2" && S.status.state === "ready") api("/api/control", { preset: S.preset.id }).catch(fail);   // playing: the prompt changes; either way the host's Steer X and Y follow it
 });
 // a typed prompt: the server keeps it under Your prompts and embeds it
 $("#pform").addEventListener("submit", async (e) => {
@@ -2748,6 +2753,36 @@ $("#pw-layers").addEventListener("click", async () => {
   try { const r = await api("/api/chain", { lines: U.chain.filter((c) => c.on).map(lineOf), on: SW.layers }); showChainErrors(r.report || []); info(SW.layers ? "Model layers on" : "Model layers off: the model plays without vector bending", "", 2000); } catch (e) { fail(e); }
 });
 
+// the host's changes to the plugin's parameters, taken into the page's state at the next poll whatever was touched
+// last, so the next thing sent carries them; a knob being dragged is not repainted, and the pad not while dragged
+// a program change from the plugin: the server has chosen the preset (its prompt, sampling and directions), so the menu
+// shows it and the seed is its first, as choosing it here does, with nothing sent back
+function takeProgram(g) {
+  if (PROG.n === g.n) return;
+  const first = PROG.n === null;
+  PROG.n = g.n;
+  if (first || !S.presets.some((p) => p.id === g.preset)) return;
+  $("#preset").value = g.preset; pickPreset(false);
+  info(`program ${g.program}: ${S.preset.name}`, "", 2000);
+}
+function takeHost(p) {
+  if (HOST.n === null || p.n < HOST.n) { HOST.n = p.n; return; }      // the first status (adopted whole below), or a new engine
+  if (p.n === HOST.n) return;
+  const was = HOST.n, v = p.values, fresh = (id) => (p.host_at?.[id] || 0) > was && v[id] != null;
+  HOST.n = p.n;
+  let mod = false;
+  ["m1", "m2", "m3", "m4"].forEach((m, i) => { if (fresh(`macro${i + 1}`) && MOD.spec.sources[m]) { MOD.spec.sources[m].value = v[`macro${i + 1}`]; mod = true; } });
+  if (mod) { macroEls.forEach((k) => k.paint()); MODKNOBS.forEach((k) => k.paint()); drawTiles(); }
+  const [xn, yn] = p.axes || [], d = {};
+  if (xn && fresh("steer_x")) d[xn] = v.steer_x;
+  if (yn && fresh("steer_y")) d[yn] = v.steer_y;
+  if (Object.keys(d).length && !dragging) { Object.assign(S.doses, d); drawXY(); paintDoses(); }
+  if (fresh("strength")) S.sampling.guidance = v.strength;
+  if (fresh("temperature")) S.sampling.temperature = v.temperature;
+  if (fresh("strength") || fresh("temperature")) engKnobs.forEach((k) => k.paint?.());
+  if (fresh("volume")) { S.master.volume = v.volume; outKnobs.forEach((k) => k.paint?.()); hdrVol?.paint(); }
+}
+
 // polling the engine
 const ms = (v) => (v === null || v === undefined ? "–" : `${Math.round(v)} ms`);
 let dirsKnown = 0;
@@ -2790,6 +2825,8 @@ async function poll() {
       if (Date.now() - SW.touched > 800 && "steer_on" in s) { SW.steer = s.steer_on !== false; SW.layers = s.layers_on !== false; paintSwitches(); }
   });
   part("knobs", () => {
+      if (s.params) takeHost(s.params);
+      takeProgram(s.program || { n: 0 });
       if (s.doses && !dragging && !pendingDoses && !holding && Date.now() - dosesTouched > 400) {
         const changed = Object.keys(s.doses).some((k) => (S.doses[k] || 0) !== s.doses[k]);
         if (changed) { Object.assign(S.doses, s.doses); drawXY(); paintDoses(); }
@@ -2820,7 +2857,7 @@ async function poll() {
         if (dropped) S.dropAt = Date.now();
         const recent = Date.now() - (S.dropAt || 0) < 3000;
         ro.innerHTML = recent ? `<span class="bad">Dropouts</span>` : "Playing";
-        ro.title = `A step takes ${s.step_ms_p50.toFixed(1)} ms (${s.step_ms_p95.toFixed(1)} at worst) of its ${S.frameMs}; ${s.underruns} dropout${s.underruns === 1 ? "" : "s"} in ${s.seconds.toFixed(0)} s; a move heard after ${L.measured_ms.length ? L.measured_ms.map(Math.round).join(", ") + " ms" : "–"}`;
+        ro.title = `A step takes ${s.step_ms_p50?.toFixed(1) ?? "–"} ms (${s.step_ms_p95?.toFixed(1) ?? "–"} at worst) of its ${S.frameMs}; ${s.underruns ?? 0} dropout${s.underruns === 1 ? "" : "s"} in ${s.seconds?.toFixed(0) ?? "–"} s; a move heard after ${L.measured_ms.length ? L.measured_ms.map(Math.round).join(", ") + " ms" : "–"}`;
         engMeter.set(s.level || 0, s.level_lr, s.peak_lr); hdrMeter.set(s.level || 0, s.level_lr, s.peak_lr);
       } else {
         S.lastUnderruns = undefined;

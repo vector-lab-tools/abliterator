@@ -39,13 +39,15 @@ class MRT2Engine:
     def available() -> bool:
         return PY.exists()
 
-    def start(self, prompts: List[str], names: Optional[Dict[str, str]] = None):
+    def start(self, prompts: List[str], names: Optional[Dict[str, str]] = None, axes: Optional[List[str]] = None):
+        """`axes`: the Steer pad's x and y directions the host's Steer X and Y set until a take or the page names a
+        preset (the first preset's, as a take the plugin's notes start begins from it)."""
         if not self.available():
             self.status_text = "not installed (no .venv-mrt2)"
             return
         LOG.parent.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, ABLITERATOR_PROMPTS=json.dumps(prompts), ABLITERATOR_PRESET_NAMES=json.dumps(names or {}),
-                   PYTHONUNBUFFERED="1")
+                   ABLITERATOR_AXES=json.dumps(axes), PYTHONUNBUFFERED="1")
         self.p = subprocess.Popen([str(PY), str(PROC)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=open(LOG, "a"), env=env, text=True, bufsize=1, cwd=str(ROOT))
         self.status_text = "loading Magenta RT 2"

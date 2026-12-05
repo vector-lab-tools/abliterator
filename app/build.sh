@@ -2,6 +2,8 @@
 # Build dist/Abliterator.app and dist/Abliterator-<version>.dmg (Apple silicon, macOS 14 or later).
 # The app holds the shell, uv, the setup page and a copy of the code (the files git tracks or would track in
 # backend/, web/, app/ and data/, plus Tune's clips if this tree has them). It is signed ad hoc for now.
+# The disk image also holds the experimental AU and VST3 plugin, built here from plugin/ (CMake and JUCE 8, at
+# JUCE_DIR or ~/Projects/tools/JUCE) without installing it, in a folder with app/plugin-README.txt.
 #   app/build.sh [--no-dmg]
 set -e
 cd "$(dirname "$0")/.."
@@ -37,8 +39,15 @@ fi
 codesign --force --deep --sign - "$APP"
 echo "Built $APP ($(du -sh "$APP" | cut -f1))"
 if [ "$1" != "--no-dmg" ]; then
+  cmake -S plugin -B plugin/build-dmg -DCMAKE_BUILD_TYPE=Release -DABLITERATOR_INSTALL=OFF \
+    ${JUCE_DIR:+-DJUCE_DIR="$JUCE_DIR"} >/dev/null
+  cmake --build plugin/build-dmg -j >/dev/null
+  ART=plugin/build-dmg/Abliterator_artefacts/Release
   rm -f "dist/Abliterator-$V.dmg"
   mkdir "$T/dmg" && cp -R "$APP" "$T/dmg/" && ln -s /Applications "$T/dmg/Applications"
+  P="$T/dmg/Abliterator Plugin (experimental)"
+  mkdir "$P" && cp -R "$ART/AU/Abliterator.component" "$ART/VST3/Abliterator.vst3" "$P/"
+  sed "s/@VERSION@/$V/g" app/plugin-README.txt > "$P/README.txt"
   hdiutil create -quiet -volname "Abliterator $V" -srcfolder "$T/dmg" -ov -format UDZO "dist/Abliterator-$V.dmg"
   echo "Built dist/Abliterator-$V.dmg ($(du -sh "dist/Abliterator-$V.dmg" | cut -f1))"
 fi

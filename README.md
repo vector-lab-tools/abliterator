@@ -19,7 +19,7 @@
 
 **Author:** David M. Berry
 **Institution:** University of Sussex
-**Version:** 0.5.20
+**Version:** 0.6.0
 **Status:** beta
 **Licence:** GPL-3.0-or-later
 **DOI:** [10.5281/zenodo.24517766](https://doi.org/10.5281/zenodo.24517766)
@@ -89,7 +89,7 @@ Tests:
 
 ## Plugin
 
-An AU and VST3 instrument (`plugin/`) that plays the engine's sound into a track in Ableton Live or another host, on Apple silicon with macOS 14 or later. The engine still runs in the app, which must be running with the model ready; MIDI notes on its track play it: a take runs while a note is held, and a program change selects the preset. It is built from the source for now (`plugin/README.md`); an installer package is planned. The [Plugin page](https://vector-lab-tools.github.io/abliterator/plugin.html) covers setting it up, playing it, its parameters and its limits.
+An AU and VST3 instrument (`plugin/`) that plays the engine's sound into a track in Ableton Live or another host, on Apple silicon with macOS 14 or later. The engine still runs in the app, which must be running with the model ready; MIDI notes on its track play it: the sound comes through while a note is held, the first note starts a take that runs on between notes, and a program change selects the preset. It is very experimental. The release's disk image has it (AU and VST3) in a folder with a README.txt on installing it, and it can be built from the source (`plugin/README.md`). The [Plugin page](https://vector-lab-tools.github.io/abliterator/plugin.html) covers setting it up, playing it, its parameters and its limits.
 
 ## How it is built
 

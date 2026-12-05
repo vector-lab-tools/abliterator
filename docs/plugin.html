@@ -77,7 +77,9 @@
   <section class="section wrap reveal" id="setup">
     <span class="num">02</span>
     <h2>Setting up</h2>
-    <p class="lede">For now the plugin is built from the source, with CMake and JUCE 8. An installer package is planned.</p>
+    <p class="lede">The disk image of each release, from 0.6.0, has a folder called Abliterator Plugin (experimental) with the AU, the VST3 and a README.txt. The plugin is very experimental: it is new, has had little testing, and has bugs.</p>
+    <p>Install and open the Abliterator app first. Then copy <code>Abliterator.component</code> to <code>~/Library/Audio/Plug-Ins/Components</code> and <code>Abliterator.vst3</code> to <code>~/Library/Audio/Plug-Ins/VST3</code>. The plugins are not signed with a Developer ID; if macOS or Live will not load them, the README.txt gives the Terminal command that lets them load.</p>
+    <p>Or build it from the source, with CMake and JUCE 8:</p>
     <div class="term"><div class="label"><span>Build the plugin</span><span class="raw">AU and VST3</span></div><pre><code><span class="in">cmake -S plugin -B plugin/build -DCMAKE_BUILD_TYPE=Release</span>
 <span class="in">cmake --build plugin/build -j</span></code></pre></div>
     <p>Run both from the repository's root. The build copies the AU to <code>~/Library/Audio/Plug-Ins/Components</code> and the VST3 to <code>~/Library/Audio/Plug-Ins/VST3</code>.</p>
@@ -90,8 +92,8 @@
   <section class="section wrap reveal" id="playing">
     <span class="num">03</span>
     <h2>Playing</h2>
-    <p class="lede">MIDI notes play the plugin. Put it on a MIDI track: a take plays while at least one note is held, and stops a tenth of a second after the last one is released, so a MIDI clip decides when Abliterator plays.</p>
-    <p>Which note is played, and how hard, changes nothing: the model plays from its prompt, and the Sources keep following the model's pitches. A program change selects the preset with that number in the preset list, the first being 0. Live releases every note when its transport stops, so stopping Live ends the take. The model needs a moment of lead time, so its sound arrives a little after the note. Space is Live's; the page has no transport of its own in the plugin.</p>
+    <p class="lede">MIDI notes play the plugin. Put it on a MIDI track: its sound comes through while at least one note is held, fading in over 8 ms when a note is pressed and out over 120 ms when the last is released, so a MIDI clip decides when Abliterator is heard.</p>
+    <p>The first note starts the model, and it keeps playing between notes, so the Sources and Effects keep going underneath and a reverb's tail is there when the next note opens the sound. Stopping Live's transport ends the take, as do 30 seconds with no notes, and the next note starts a new one. The model needs a moment of lead time, so on the first note its sound arrives a little after the note; for a clean start in a recording, begin the clip with a short note a bar or so early. Which note is played, and how hard, changes nothing: the model plays from its prompt, and the Sources keep following the model's pitches. A program change selects the preset with that number in the preset list, the first being 0. Space is Live's; the page has no transport of its own in the plugin.</p>
     <p>To make audio from it, record the plugin onto an audio track as it plays, or export. In an export the plugin waits for the model, which plays only in real time, so the export takes as long as the music. Its output is not locked to Live's BPM setting.</p>
     <h3>The window</h3>
     <p>The plugin's window holds the Abliterator page in plugin mode, which fills the window, and the window can be resized. In the top bar, − and + set the page's zoom, from 50% to 150%. The zoom is kept with the set, and new instances of the plugin start at the last zoom chosen. Reload loads the page again.</p>
@@ -131,7 +133,7 @@
     <p class="lede">The engine writes its sound, after the whole output section, at 48 kHz into a shared buffer held in a file, <code>~/Library/Application Support/Abliterator/plugin.ring</code>. The plugin reads from that buffer on Live's audio thread and converts the sound to the project's sample rate.</p>
     <p>The engine keeps a little sound in the buffer ahead of what Live has read, which the top bar shows as Fill. When the plugin finds less sound there than it needs, it counts a dropout.</p>
     <p>Each side raises a counter in the same file while it runs, and each treats the other as present while that counter keeps changing. When a take starts and the plugin is present, the engine writes to the buffer and does not open the sound card; otherwise it plays on the sound card.</p>
-    <p>The plugin writes the MIDI notes it holds and the program changes it receives into the same file. When the first note is pressed the engine starts a take, and when the last is released it stops it. The nine parameters pass through the same file in both directions.</p>
+    <p>The plugin writes the MIDI notes it holds and the program changes it receives into the same file. When the first note is pressed the engine starts a take, which plays on until Live stops or 30 seconds pass with no notes; the plugin opens and closes its output on the notes. The nine parameters pass through the same file in both directions.</p>
     <p>The protocol is written up in <a href="https://github.com/vector-lab-tools/abliterator/blob/main/plugin/RING.md"><code>plugin/RING.md</code></a>.</p>
   </section>
 

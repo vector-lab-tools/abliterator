@@ -12,6 +12,9 @@ copy of stdout; anything else written to stdout, by this program or the librarie
     reader thread       commands from the server; doses, master, sampling and lead are set here
                         by single assignments, so a step sees the old value or the new
     callback            the sound card: plays the ring through the master chain, logs DAC times
+    ring-params thread  the plugin's nine parameters (plugin/RING.md), every 40 ms whether or not a take plays: the
+                        host's changes applied through control() and set_mod(), as the page's are, and the engine's
+                        settings published to the host when they change
 
 MLX evaluates on the thread that made its streams, so generation stays on the main thread. The
 sampler holds at most lead_eff() frames beyond what the Speed stage has read.
@@ -51,6 +54,7 @@ from abliterator import mod  # noqa: E402
 from abliterator import scope as scp  # noqa: E402
 from abliterator.spectro import Spectro  # noqa: E402
 from abliterator.dsp import Conceal, Master  # noqa: E402
+from abliterator.plugin_ring import PARAM_IDS, Params  # noqa: E402
 
 SR, HOP, FRAME_MS, CHANNELS = 48000, 1920, 40, 2
 DEVICE_S = 0.040                       # the sound card's queue (see play)
@@ -355,6 +359,10 @@ class Proc:
         self.freezing = None
         self.stream = None
         self.pring = None                                 # the plugin's ring (plugin_ring.Ring), opened by main()
+        self.hparams = None                               # the ring's parameters (plugin_ring.Params), made when the model is ready
+        self.axes: Tuple[Optional[str], Optional[str]] = (None, None)   # the Steer pad's x and y directions: the current preset's
+        self.host_n = 0                                   # host changes applied, all slots; rises by one with each
+        self.host_at: Dict[str, int] = {}                 # each parameter's host_n when the host last set it
         self.plugin_take = False                          # the last take started on the plugin's ring (set at ▶, kept until the next)
         self.spectro = Spectro(SR)
         self.meters = scp.Scope(self._scope_layer)        # the scopes on the model path: meters, recorded nowhere
@@ -764,6 +772,8 @@ class Proc:
             self.stop()
         self._reset()
         self.preset, self.seed = preset, int(seed)
+        if preset.get("x") or preset.get("y"):
+            self.axes = (preset.get("x"), preset.get("y"))
         self.sampling = {**DEFAULTS, **(preset.get("mrt2") or {}), **(sampling or {})}
         self.prompt = preset["prompt"]
         self.state = self.initial_state(self.seed)
@@ -1124,8 +1134,12 @@ class Proc:
             return "gap"
 
     # ------------------------------------------------------------------ controls (reader thread)
-    def control(self, doses=None, master=None, sampling=None, prompt=None, steer_on=None) -> Dict[str, Any]:
+    def control(self, doses=None, master=None, sampling=None, prompt=None, steer_on=None, axes=None) -> Dict[str, Any]:
+        """A move from the page (or the host). `axes` is the [x, y] directions of the preset the page has chosen, the
+        ones the host's Steer X and Y set."""
         with self.lock:
+            if axes:
+                self.axes = (axes[0] if len(axes) > 0 else None, axes[1] if len(axes) > 1 else None)
             return self._control(doses, master, sampling, prompt, steer_on)
 
     def heard_chain(self) -> List[str]:
@@ -1191,14 +1205,104 @@ class Proc:
         return {"doses": dict(self.doses), "master": dict(self.master_base), "sampling": dict(self.sampling), "steer_on": self.steer_on}
 
     def set_mod(self, spec: Dict[str, Any]) -> Dict[str, Any]:
-        """New modulation: heard from the next frame, and recorded as a move so replays follow it."""
+        """New modulation: heard from the next frame, and recorded as a move so replays follow it. A spec from the page
+        carries `host_n`, the host changes it had taken when it was sent; a macro the host set after that keeps the
+        host's value, since the page's is older."""
+        seen = spec.get("host_n") if isinstance(spec, dict) else None
         s = mod.clean(spec, list(self.vectors))
         with self.lock:
             t = self.stream.time if self.playing else None
+            if isinstance(seen, (int, float)):
+                for i, m in enumerate(mod.MACROS):
+                    if self.host_at.get(PARAM_IDS[i], 0) > seen:
+                        s["sources"][m]["value"] = self.mod_spec["sources"][m]["value"]
             self.mod_spec = s
             if self.playing:
                 self.pending.append({"t": t, "frame": None, "move": {"mod": s}})
         return {"mod": s}
+
+    # ------------------------------------------------------------------ the plugin's parameters (plugin/RING.md)
+    def param_values(self) -> List[Optional[float]]:
+        """The nine settings as the host sees them, before modulation, in the ring's slot order: the macros' values,
+        the doses on the pad's x and y directions (None while a direction is not known), guidance, temperature and
+        the master volume."""
+        src = self.mod_spec["sources"]
+        out: List[Optional[float]] = [float(src[m]["value"]) for m in mod.MACROS]
+        for name in self.axes:
+            out.append(float(self.doses.get(name, 0.0)) if name in self.vectors else None)
+        out += [float(self.sampling.get("guidance", DEFAULTS["guidance"])), float(self.sampling.get("temperature", DEFAULTS["temperature"])),
+                float(self.master_base.get("volume", 0.5))]
+        return out
+
+    def apply_host(self, changes: Dict[int, float]) -> Dict[int, float]:
+        """The host's changes, {slot: value}, applied as the page's controls apply theirs: the macros through set_mod
+        (the whole spec with the new values), the rest through control(). Returns the slots applied with the values
+        the engine took. A Steer slot whose direction is not known is not applied."""
+        done: Dict[int, float] = {}
+        macros = {i: v for i, v in changes.items() if i < 4}
+        if macros:
+            spec = {"sources": {k: dict(v) for k, v in self.mod_spec["sources"].items()}, "routes": list(self.mod_spec["routes"])}
+            for i, v in macros.items():
+                spec["sources"][mod.MACROS[i]]["value"] = v
+            s = self.set_mod(spec)["mod"]
+            done.update({i: s["sources"][mod.MACROS[i]]["value"] for i in macros})
+        doses, sampling, master = {}, {}, {}
+        lo, hi = mod.DOSE_SPAN
+        for i, v in changes.items():
+            if i in (4, 5):
+                name = self.axes[i - 4]
+                if name in self.vectors:
+                    doses[name] = min(hi, max(lo, v))
+            elif i == 6:
+                sampling["guidance"] = v
+            elif i == 7:
+                sampling["temperature"] = v
+            elif i == 8:
+                master["volume"] = v
+        if doses or sampling or master:
+            r = self.control(doses=doses or None, master=master or None, sampling=sampling or None)
+            for i in changes:
+                if i in (4, 5) and self.axes[i - 4] in doses:
+                    done[i] = r["doses"][self.axes[i - 4]]
+                elif i == 6:
+                    done[i] = r["sampling"]["guidance"]
+                elif i == 7:
+                    done[i] = r["sampling"]["temperature"]
+                elif i == 8:
+                    done[i] = float(r["master"]["volume"])
+        for i in sorted(done):
+            self.host_n += 1
+            self.host_at[PARAM_IDS[i]] = self.host_n
+        return done
+
+    def params_tick(self) -> Optional[tuple]:
+        """One reading of the ring's parameters, once the model is ready: the first publishes all nine (so the plugin
+        starts in step) and takes the host's sequence numbers as they stand; later ones apply the host's changes and
+        publish the engine's. Returns Params.tick's (applied, published), or None while there is nothing to do."""
+        r = self.pring
+        if r is None or getattr(r, "mm", None) is None or self.status_text != "ready":
+            return None
+        if self.hparams is None or self.hparams.ring is not r:
+            self.hparams = Params(r)
+        return self.hparams.tick(self.param_values, self.apply_host)
+
+    def start_params(self, every: float = FRAME_MS / 1000):
+        """A thread that calls params_tick every frame's length, whether or not a take plays."""
+        def run():
+            while True:
+                time.sleep(every)
+                try:
+                    self.params_tick()
+                except Exception:
+                    traceback.print_exc()
+        threading.Thread(target=run, name="ring-params", daemon=True).start()
+
+    def params_status(self) -> Dict[str, Any]:
+        """For the page: the nine values, the count of host changes applied, when each parameter was last set by the
+        host (as that count), and the pad's directions."""
+        v = self.param_values() if self.status_text == "ready" else [None] * len(PARAM_IDS)
+        return {"n": self.host_n, "values": {k: (None if x is None else round(x, 6)) for k, x in zip(PARAM_IDS, v)},
+                "host_at": dict(self.host_at), "axes": list(self.axes)}
 
     def scope(self, seconds: float = 3.0, points: int = 300) -> Optional[List[List[float]]]:
         """The last seconds of the model's sound as played (after Speed, before the output section), as (min, max)
@@ -1241,7 +1345,8 @@ class Proc:
              "diag": {"status_ms_p50": round(float(np.median(self.status_ms)), 1) if self.status_ms else None, "status_ms_max": round(max(self.status_ms), 1) if self.status_ms else None,
                       "slow_steps": list(self.slow)[-12:], "gc": list(self.gcs)[-20:]},
              "mlp_width": int(self.components[(0, "mlp")].weight.shape[1]) if getattr(self, "components", None) else None,
-             "audio": self.audio(), "freezing": self.freezing, "frames_recorded": self.rec_n, "samples_heard": self.heard_n, "cpu_s": time.process_time()}   # this process's CPU seconds, all threads
+             "audio": self.audio(), "freezing": self.freezing, "frames_recorded": self.rec_n, "samples_heard": self.heard_n, "cpu_s": time.process_time(),   # this process's CPU seconds, all threads
+             "params": self.params_status()}
         if self.playing:
             sm = np.array(self.step_ms) if self.step_ms else np.zeros(1)
             now = self.stream.time
@@ -1530,7 +1635,7 @@ def reader(p: Proc):
             elif cmd == "control":
                 if p.status_text != "ready":
                     raise RuntimeError("not ready")
-                send({"id": rid, "ok": True, **p.control(m.get("doses"), m.get("master"), m.get("sampling"), m.get("prompt"), m.get("steer_on"))})
+                send({"id": rid, "ok": True, **p.control(m.get("doses"), m.get("master"), m.get("sampling"), m.get("prompt"), m.get("steer_on"), m.get("axes"))})
             elif cmd == "chain":
                 if p.status_text != "ready":
                     raise RuntimeError("not ready")
@@ -1598,7 +1703,12 @@ def main():
     sys.stdout = sys.stderr
     prompts = json.loads(os.environ.get("ABLITERATOR_PROMPTS", "[]"))
     p = Proc()
+    axes = json.loads(os.environ.get("ABLITERATOR_AXES", "null"))
+    if axes:
+        p.axes = (axes[0], axes[1])                   # the first preset's, until a take or the page names one
     p.open_ring()
+    if p.pring is not None:
+        p.start_params()
     threading.Thread(target=reader, args=(p,), daemon=True).start()
     try:
         p.load(prompts)

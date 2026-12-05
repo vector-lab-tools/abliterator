@@ -63,6 +63,23 @@ namespace
         __atomic_fetch_add (fieldPtr<T> (base, offset), (T) 1, __ATOMIC_RELAXED);
     }
 
+    // Parameter values are float32 in the file, moved as their 32-bit patterns so that the
+    // integer atomic builtins apply.
+    void storeFloatRelaxed (unsigned char* base, std::size_t offset, float value) noexcept
+    {
+        std::uint32_t bits = 0;
+        std::memcpy (&bits, &value, sizeof (bits));
+        storeRelaxed<std::uint32_t> (base, offset, bits);
+    }
+
+    float loadFloatRelaxed (const unsigned char* base, std::size_t offset) noexcept
+    {
+        const auto bits = loadRelaxed<std::uint32_t> (base, offset);
+        float value = 0.0f;
+        std::memcpy (&value, &bits, sizeof (value));
+        return value;
+    }
+
     constexpr juce::uint32 kAliveWindowMs = 500;   // RING.md liveness window
     constexpr juce::uint32 kBadHeaderWaitMs = 500; // wait before making a right-sized file with a bad header
     constexpr int kTimerHz = 10;
@@ -184,8 +201,8 @@ bool Ring::tryOpen()
 
     const bool rightSize = (std::size_t) st.st_size == ring::kFileBytes;
 
-    // A file of the wrong size is set to the full size and made. A right-sized file is never
-    // truncated.
+    // A file of the wrong size (including a protocol-1 file, kProtocol1FileBytes) is set to the
+    // full size and made. A right-sized file is never truncated.
     if (! rightSize && ::ftruncate (fd, (off_t) ring::kFileBytes) != 0)
     {
         ::close (fd);
@@ -231,8 +248,11 @@ bool Ring::tryOpen()
     m->device = st.st_dev;
     m->inode = st.st_ino;
 
-    // Publish the new mapping. The old one, if any, is freed once the audio thread is seen
-    // outside a block (see AudioBlock).
+    // Host writes stay closed until the plugin has taken the engine's values from this file.
+    hostWritesOpen.store (false, std::memory_order_seq_cst);
+
+    // Publish the new mapping. The old one, if any, is freed once no thread is inside an
+    // access to it (see AudioBlock and writeHostValue).
     retired = current.exchange (m, std::memory_order_seq_cst);
     haveEngineAliveValue = false;
     engineAlive.store (false, std::memory_order_relaxed);
@@ -242,10 +262,10 @@ bool Ring::tryOpen()
 
 void Ring::freeRetiredIfIdle()
 {
-    // The audio thread sets audioBusy (seq_cst) before it loads `current` (seq_cst), and the
-    // swap above is seq_cst too. If audioBusy reads false after the swap, any block that
-    // starts later loads the new mapping, so the retired one is unused.
-    if (retired != nullptr && ! audioBusy.load (std::memory_order_seq_cst))
+    // A thread raises accessCount (seq_cst) before it loads `current` (seq_cst), and the swap
+    // above is seq_cst too. If accessCount reads zero after the swap, any access that starts
+    // later loads the new mapping, so the retired one is unused.
+    if (retired != nullptr && accessCount.load (std::memory_order_seq_cst) == 0)
     {
         unmap (retired);
         retired = nullptr;
@@ -282,6 +302,7 @@ void Ring::timerCallback()
     if (! headerIsGood (m->base))
     {
         // Another maker may be part way through. If the header stays bad, make it here.
+        hostWritesOpen.store (false, std::memory_order_seq_cst);
         const auto now = juce::Time::getMillisecondCounter();
 
         if (badHeaderSinceMs == 0)
@@ -316,7 +337,58 @@ void Ring::timerCallback()
         lastEngineAliveChangeMs = now;
     }
 
-    engineAlive.store (now - lastEngineAliveChangeMs <= kAliveWindowMs, std::memory_order_relaxed);
+    const bool alive = now - lastEngineAliveChangeMs <= kAliveWindowMs;
+    engineAlive.store (alive, std::memory_order_relaxed);
+
+    // Nothing reads host values while the engine is away, and a value written then would reach
+    // the engine as a change when it starts. The plugin takes the engine's values again when it
+    // is next seen alive.
+    if (! alive)
+        hostWritesOpen.store (false, std::memory_order_seq_cst);
+}
+
+void Ring::openHostWrites() noexcept
+{
+    hostWritesOpen.store (true, std::memory_order_release);
+}
+
+bool Ring::writeHostValue (int slot, float value) noexcept
+{
+    if (slot < 0 || slot >= ring::kNumSlots || ! hostWritesAreOpen())
+        return false;
+
+    accessCount.fetch_add (1, std::memory_order_seq_cst);
+    bool written = false;
+
+    if (auto* m = current.load (std::memory_order_seq_cst);
+        m != nullptr && headerIsGood (m->base) && hostWritesAreOpen())
+    {
+        const auto index = (std::size_t) slot;
+        storeFloatRelaxed (m->base, ring::kOffHostValue + index * sizeof (float), value);
+        __atomic_fetch_add (fieldPtr<std::uint32_t> (m->base, ring::kOffHostSeq + index * sizeof (std::uint32_t)),
+                            1u, __ATOMIC_RELEASE);
+        written = true;
+    }
+
+    accessCount.fetch_sub (1, std::memory_order_release);
+    return written;
+}
+
+bool Ring::readEngineValue (int slot, std::uint32_t& seq, float& value) const noexcept
+{
+    // Message thread: the only thread that swaps or frees mappings.
+    if (slot < 0 || slot >= ring::kNumSlots)
+        return false;
+
+    const auto* m = current.load (std::memory_order_seq_cst);
+
+    if (m == nullptr || ! headerIsGood (m->base))
+        return false;
+
+    const auto index = (std::size_t) slot;
+    seq   = loadAcquire<std::uint32_t> (m->base, ring::kOffEngineSeq + index * sizeof (std::uint32_t));
+    value = loadFloatRelaxed (m->base, ring::kOffEngineValue + index * sizeof (float));
+    return true;
 }
 
 //==============================================================================
@@ -345,7 +417,7 @@ Ring::Status Ring::getStatus() const
 Ring::AudioBlock::AudioBlock (Ring& r) noexcept
     : owner (r)
 {
-    owner.audioBusy.store (true, std::memory_order_seq_cst);
+    owner.accessCount.fetch_add (1, std::memory_order_seq_cst);
 
     if (auto* m = owner.current.load (std::memory_order_seq_cst); m != nullptr && headerIsGood (m->base))
         base = m->base;
@@ -353,7 +425,7 @@ Ring::AudioBlock::AudioBlock (Ring& r) noexcept
 
 Ring::AudioBlock::~AudioBlock() noexcept
 {
-    owner.audioBusy.store (false, std::memory_order_release);
+    owner.accessCount.fetch_sub (1, std::memory_order_release);
 }
 
 void Ring::AudioBlock::raisePluginAlive() noexcept
@@ -380,10 +452,78 @@ void Ring::AudioBlock::raiseUnderruns() noexcept
         increment<std::uint32_t> (base, ring::kOffUnderruns);
 }
 
+void Ring::AudioBlock::setOffline (bool offline) noexcept
+{
+    if (base != nullptr)
+        storeRelease<std::uint32_t> (base, ring::kOffOffline, offline ? 1u : 0u);
+}
+
 std::uint32_t Ring::AudioBlock::getEngineState() const noexcept
 {
     return base != nullptr ? loadAcquire<std::uint32_t> (base, ring::kOffEngineState)
                            : (std::uint32_t) ring::engineNotRunning;
+}
+
+std::uint64_t Ring::AudioBlock::getEngineAliveCounter() const noexcept
+{
+    return base != nullptr ? loadAcquire<std::uint64_t> (base, ring::kOffEngineAlive) : 0;
+}
+
+std::uint64_t Ring::AudioBlock::availableFrames() const noexcept
+{
+    if (base == nullptr)
+        return 0;
+
+    const auto writePos = loadAcquire<std::uint64_t> (base, ring::kOffWritePos);
+    const auto readPos = loadRelaxed<std::uint64_t> (base, ring::kOffReadPos);
+
+    // The same rules as read(): positions that went backwards leave nothing to read, and an
+    // overrun leaves the target lead.
+    if (writePos < readPos)
+        return 0;
+
+    if (writePos - readPos > ring::kCapacity)
+    {
+        auto lead = loadRelaxed<std::uint32_t> (base, ring::kOffTargetLead);
+        return (lead == 0 || lead > ring::kCapacity) ? ring::kDefaultTargetLead : lead;
+    }
+
+    return writePos - readPos;
+}
+
+std::uint32_t Ring::AudioBlock::getNoteSeq() const noexcept
+{
+    return base != nullptr ? loadRelaxed<std::uint32_t> (base, ring::kOffNoteSeq) : 0;
+}
+
+std::uint32_t Ring::AudioBlock::writeNotes (const std::uint8_t* notes, const std::uint8_t* velocities, int count) noexcept
+{
+    if (base == nullptr)
+        return 0;
+
+    count = std::clamp (count, 0, ring::kMaxNotes);
+
+    for (int i = 0; i < ring::kMaxNotes; ++i)
+    {
+        const bool held = i < count;
+        storeRelaxed<std::uint8_t> (base, ring::kOffNotes + (std::size_t) i, held ? notes[i] : (std::uint8_t) 0);
+        storeRelaxed<std::uint8_t> (base, ring::kOffVelocities + (std::size_t) i, held ? velocities[i] : (std::uint8_t) 0);
+    }
+
+    storeRelaxed<std::uint32_t> (base, ring::kOffNoteCount, (std::uint32_t) count);
+
+    // The release on the sequence number publishes the notes and the count before it.
+    return __atomic_add_fetch (fieldPtr<std::uint32_t> (base, ring::kOffNoteSeq), 1u, __ATOMIC_RELEASE);
+}
+
+bool Ring::AudioBlock::writeProgram (int program) noexcept
+{
+    if (base == nullptr)
+        return false;
+
+    storeRelaxed<std::uint32_t> (base, ring::kOffProgram, (std::uint32_t) std::clamp (program, 0, 127));
+    __atomic_fetch_add (fieldPtr<std::uint32_t> (base, ring::kOffProgramSeq), 1u, __ATOMIC_RELEASE);
+    return true;
 }
 
 int Ring::AudioBlock::read (float* left, float* right, int frames) noexcept

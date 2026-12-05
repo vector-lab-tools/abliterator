@@ -36,6 +36,9 @@ if(NOT EXISTS "${JUCE_DIR}/CMakeLists.txt")
 endif()
 add_subdirectory("${JUCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/JUCE")
 
+# Off to build without installing, e.g. while a host has the installed plugin loaded.
+option(ABLITERATOR_INSTALL "Copy the built plugins into ~/Library/Audio/Plug-Ins" ON)
+
 juce_add_plugin(Abliterator
     VERSION                   ${PROJECT_VERSION}
     PRODUCT_NAME              "Abliterator"
@@ -53,7 +56,7 @@ juce_add_plugin(Abliterator
     VST3_CATEGORIES           Instrument Generator
     NEEDS_WEB_BROWSER         TRUE
     NEEDS_CURL                FALSE
-    COPY_PLUGIN_AFTER_BUILD   TRUE)
+    COPY_PLUGIN_AFTER_BUILD   ${ABLITERATOR_INSTALL})
 
 target_sources(Abliterator
     PRIVATE
@@ -68,7 +71,11 @@ target_compile_definitions(Abliterator
     PUBLIC
         JUCE_WEB_BROWSER=1
         JUCE_USE_CURL=0
-        JUCE_VST3_CAN_REPLACE_VST2=0)
+        JUCE_VST3_CAN_REPLACE_VST2=0
+        # AU and VST3 parameter ids are the parameters' indices, so hosts list them in the
+        # order they are added (PluginProcessor.cpp, kParamSpecs). Saved automation refers to
+        # these ids: the parameters must never be reordered from now on.
+        JUCE_FORCE_USE_LEGACY_PARAM_IDS=1)
 
 target_link_libraries(Abliterator
     PRIVATE

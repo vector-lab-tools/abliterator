@@ -73,12 +73,15 @@ like `write_pos`) is at index `p % capacity`.
   clock. Hosts call an instrument's audio callback while their transport is stopped, so `plugin_alive` keeps rising.
 - When a take starts and the plugin is alive, the engine writes to the ring and does not open the sound card.
   Otherwise it plays on the sound card as before.
-- **MIDI notes start and stop takes, not the host's transport.** The engine side watches note_count. When it goes from
-  0 to more than 0 it starts a take with the desk as it is (the preset selected, or the last one played), as ▶ on the
-  page does. When it falls to 0 and stays there for 100 ms (so a note released and the next pressed in the same beat
-  keep one take going) it stops the take. Hosts release every note when their transport stops, so stopping the host
-  ends the take too. A take started from the app's page is not stopped by notes it never received.
-- `host_playing` is written by the plugin for information only and starts nothing.
+- **MIDI notes start a take, and gate its sound in the plugin.** The engine side watches note_count. When it goes
+  from 0 to more than 0 and no take plays, it starts a take with the desk as it is (the preset selected, or the last
+  one played), as ▶ on the page does; when a take started from the page is playing, it takes that one on. The take
+  then runs between notes, so the model, the Sources and the Effects go on underneath and their tails carry over.
+  The engine side stops the take it started or took on when `host_playing` falls from 1 to 0 (the host's transport
+  stops), when no note has been held for 30 s, or when the plugin stops being alive. A take started from the page
+  that never received notes is not stopped.
+- `host_playing` starts nothing. Only its fall from 1 to 0 is used, so notes played with the host's transport stopped
+  keep their take until the 30 s pass.
 
 ## Parameters
 
@@ -120,8 +123,11 @@ number with acquire ordering, then the value.
 
 The plugin sits on a MIDI track. What it does with the MIDI it receives:
 
-- **Notes play the instrument.** A take plays while at least one note is held (see Liveness and takes). Which notes
-  are held, and how hard they were played, change nothing else: the model plays from its prompt, and the Sources
+- **Notes play the instrument.** The plugin's output is gated by the held notes: it opens over 8 ms at the sample
+  where the first note is pressed and closes over 120 ms from the sample where the last is released, both on an
+  S-shaped curve; the sustain pedal holds it open. The first note also starts the take (see Liveness and takes), so
+  its sound arrives after the engine's lead. Which notes are held, and how hard they were played, change nothing
+  else: the model plays from its prompt, and the Sources
   keep reading the model's pitches. The plugin writes the held notes (in the order they were pressed, at most 32) and
   their velocities, then note_count, then raises note_seq with release ordering; the engine uses note_count only, and
   the notes and velocities are kept in the file for later use.
@@ -135,5 +141,6 @@ The plugin sits on a MIDI track. What it does with the MIDI it receives:
 Hosts render exports, bounces and freezes faster or slower than real time, and the model makes sound only in real
 time. While the host renders offline the plugin sets offline to 1 and, in each block, waits for the engine's frames
 instead of fading over a shortfall, up to 2 s a block, so an export takes as long as the music. If the engine is not running, or no frames arrive
-within 2 s, the plugin renders silence for that block and counts an underrun. Notes start and stop takes in a render
-as they do in real time. The sound is not locked to the host's bars: it arrives after the engine's lead.
+within 2 s, the plugin renders silence for that block and counts an underrun. Notes start the take and gate its sound in
+a render as they do in real time, and the engine side makes the sound no faster than real time however fast the
+host reads. The sound is not locked to the host's bars: it arrives after the engine's lead.

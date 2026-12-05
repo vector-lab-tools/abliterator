@@ -166,7 +166,7 @@ def status():
         s["directions"] = mg_directions()
     if state["active"] != "mrt2" and mrt2.status_text != "ready":
         mrt2.status()                                      # refreshes its loading state for the picker
-    s.update(engine=state["active"], engines=engines_list(), cpu_pct=cpu_load(s.get("cpu_s")))
+    s.update(engine=state["active"], engines=engines_list(), cpu_pct=cpu_load(s.get("cpu_s")), program=state.get("program"))
     return s
 
 
@@ -278,8 +278,9 @@ def ready_or_409():
 
 def start_take(b: Dict[str, Any]):
     """A take on the active engine from a ▶ request's body (preset, seed, and sampling or cfg): None when it started,
-    else the error response. ▶ on the page and the host's transport (watch_host) both start takes here; the preset
-    and seed are kept, so the host's transport starts the next take from the last one the page played."""
+    else the error response. ▶ on the page and the plugin's MIDI notes (watch_host) both start takes here; the preset
+    and seed are kept, so a take the notes start begins from the last preset the page or a program change chose. Each
+    take started raises state["take_n"], which names it for the note gate."""
     if (r := ready_or_409()) is not None:
         return r
     p = next((x for x in presets() if x["id"] == b.get("preset")), None)
@@ -295,6 +296,7 @@ def start_take(b: Dict[str, Any]):
         traceback.print_exc()
         return err(f"{type(e).__name__}: {e}", 500)
     state["take"] = {"preset": p["id"], "seed": seed}
+    state["take_n"] = state.get("take_n", 0) + 1
     return None
 
 
@@ -306,35 +308,99 @@ async def play(request: Request):
     return status()
 
 
+def page_order(ps):
+    """The presets in the order the page's menu lists them: grouped, each group where its first preset is."""
+    groups: Dict[str, list] = {}
+    for p in ps:
+        groups.setdefault(p.get("group") or "Presets", []).append(p)
+    return [p for g in groups.values() for p in g]
+
+
+def choose_preset(p: Dict[str, Any]):
+    """What the server does when a preset is chosen (the page's menu, or a program change): the next take starts from
+    it, and it gives the prompt a playing take changes to and the Steer pad's directions the host's Steer X and Y set.
+    Returns (prompt, axes)."""
+    state["take"] = {**(state.get("take") or {}), "preset": p["id"]}
+    axes = [p.get("x"), p.get("y")] if (p.get("x") or p.get("y")) else None
+    return p["prompt"], axes
+
+
+def program_change(n: int) -> bool:
+    """Program n from the plugin selects the preset at index n of the page's menu, as choosing it there does: the
+    preset's sampling (its own Strength, Temperature and Top-k where it gives them, the model's otherwise), its prompt
+    (heard at once in a playing take), its Steer directions, and its first seed for the next take. Numbers past the end
+    are ignored. Returns whether a preset was chosen; the page follows it through status's `program`."""
+    ps = page_order(presets())
+    if not 0 <= n < len(ps):
+        return False
+    p = ps[n]
+    prompt, axes = choose_preset(p)
+    state["take"]["seed"] = p["seeds"][0]
+    state["program"] = {"n": state.get("program", {}).get("n", 0) + 1, "preset": p["id"], "program": n}
+    if state["active"] == "mrt2" and mrt2.ready():
+        sampling = {"guidance": 3.0, "temperature": 1.3, "top_k": 40, **(p.get("mrt2") or {})}
+        mrt2.control(sampling=sampling, prompt=prompt, axes=axes)
+    return True
+
+
 def watch_host(every: float = 0.02):
-    """The host's transport, from the plugin ring's host_playing flag (plugin/RING.md), read every 20 ms: 0 to 1
-    starts a Magenta RT 2 take with the desk as it is (start_take, with the preset and seed of the last take and the
-    engine's current sampling; the doses, master, strips and modulation are the engine's own), 1 to 0 stops it. Runs
-    here because the server holds the preset and seed a take starts from and which engine is active; the engine is
-    told only to play or stop, as by ▶ and ■. Only Magenta RT 2 writes to the ring, so the host starts nothing while
-    MusicGen is the active engine."""
-    from abliterator.plugin_ring import HostTransport, Ring
+    """The plugin's MIDI (plugin/RING.md, MIDI), read every 20 ms. The held notes start takes (plugin_ring.NoteGate):
+    the first note starts a Magenta RT 2 take with the desk as it is (start_take, with the preset and seed of the last
+    take or program change and the engine's current sampling; the doses, master, strips and modulation are the
+    engine's own), which runs on between notes (the plugin gates its sound) until the host's transport stops, 30 s
+    pass with no notes or the plugin goes; a take started from the page is not stopped unless it receives notes. A program change selects a preset (program_change). Runs here because the server holds
+    the preset and seed a take starts from and which engine is active; the engine is told only to play or stop, as by
+    ▶ and ■. Only Magenta RT 2 writes to the ring, so the notes start nothing while MusicGen is the active engine.
+    The host's transport (host_playing) starts nothing."""
+    from abliterator.plugin_ring import Ring
     try:
         ring = Ring()
     except Exception:
         traceback.print_exc()
         return
+    gate, prog = midi_watchers(ring)
+    while True:
+        try:
+            n = prog.tick()
+            if n is not None:
+                program_change(n)
+        except Exception:
+            traceback.print_exc()
+        try:
+            gate.tick()
+        except Exception:
+            traceback.print_exc()
+        time.sleep(every)
+
+
+def midi_watchers(ring):
+    """The note gate and the program-change reader on a ring, with the server's take, start, stop and readiness."""
+    from abliterator.plugin_ring import NoteGate, ProgramChange
 
     def start():
-        take = dict(state.get("take") or {"preset": presets()[0]["id"]})
+        take = dict(state.get("take") or {"preset": page_order(presets())[0]["id"]})
         try:
             take["sampling"] = mrt2.status().get("sampling")
         except Exception:
             pass
         r = start_take(take)
         if r is not None:
-            print(f"the host's transport could not start a take: {r.body.decode(errors='replace')}", file=sys.stderr)
+            print(f"the plugin's notes could not start a take: {r.body.decode(errors='replace')}", file=sys.stderr)
 
     def stop():
         try:
             mrt2.stop()
         except Exception:
             traceback.print_exc()
+
+    def take():
+        """The take Magenta RT 2 plays now, by its number, or None."""
+        if state["active"] != "mrt2":
+            return None
+        try:
+            return state.get("take_n", 0) if mrt2.status().get("playing") else None
+        except Exception:
+            return None
 
     asked = [0.0]
 
@@ -348,13 +414,7 @@ def watch_host(every: float = 0.02):
             mrt2.status()
         return mrt2.ready()
 
-    host = HostTransport(ring, start, stop, ready=ready)
-    while True:
-        try:
-            host.tick()
-        except Exception:
-            traceback.print_exc()
-        time.sleep(every)
+    return NoteGate(ring, start, stop, take=take, ready=ready), ProgramChange(ring)
 
 
 @app.post("/api/audio/reconnect")
@@ -385,12 +445,13 @@ async def control(request: Request):
     lo, hi = RANGES["full" if b.get("full") else "musical"]
     doses = {k: min(hi, max(lo, float(v))) for k, v in (b.get("doses") or {}).items()}
     if state["active"] == "mrt2":
-        prompt = None
+        prompt, axes = None, None
         if b.get("preset"):
+            # The page sends its preset when it changes, playing or not: a playing take changes its prompt, the host's
+            # MIDI notes start their next take from it, and the host's Steer X and Y set the doses on its directions.
             p = next((x for x in presets() if x["id"] == b["preset"]), None)
-            prompt = p["prompt"] if p else None
-            if p and state.get("take"):
-                state["take"]["preset"] = p["id"]          # the host's transport starts the next take from this preset
+            if p:
+                prompt, axes = choose_preset(p)
         sampling = {k: float(v) for k, v in (b.get("sampling") or {}).items() if k in ("guidance", "temperature", "top_k")}
         if "top_k" in sampling:
             sampling["top_k"] = int(min(250, max(1, round(sampling["top_k"]))))
@@ -400,7 +461,7 @@ async def control(request: Request):
             sampling["temperature"] = min(3.0, max(0.1, sampling["temperature"]))
         try:
             return mrt2.control(doses=doses, master=b.get("master"), sampling=sampling, prompt=prompt,
-                                steer_on=(bool(b["steer_on"]) if "steer_on" in b else None))
+                                steer_on=(bool(b["steer_on"]) if "steer_on" in b else None), axes=axes)
         except Exception as e:
             return err(f"{type(e).__name__}: {e}", 500)
     musicgen.control(doses=doses or None, master=b.get("master"))
@@ -930,7 +991,8 @@ app.mount("/", Page(directory=WEB), name="web")
 
 if __name__ == "__main__":
     import uvicorn
-    mrt2.start([p["prompt"] for p in presets()], {p["prompt"]: p["name"] for p in presets()})
+    mrt2.start([p["prompt"] for p in presets()], {p["prompt"]: p["name"] for p in presets()},
+               axes=[presets()[0].get("x"), presets()[0].get("y")] if presets() else None)
     threading.Thread(target=_load, daemon=True).start()
-    threading.Thread(target=watch_host, name="host-transport", daemon=True).start()
+    threading.Thread(target=watch_host, name="plugin-midi", daemon=True).start()
     uvicorn.run(app, host=HOST, port=PORT, log_level="warning")

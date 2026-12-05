@@ -372,7 +372,7 @@
       g.fillRect(i * bw, (H - hgt) / 2, Math.max(1, bw - 0.6), hgt);
     }
     g.globalAlpha = 1;
-    if (prog > 0 && prog < 1) { g.fillStyle = css("--bright"); g.fillRect(prog * W, 0, 1.5, H); }
+    if (prog > 0 && prog < 1) { g.fillStyle = acc; g.fillRect(prog * W, 0, 2, H); }      // the playhead in the play buttons' colour
   }
   var host = document.getElementById("sounds");
   if (host) M.sounds.forEach(function (s) {

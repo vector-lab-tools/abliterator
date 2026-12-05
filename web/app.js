@@ -2994,6 +2994,8 @@ function closeSound() {
   const box = $("#sndwin");
   if (box.hidden) return;
   box.hidden = true; cancelAnimationFrame(SWIN.raf);
+  const id = SWIN.s?.id;                                // closing the window stops its clip
+  if (CLIP && SND.playing && SND.playing === id) { CLIP.pause(); SND.playing = null; drawSounds(); }
   if (box._opener && box._opener.isConnected) box._opener.focus();
 }
 function drawSoundWin() {

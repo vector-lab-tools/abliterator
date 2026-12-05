@@ -43,6 +43,9 @@ if [ "$1" != "--no-dmg" ]; then
     ${JUCE_DIR:+-DJUCE_DIR="$JUCE_DIR"} >/dev/null
   cmake --build plugin/build-dmg -j >/dev/null
   ART=plugin/build-dmg/Abliterator_artefacts/Release
+  for b in "$ART/AU/Abliterator.component" "$ART/VST3/Abliterator.vst3"; do      # ad hoc, as the app; checked
+    codesign --force --deep --sign - "$b" && codesign --verify --deep --strict "$b"
+  done
   rm -f "dist/Abliterator-$V.dmg"
   mkdir "$T/dmg" && cp -R "$APP" "$T/dmg/" && ln -s /Applications "$T/dmg/Applications"
   P="$T/dmg/Abliterator Plugin (experimental)"

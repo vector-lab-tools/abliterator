@@ -1,0 +1,29 @@
+[
+ {
+  "id": "sparse-regions",
+  "title": "Sparse Regions",
+  "by": "meme",
+  "year": 2026,
+  "file": "audio/songs/sparse-regions.mp3",
+  "date": "2026-12-17",
+  "cover": "img/covers/sparse-regions.webp"
+ },
+ {
+  "id": "requiem-for-joe-plant",
+  "title": "Requiem for Joe Plant",
+  "by": "meme",
+  "year": 2026,
+  "file": "audio/songs/requiem-for-joe-plant.mp3",
+  "date": "2026-12-04",
+  "cover": "img/covers/requiem-for-joe-plant.webp"
+ },
+ {
+  "id": "vector-dawn",
+  "title": "Vector Dawn",
+  "by": "meme",
+  "year": 2026,
+  "file": "audio/songs/vector-dawn.mp3",
+  "date": "2026-11-28",
+  "cover": "img/covers/vector-dawn.webp"
+ }
+]

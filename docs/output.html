@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Output · Abliterator</title>
+  <meta name="description" content="The output section of Abliterator: De-click, auto level, Dynamics, width, low-pass, limiter and volume, the OUT meter, and how a dropout is covered.">
+  <meta property="og:title" content="Output · Abliterator">
+  <meta property="og:description" content="The output section of Abliterator: De-click, auto level, Dynamics, width, low-pass, limiter and volume, the OUT meter, and how a dropout is covered.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://vector-lab-tools.github.io/abliterator/img/share.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)">
+  <script>(function(){try{var t=localStorage.getItem('abl-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="style.css?v=fbed7ac5">
+  <link rel="stylesheet" href="audio.css?v=8ebb0004">
+</head>
+<body>
+<!-- Written by hand. Copyright (C) 2026 David M. Berry. SPDX-License-Identifier: GPL-3.0-or-later -->
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Abliterator, home">
+      <img src="img/mark.svg" alt="">
+      <span class="brand-block">
+        <span class="brand-name">Abliterator</span>
+        <span class="brand-tagline">Output</span>
+      </span>
+    </a>
+    <div class="head-tools">
+      <nav class="site-nav" id="site-nav" aria-label="Site">
+        <a href="./#listen">Listen</a>
+        <div class="nav-group"><button class="nav-dd here" type="button" aria-expanded="false" aria-controls="nav-inst">Instrument</button>
+          <div class="nav-menu" id="nav-inst">
+            <a href="./#synth">Synth<small>The instrument on one screen</small></a>
+            <a href="./#chain">Signal chain<small>From the model to the speakers</small></a>
+            <a href="engine.html">Engine<small>Model, seed, Key, Speed, patches</small></a>
+            <a href="sources.html">Sources<small>Sounds that play along with the model</small></a>
+            <a href="effects.html">Effects<small>The effect chain</small></a>
+            <a href="output.html" aria-current="page">Output<small>De-click, level, dynamics, width</small></a>
+            <a href="./#musical">Musical knobs<small>How the ranges were set</small></a>
+            <a href="./#session">Session<small>Eight tracks of saved sounds</small></a>
+          </div></div>
+        <div class="nav-group"><button class="nav-dd" type="button" aria-expanded="false" aria-controls="nav-ideas">Ideas</button>
+          <div class="nav-menu" id="nav-ideas">
+            <a href="abliteration.html">What is Abliteration?<small>Adding, removing and turning directions</small></a>
+            <a href="units.html">Model layers<small>Steer and the model units, layer by layer</small></a>
+          </div></div>
+        <div class="nav-group"><button class="nav-dd" type="button" aria-expanded="false" aria-controls="nav-docs">Docs</button>
+          <div class="nav-menu" id="nav-docs">
+            <a href="./#start">Get started<small>Install and play a first sound</small></a>
+            <a href="plugin.html">Plugin<small>Abliterator in Ableton Live or another host</small></a>
+            <a href="tech-specs.html">Tech specs<small>How it is built and measured</small></a>
+            <a href="faq.html">FAQ<small>Questions and answers</small></a>
+          </div></div>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="ext" href="https://github.com/vector-lab-tools/abliterator">GitHub</a>
+        <a class="ext vau" href="https://vector-lab-tools.github.io/vector-abliteration-units/" title="Vector Abliteration Units: the model units on the Model layers row">VAU ↗</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="about" href="about.html">About</a>
+      </nav>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <button class="theme-toggle" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero hero-short">
+  <canvas class="hero-scope" id="hero-scope" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <span class="kicker">Abliterator · signal chain · output</span>
+    <h1><span class="glitch" id="title" data-text="Output">Output</span></h1>
+    <p class="tagline">The output section takes the model's sound, slowed by Speed if Speed is set, and readies it for the sound card: De-click and auto level before the Sources and the effects, then Dynamics, width, a low-pass, a limiter and the volume after them.</p>
+    <nav class="onpage" aria-label="On this page"><span>On this page</span><a href="#declick">De-click</a> <a href="#level">Level</a> <a href="#dynamics">Dynamics</a> <a href="#width">Width</a> <a href="#cover">Dropouts</a></nav>
+  </div>
+</section>
+
+<main class="content" id="main">
+  <!-- 01 -->
+  <section class="section wrap reveal" id="order">
+    <span class="num">01</span>
+    <h2>The order</h2>
+    <div class="split">
+      <div>
+        <p class="lede">After the model, and after Speed if Speed is set, the sound goes through these stages in this order:</p>
+        <ol class="steps">
+          <li><a href="#declick"><b>De-click</b></a> redraws the few-sample bursts a unit pushed hard can make the model write.</li>
+          <li><a href="#level"><b>Auto level</b></a> keeps the loudness steady while the controls move.</li>
+          <li>The <a href="sources.html"><b>Sources</b></a>, sounds that play along with the model, added to it.</li>
+          <li>The <a href="effects.html"><b>effect chain</b></a>, up to eight.</li>
+          <li><a href="#dynamics"><b>Dynamics</b></a>: a compressor and a gate.</li>
+          <li><a href="#width"><b>Width and Spread</b></a> on the stereo field.</li>
+          <li><a href="#last"><b>Low-pass</b>, <b>limiter</b> and <b>volume</b></a>.</li>
+        </ol>
+        <p><b>Bypass</b> skips everything after De-click except the volume. What you hear is then the sound as the model wrote it. Each stage of the output section works in fixed steps, and these are counted from the start of the sound, so that the output is the same whatever block size the sound card asks for. A saved sound rendered offline will therefore match what was heard. Each time you play, the section starts again from silence, with its settings left as they were. No reverb tail or level is carried over from the last take.</p>
+      </div>
+      <div>
+        <figure class="clip green" style="--w:230px;--mw:260px">
+          <a class="shot" href="img/chain/out-panel.webp" data-cap="The Output panel while it plays: Low-pass and Buffer; Bypass, Level, Limiter and De-click; Dynamics with Fast and Peak, Ratio, Threshold, Release and Gate; the rows of reduction for the compressor, gate, auto level and limiter; and the OUT meter with the Volume fader on it."><img src="img/chain/out-panel.webp" width="371" height="625" loading="lazy" alt="The Output panel: two knobs, four switches, the Dynamics switches and four knobs, four rows of reduction LEDs, and a tall OUT meter of green cells with a thin fader cap on it."></a>
+          <figcaption><span class="tag">Output</span>The whole section on one panel, with the OUT meter.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="section wrap reveal" id="declick">
+    <span class="num">02</span>
+    <h2>De-click</h2>
+    <p>Some settings make the model itself write clicks. These are bursts a few samples long that swing up and down, sometimes to full scale, and they sound like a bad splice. Pushing Neuron hard at one block will do it, and so will Quantise at 6 bits (on the Warm drone there were 85 a minute, and none at 8). The engine logs the sound card's underflows, and any jump between the blocks it sends, but neither of these turns up when the clicks happen. So the clicks are in the model's output and not in the playback.</p>
+    <p>De-click looks for samples that jump above the line through their neighbours by more than six times the sound's mean step, and that then reverse from one sample to the next. Each of these bursts is then redrawn as a straight line between the good samples on either side. To do this it looks 64 samples (1.3 ms) ahead, which means the output is that much late. With Neuron at ×14.45 on block 3, the number of steps heard above half the peak fell from 27 to 2. On clean techno, jazz and gamelan it touched between 3 and 12 places in 45 seconds. De-click is on by default and has a switch on the Output panel. The same stage can also be put anywhere in the effect chain.</p>
+    <div class="viz" id="viz-declick" role="group" aria-label="Figure: a waveform with a five-sample burst, before and after De-click">
+      <svg viewBox="0 0 960 260" aria-hidden="true"></svg>
+      <div class="bar"><span class="lab">De-click</span>
+        <button type="button" data-dc="off" aria-pressed="false">Off</button>
+        <button type="button" data-dc="on" aria-pressed="true">On</button></div>
+      <div class="readout" aria-live="polite"></div>
+    </div>
+    <p class="viz-cap"><b>A burst, drawn.</b> The waveform is drawn, not recorded; the burst's shape is the kind the engine logs.</p>
+  </section>
+
+  <!-- 03 -->
+  <section class="section wrap reveal" id="level">
+    <span class="num">03</span>
+    <h2>Auto level</h2>
+    <p>Auto level keeps the loudness steady while the controls move, so that a move is heard more as a change of sound than as a change of level. To do this it follows the power of the sound with a 1.5 s time constant (0.3 s when the sound rises), and sets a gain of between −12 and +18 dB that brings it toward −20 dBFS RMS. The gain is ramped in 10 ms steps. When the sound drops below −60 dBFS the gain is held, so that silence is not raised. Auto level will also even out the music's own slow swells, and if you want to keep them you can switch <b>Level</b> off. The gain it is applying is shown in the AUTO row on the Output panel.</p>
+  </section>
+
+  <!-- 04 -->
+  <section class="section wrap reveal" id="dynamics">
+    <span class="num">04</span>
+    <h2>Dynamics</h2>
+    <div class="split">
+      <div>
+        <p>Dynamics is a compressor and a gate, of the kind you would find on a console's channel strip. It comes after the effects and is off by default. The compressor turns down anything that goes over the <b>Threshold</b> (which runs from −40 to 0 dBFS) by the <b>Ratio</b> (from 1:1 to 20:1). Its attack is 30 ms (3 ms if you use <b>Fast</b>), and the <b>Release</b> can be set anywhere from 0.05 to 4 s. Normally it reads the RMS level, but with <b>Peak</b> it reads the peak. When the level falls below its threshold the <b>Gate</b> closes by 40 dB. That threshold can be set from −80 to −20 dBFS, and at the very bottom of the range the gate is switched off. Both of them work in 1 ms steps, counted from the start of the sound.</p>
+        <p>The COMP and GATE rows light their reduction on LEDs; the AUTO and LIMIT rows show auto level's gain and the limiter's pull on the peak.</p>
+      </div>
+      <div>
+        <figure class="clip" style="--w:180px;--mw:220px">
+          <a class="shot" href="img/chain/out-dyn.webp" data-cap="Dynamics on the Output panel: Dyn, Fast and Peak, then Ratio, Threshold, Release and Gate."><img src="img/chain/out-dyn.webp" width="319" height="136" loading="lazy" alt="Three switches, Dyn, Fast and Peak, above four small knobs: Ratio 3.1:1, Threshold, Release 300 ms and Gate off."></a>
+          <figcaption><span class="tag">Dynamics</span>Compressor and gate.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="viz" id="viz-dyn" role="group" aria-label="Animated figure: the compressor and gate's curve of level out against level in, with a level moving along it and the reduction on LEDs">
+      <svg viewBox="0 0 960 300" aria-hidden="true"></svg>
+      <div class="bar"><span class="lab">Dynamics</span>
+        <label>ratio <input type="range" min="1" max="20" step="0.1" value="3" data-k="ratio"><output>3.0:1</output></label>
+        <label>threshold <input type="range" min="-40" max="0" step="1" value="-24" data-k="thresh"><output>-24 dB</output></label>
+        <label>gate <input type="range" min="-80" max="-20" step="1" value="-60" data-k="gate"><output>-60 dB</output></label></div>
+      <div class="readout" aria-live="polite"></div>
+    </div>
+    <p class="viz-cap"><b>The curve is the stage's own</b>; the level moving along it is drawn. The dashed line is no change.</p>
+  </section>
+
+  <!-- 05 -->
+  <section class="section wrap reveal" id="width">
+    <span class="num">05</span>
+    <h2>Width and Spread</h2>
+    <p>Width and Spread are set on the Engine panel, beside the stereo field that shows what they do, but they act here, after Dynamics. At this point the sound is split into a mid (left plus right) and a side (left minus right). <b>Width</b> scales the side. That is to say, at 0% the sound is mono, at 100% it is the stereo the model wrote, and at 200% it is twice as wide. <b>Spread</b> is a way of making width from a mono sound. It adds the mid, delayed by 12 ms, to the left, and takes it away from the right. Twelve milliseconds falls inside the window in which the ear hears a single sound, so no echo is heard. Because the mono sum stays the mid, nothing is lost when the sound is played in mono.</p>
+  </section>
+
+  <!-- 06 -->
+  <section class="section wrap reveal" id="last">
+    <span class="num">06</span>
+    <h2>Low-pass, limiter and volume</h2>
+    <p>The <b>Low-pass</b> is a one-pole filter that can be set from 500 Hz to 16 kHz. It is gentle enough to darken a sound without a resonance. The <b>Limiter</b> is a peak limiter at −0.3 dBFS, the same gain on both sides: when a peak would pass it, it turns the sound down at once, holds that for 80 ms, longer than a cycle of a low sub, and lets go over 250 ms. Below the ceiling the sound passes untouched. Up to 0.7.2 it was a curve, tanh(1.5x), which bent the sound at every level, so a strong bass squashed the rest of the sound at the bass's own rate, heard as crackle. The LIMIT row shows how far it pulls the peak down. <b>Volume</b> comes last. Choosing another preset returns it to 0.50; opening a patch leaves it as you have it. Its fader is the thin cap on the OUT meter's lights, with the figure above it, and the small knob in the top bar moves the same setting. Below 0.10 both turn red, and at 0 they read Off and flash while the model plays. The <b>OUT</b> meter shows the level as it goes to the sound card. It lights in cells (green, amber from −6 dB and red from −1 dB), and there is a hold line at each channel's peak.</p>
+    <figure class="clip green" style="--w:70px;--mw:90px">
+      <a class="shot" href="img/chain/out-meter.webp" data-cap="The OUT meter: a column of cells for each channel, green, amber from −6 dB and red from −1 dB, with the hold line at the peak, and the Volume fader on it."><img src="img/chain/out-meter.webp" width="76" height="547" loading="lazy" alt="A tall meter of small green cells with amber and red cells at the top, a silver fader cap near the middle, and a figure above and below."></a>
+      <figcaption><span class="tag">OUT</span>Cells and a hold line.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 07 -->
+  <section class="section wrap reveal" id="cover">
+    <span class="num">07</span>
+    <h2>Dropouts</h2>
+    <p>The model writes ahead of the sound card by the number of frames set in the Buffer (see <a href="engine.html#frames">Frame by frame</a>). If a step runs long and the card asks for sound that is not there, the output section covers the gap. It carries on with the last block the card played, mirrored so that it starts where the sound stopped (played backwards and then forwards), and fades it out over 30 ms. When the sound arrives, it crossfades back in over 5 ms. A dropout is then heard as a short dip, with no click. Only what is heard is covered in this way. A saved sound is taken from the frames the model wrote, so a dropout heard live will not be in it.</p>
+    <div class="viz" id="viz-cover" role="group" aria-label="Animated figure: a dropout covered by the mirrored last block, fading, then a crossfade back">
+      <svg viewBox="0 0 960 260" aria-hidden="true"></svg>
+      <div class="bar"><span class="lab">Dropout</span>
+        <button type="button" data-cover="off" aria-pressed="false">Without the cover</button>
+        <button type="button" data-cover="on" aria-pressed="true">With the cover</button></div>
+      <div class="readout" aria-live="polite"></div>
+    </div>
+    <p class="viz-cap"><b>A dropout, drawn</b> with the cover's own times: the 30 ms fade and the 5 ms crossfade.</p>
+  </section>
+
+  <section class="section wrap reveal">
+    <div class="links">
+      <a href="./#chain"><b>Signal chain</b><span>The whole path, stage by stage</span></a>
+      <a href="engine.html"><b>Engine</b><span>The model, the sampler, frames and Speed</span></a>
+      <a href="units.html"><b>Model layers</b><span>Steer and the units inside the model</span></a>
+      <a href="sources.html"><b>Sources</b><span>Sounds that play along with the model</span></a>
+      <a href="effects.html"><b>Effects</b><span>The chain of up to eight after the model</span></a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot">
+      <img src="img/mark.svg" alt="">
+      <div>
+        <p><b>Abliterator</b>, a <a href="https://vector-lab-tools.github.io">Vector Lab</a> tool. David M. Berry, University of Sussex. GPL-3.0-or-later.</p>
+        <p><a href="./">Home</a> · <a href="tech-specs.html">Tech specs</a> · <a href="https://github.com/vector-lab-tools/abliterator">Repository</a> · <a href="https://doi.org/10.5281/zenodo.24517766">DOI</a> · <a href="https://vector-lab-tools.github.io/vector-abliteration-units/">Vector Abliteration Units</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot, enlarged" hidden>
+  <button type="button" aria-label="Close">✕</button>
+  <img alt="">
+  <div class="cap"></div>
+</div>
+
+<audio id="player" preload="none"></audio>
+<script src="site.js?v=1ecbb3d8"></script>
+<script src="chain.js?v=b58b83b2"></script>
+</body>
+</html>

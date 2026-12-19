@@ -1,0 +1,2877 @@
+[
+ {
+  "name": "Sparsified strings",
+  "preset": "warm-drone",
+  "prompt": "slow ambient drone, warm analogue pads, no drums",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "gate layer=3 sink=0 keep=0.01",
+    "on": true
+   },
+   {
+    "line": "erosion layer=3 bits=1 hold=1",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": 0.209
+    },
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.241
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.445,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -10.0,
+      "mix": 0.5
+     },
+     "id": 1
+    },
+    {
+     "type": "strings",
+     "on": true,
+     "params": {
+      "violins": 0.0,
+      "violas": 0.7,
+      "cellos": 0.9,
+      "basses": 0.7,
+      "players": 4,
+      "ensemble": 8.0,
+      "vibrato": 10.0,
+      "attack": 1500.0,
+      "legato": 400.0,
+      "hold": 3000.0,
+      "bright": 1007.0532,
+      "width": 0.7,
+      "follow": 0.6,
+      "level": -10.0,
+      "mix": 0.1
+     },
+     "id": 6
+    }
+   ]
+  }
+ },
+ {
+  "name": "Brighton Vibe",
+  "preset": "folk",
+  "prompt": "fingerpicked acoustic guitar, warm folk, gentle",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": ""
+  },
+  "doses": {
+   "brightness": -0.0163,
+   "pulse": 0.0181
+  },
+  "steer_on": false,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "neuron block=5 n=2993,861,501,456,2633,2755,3898,1381,917,3303,2286,2724,2471,581,997,527,107,245,3561,3507,1903,232,1380,1572,618,1857,161,913,3409,1121,1166,1485 op=set value=19.15",
+    "on": true
+   },
+   {
+    "line": "antithesis layer=2 axes=7 swing=104 amount=0.13",
+    "on": true
+   },
+   {
+    "line": "abliterate block=0 dir=brightness shape=bell peak=0.79 width=0.89 edge=0.3 share=1 projected=1 size=0 bias=1 strength=6",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "square",
+     "rate_hz": 0.11,
+     "amount": 0.97,
+     "phase": 0.0,
+     "symmetry": 0.49,
+     "smooth": 1.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.15,
+     "amount": 1.0,
+     "phase": 1.0,
+     "symmetry": 0.95,
+     "smooth": 1.0
+    },
+    "env": {
+     "attack_s": 4.0,
+     "decay_s": 4.0,
+     "sustain": 0.6,
+     "release_s": 4.0,
+     "loop": 0,
+     "hold_s": 4.0
+    }
+   },
+   "routes": [
+    {
+     "src": "env",
+     "tgt": "dose:brightness",
+     "depth": -1.0
+    },
+    {
+     "src": "lfo1",
+     "tgt": "pfx:3:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo1",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "pfx:4:b2freq",
+     "depth": -0.036
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:4:b3q",
+     "depth": 0.131
+    },
+    {
+     "src": "lfo2",
+     "tgt": "pfx:3:mix",
+     "depth": 0.262
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": true,
+   "dyn_fast": true,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.575,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.3,
+   "dyn_thresh": -25.0,
+   "dyn_release": 4.0,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "declick",
+     "on": true,
+     "params": {
+      "sens": 0.74,
+      "longest": 0.7261
+     },
+     "id": 13
+    },
+    {
+     "type": "chorus",
+     "on": true,
+     "params": {
+      "rate": 0.9181,
+      "depth": 4.0,
+      "mix": 0.5
+     },
+     "id": 210
+    },
+    {
+     "type": "trim",
+     "on": true,
+     "params": {
+      "gain": 1.2,
+      "balance": 1.0,
+      "width": 100,
+      "chans": 0,
+      "phl": 0,
+      "phr": 0,
+      "mono": 0,
+      "bass": 0,
+      "bassf": 500.0,
+      "solo": 0,
+      "dc": 0,
+      "mute": 0
+     },
+     "id": 205
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 2.72,
+      "damp": 0.49,
+      "predelay": 20.0,
+      "mod": 0.705,
+      "mix": 1.0
+     },
+     "id": 209
+    },
+    {
+     "type": "peq",
+     "on": true,
+     "params": {
+      "b1on": 1,
+      "b1type": 0,
+      "b1freq": 30.0,
+      "b1gain": 0.0,
+      "b1q": 3.5102649129597365,
+      "b2on": 1,
+      "b2type": 3,
+      "b2freq": 2174.4519210517824,
+      "b2gain": 1.3,
+      "b2q": 0.5990020197834323,
+      "b3on": 1,
+      "b3type": 3,
+      "b3freq": 1490.8221235860422,
+      "b3gain": 1.2,
+      "b3q": 0.71,
+      "b4on": 1,
+      "b4type": 5,
+      "b4freq": 4160.845514229849,
+      "b4gain": 5.0,
+      "b4q": 0.71,
+      "b5on": 0,
+      "b5type": 3,
+      "b5freq": 300.0,
+      "b5gain": 0.0,
+      "b5q": 0.71,
+      "b6on": 0,
+      "b6type": 3,
+      "b6freq": 2500.0,
+      "b6gain": 0.0,
+      "b6q": 0.71,
+      "b7on": 0,
+      "b7type": 3,
+      "b7freq": 9000.0,
+      "b7gain": 0.0,
+      "b7q": 0.71,
+      "b8on": 0,
+      "b8type": 6,
+      "b8freq": 18000.0,
+      "b8gain": 0.0,
+      "b8q": 0.71,
+      "scale": 100,
+      "gain": 0.0
+     },
+     "id": 212
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -10.0,
+      "mix": 0.5
+     },
+     "id": 408
+    }
+   ]
+  }
+ },
+ {
+  "name": "Emerging Vectors",
+  "preset": "folk",
+  "prompt": "fingerpicked acoustic guitar, warm folk, gentle",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": ""
+  },
+  "doses": {
+   "brightness": -0.0163,
+   "pulse": 0.0181
+  },
+  "steer_on": false,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "erosion layer=10 bits=9 hold=14",
+    "on": true
+   },
+   {
+    "line": "compressor layer=10 ratio=18 makeup=1 thresh=1",
+    "on": true
+   },
+   {
+    "line": "neuron block=6 n=293,3870,3444,245,1954,2828,381,26,2619,2993,211,2885,3340,197,2481,1013,3592,1244,1635,3080,83,3056,309,4013,1562,1928,587,2817,1019,3864,2728,2812,1423,1729,271,1994,429,267,562,1216,638,652,119,674,1425,3837,999,1696,1020,3322,3691,1575,282,2484,971,3016,539,315,2278,4055,3095,3660,514,553 op=scale value=20",
+    "on": true
+   },
+   {
+    "line": "abliterate block=all dir=brightness shape=bell peak=0.7 width=0.1 edge=0.3 share=0.5 projected=1 size=0 bias=1 strength=1",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "env": {
+     "attack_s": 4.0,
+     "decay_s": 4.0,
+     "sustain": 0.6,
+     "release_s": 4.0,
+     "loop": 0,
+     "hold_s": 4.0
+    }
+   },
+   "routes": [
+    {
+     "src": "env",
+     "tgt": "dose:brightness",
+     "depth": -1.0
+    },
+    {
+     "src": "lfo1",
+     "tgt": "pfx:3:mix",
+     "depth": 0.5
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 0.82,
+   "spread": 0.0,
+   "dyn_on": true,
+   "dyn_fast": true,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.645,
+   "speed_mode": "tape",
+   "dyn_ratio": 13.9,
+   "dyn_thresh": -35.0,
+   "dyn_release": 4.0,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "declick",
+     "on": true,
+     "params": {
+      "sens": 0.74,
+      "longest": 0.7184
+     },
+     "id": 13
+    },
+    {
+     "type": "tape",
+     "on": true,
+     "params": {
+      "drive": 0.62,
+      "wow": 0.1,
+      "flutter": 0.1,
+      "noise": 0.1,
+      "mix": 1.0,
+      "speed": 2
+     },
+     "id": 15
+    },
+    {
+     "type": "trim",
+     "on": true,
+     "params": {
+      "gain": 1.2,
+      "balance": 0.0,
+      "width": 100,
+      "chans": 0,
+      "phl": 0,
+      "phr": 0,
+      "mono": 0,
+      "bass": 0,
+      "bassf": 500.0,
+      "solo": 0,
+      "dc": 0,
+      "mute": 0
+     },
+     "id": 205
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 3.0,
+      "damp": 0.5,
+      "predelay": 20.0,
+      "mod": 0.5,
+      "mix": 0.67
+     },
+     "id": 209
+    }
+   ],
+   "ins": []
+  }
+ },
+ {
+  "name": "Time Tanh",
+  "preset": "open-tuning",
+  "prompt": "steel-string acoustic guitar in open tuning, ringing drone strings, slow and spacious",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "saturator layer=1 mix=1 drive=1",
+    "on": true
+   },
+   {
+    "line": "antisynthesis layer=6 decay=0.9 limit=0.5 amount=0.5 keepnorm=1",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": -0.22
+    },
+    {
+     "src": "lfo2",
+     "tgt": "unit:1:amount",
+     "depth": 0.172
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.34,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -10.0,
+      "mix": 0.555
+     },
+     "id": 1
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "mix": 0.5
+     },
+     "id": 8
+    }
+   ]
+  }
+ },
+ {
+  "name": "Harmonic Orbit",
+  "preset": "piano",
+  "prompt": "solo felt piano, slow, intimate, sparse",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "antisynthesis layer=6 decay=0.9 limit=0.5 amount=0.5 keepnorm=1",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": -0.22
+    },
+    {
+     "src": "lfo2",
+     "tgt": "unit:0:amount",
+     "depth": 0.172
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.645,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -10.0,
+      "mix": 0.555
+     },
+     "id": 1
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "mix": 0.5
+     },
+     "id": 8
+    },
+    {
+     "type": "harmonics",
+     "on": true,
+     "params": {
+      "notes": 0,
+      "hz": 110.0,
+      "voices": 3,
+      "octave": 0,
+      "glide": 10.0,
+      "hold": 2000.0,
+      "width": 0.6,
+      "level": -12.0,
+      "count": 1,
+      "tilt": 0.0,
+      "even": 1.0,
+      "stretch": 1.0,
+      "shimmer": 0.935,
+      "follow": 1.0,
+      "mix": 0.775
+     },
+     "id": 9
+    }
+   ]
+  }
+ },
+ {
+  "name": "Dark Synthesis",
+  "preset": "piano",
+  "prompt": "solo felt piano, slow, intimate, sparse",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "antisynthesis layer=5 decay=0.9 limit=0.5 amount=0.5 keepnorm=1",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": -0.22
+    },
+    {
+     "src": "lfo2",
+     "tgt": "unit:0:amount",
+     "depth": 0.172
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.645,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -10.0,
+      "mix": 0.555
+     },
+     "id": 1
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "mix": 0.5
+     },
+     "id": 8
+    },
+    {
+     "type": "harmonics",
+     "on": true,
+     "params": {
+      "notes": 0,
+      "hz": 110.0,
+      "voices": 3,
+      "octave": 0,
+      "glide": 10.0,
+      "hold": 2000.0,
+      "width": 0.6,
+      "level": -12.0,
+      "count": 1,
+      "tilt": 0.0,
+      "even": 1.0,
+      "stretch": 1.0,
+      "shimmer": 0.935,
+      "follow": 1.0,
+      "mix": 0.1
+     },
+     "id": 9
+    }
+   ]
+  }
+ },
+ {
+  "name": "One-Bit Sun",
+  "preset": "piano",
+  "prompt": "solo felt piano, slow, intimate, sparse",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "antisynthesis layer=5 decay=0.9 limit=0.5 amount=0.5 keepnorm=1",
+    "on": true
+   },
+   {
+    "line": "erosion layer=3 bits=1 hold=7",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": -0.22
+    },
+    {
+     "src": "lfo2",
+     "tgt": "unit:0:amount",
+     "depth": 0.172
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.645,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": 5.04,
+      "mix": 0.555
+     },
+     "id": 1
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "mix": 0.5
+     },
+     "id": 8
+    },
+    {
+     "type": "harmonics",
+     "on": true,
+     "params": {
+      "notes": 0,
+      "hz": 110.0,
+      "voices": 3,
+      "octave": 0,
+      "glide": 10.0,
+      "hold": 2000.0,
+      "width": 0.6,
+      "level": -12.0,
+      "count": 1,
+      "tilt": 0.0,
+      "even": 1.0,
+      "stretch": 1.0,
+      "shimmer": 0.935,
+      "follow": 1.0,
+      "mix": 0.235
+     },
+     "id": 9
+    }
+   ]
+  }
+ },
+ {
+  "name": "Eight-Bit Moon",
+  "preset": "piano",
+  "prompt": "solo felt piano, slow, intimate, sparse",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "antisynthesis layer=5 decay=0.9 limit=0.5 amount=0.5 keepnorm=1",
+    "on": true
+   },
+   {
+    "line": "erosion layer=5 bits=8 hold=7",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": -0.22
+    },
+    {
+     "src": "lfo2",
+     "tgt": "unit:0:amount",
+     "depth": 0.172
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.645,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -21.84,
+      "mix": 0.555
+     },
+     "id": 1
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "mix": 0.5
+     },
+     "id": 8
+    },
+    {
+     "type": "harmonics",
+     "on": true,
+     "params": {
+      "notes": 0,
+      "hz": 110.0,
+      "voices": 3,
+      "octave": 0,
+      "glide": 10.0,
+      "hold": 2000.0,
+      "width": 0.6,
+      "level": -12.0,
+      "count": 1,
+      "tilt": 0.0,
+      "even": 1.0,
+      "stretch": 1.0,
+      "shimmer": 0.935,
+      "follow": 1.0,
+      "mix": 0.235
+     },
+     "id": 9
+    }
+   ]
+  }
+ },
+ {
+  "name": "Sparse Planet",
+  "preset": "piano",
+  "prompt": "solo felt piano, slow, intimate, sparse",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "antisynthesis layer=5 decay=0.9 limit=0.5 amount=0.5 keepnorm=1",
+    "on": true
+   },
+   {
+    "line": "gate layer=3 sink=0 keep=0.05",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": -0.22
+    },
+    {
+     "src": "lfo2",
+     "tgt": "unit:0:amount",
+     "depth": 0.172
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.645,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -21.84,
+      "mix": 0.555
+     },
+     "id": 1
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "mix": 0.5
+     },
+     "id": 8
+    },
+    {
+     "type": "harmonics",
+     "on": true,
+     "params": {
+      "notes": 0,
+      "hz": 110.0,
+      "voices": 3,
+      "octave": 0,
+      "glide": 10.0,
+      "hold": 2000.0,
+      "width": 0.6,
+      "level": -12.0,
+      "count": 1,
+      "tilt": 0.0,
+      "even": 1.0,
+      "stretch": 1.0,
+      "shimmer": 0.935,
+      "follow": 1.0,
+      "mix": 0.405
+     },
+     "id": 9
+    }
+   ]
+  }
+ },
+ {
+  "name": "Plastikhuman",
+  "preset": "piano",
+  "prompt": "solo felt piano, slow, intimate, sparse",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "neuron block=3 n=2993,861,501,456,2633,2755,3898,1381,917,3303,2286,2724,2471,581,997,527,107,245,3561,3507,1903,232,1380,1572,618,1857,161,913,3409,1121,1166,1485 op=add value=17.3",
+    "on": true
+   },
+   {
+    "line": "compressor layer=3 ratio=10.5 makeup=0.9375 thresh=0.35",
+    "on": true
+   },
+   {
+    "line": "antithesis layer=3 axes=52 swing=91 amount=1",
+    "on": true
+   },
+   {
+    "line": "reverb layer=5 decay=0.99 mix=0.8 keepnorm=1",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": -0.22
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.645,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -10.0,
+      "mix": 0.555
+     },
+     "id": 1
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "mix": 0.5
+     },
+     "id": 8
+    },
+    {
+     "type": "memory",
+     "on": true,
+     "params": {
+      "time": 20.0,
+      "tone": 3000.0,
+      "feedback": 0.54,
+      "width": 1.0,
+      "level": -8.0,
+      "mix": 0.5
+     },
+     "id": 410
+    }
+   ]
+  }
+ },
+ {
+  "name": "Darkness Falls",
+  "preset": "piano",
+  "prompt": "solo felt piano, slow, intimate, sparse",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "neuron block=5 n=2993,861,501,456,2633,2755,3898,1381,917,3303,2286,2724,2471,581,997,527,107,245,3561,3507,1903,232,1380,1572,618,1857,161,913,3409,1121,1166,1485 op=add value=20",
+    "on": true
+   },
+   {
+    "line": "antithesis layer=4 axes=52 swing=123 amount=1",
+    "on": true
+   },
+   {
+    "line": "antisynthesis layer=4 decay=0.984 limit=1.0023 amount=0.5 keepnorm=1",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": -0.22
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.645,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "peq",
+     "on": true,
+     "params": {
+      "b1on": 1,
+      "b1type": 0,
+      "b1freq": 30.0,
+      "b1gain": 0.0,
+      "b1q": 0.6234477559535986,
+      "b2on": 1,
+      "b2type": 3,
+      "b2freq": 120.0,
+      "b2gain": 0.0,
+      "b2q": 0.71,
+      "b3on": 1,
+      "b3type": 3,
+      "b3freq": 861.6235945094871,
+      "b3gain": 5.5,
+      "b3q": 0.71,
+      "b4on": 1,
+      "b4type": 5,
+      "b4freq": 6000.0,
+      "b4gain": 0.0,
+      "b4q": 0.71,
+      "b5on": 0,
+      "b5type": 3,
+      "b5freq": 595.9959140575796,
+      "b5gain": 6.9,
+      "b5q": 0.6848946083730176,
+      "b6on": 0,
+      "b6type": 3,
+      "b6freq": 2500.0,
+      "b6gain": 0.0,
+      "b6q": 0.71,
+      "b7on": 0,
+      "b7type": 3,
+      "b7freq": 9000.0,
+      "b7gain": 0.0,
+      "b7q": 0.71,
+      "b8on": 0,
+      "b8type": 6,
+      "b8freq": 18000.0,
+      "b8gain": 0.0,
+      "b8q": 0.71,
+      "scale": 100,
+      "gain": 0.0
+     },
+     "id": 411
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -10.0,
+      "mix": 0.555
+     },
+     "id": 1
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "mix": 0.5
+     },
+     "id": 8
+    },
+    {
+     "type": "memory",
+     "on": true,
+     "params": {
+      "time": 20.0,
+      "tone": 3000.0,
+      "feedback": 0.54,
+      "width": 1.0,
+      "level": -8.0,
+      "mix": 0.5
+     },
+     "id": 410
+    }
+   ]
+  }
+ },
+ {
+  "name": "Dark Warmth",
+  "preset": "warm-drone",
+  "prompt": "slow ambient drone, warm analogue pads, no drums",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "neuron block=5 n=2993,861,501,456,2633,2755,3898,1381,917,3303,2286,2724,2471,581,997,527,107,245,3561,3507,1903,232,1380,1572,618,1857,161,913,3409,1121,1166,1485 op=add value=20",
+    "on": true
+   },
+   {
+    "line": "antithesis layer=4 axes=52 swing=123 amount=1",
+    "on": true
+   },
+   {
+    "line": "antisynthesis layer=4 decay=0.984 limit=1.0023 amount=0.5 keepnorm=1",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": -0.22
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.645,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "peq",
+     "on": true,
+     "params": {
+      "b1on": 1,
+      "b1type": 0,
+      "b1freq": 30.0,
+      "b1gain": 0.0,
+      "b1q": 0.6234477559535986,
+      "b2on": 1,
+      "b2type": 3,
+      "b2freq": 120.0,
+      "b2gain": 0.0,
+      "b2q": 0.71,
+      "b3on": 1,
+      "b3type": 3,
+      "b3freq": 861.6235945094871,
+      "b3gain": 5.5,
+      "b3q": 0.71,
+      "b4on": 1,
+      "b4type": 5,
+      "b4freq": 6000.0,
+      "b4gain": 0.0,
+      "b4q": 0.71,
+      "b5on": 0,
+      "b5type": 3,
+      "b5freq": 595.9959140575796,
+      "b5gain": 6.9,
+      "b5q": 0.6848946083730176,
+      "b6on": 0,
+      "b6type": 3,
+      "b6freq": 2500.0,
+      "b6gain": 0.0,
+      "b6q": 0.71,
+      "b7on": 0,
+      "b7type": 3,
+      "b7freq": 9000.0,
+      "b7gain": 0.0,
+      "b7q": 0.71,
+      "b8on": 0,
+      "b8type": 6,
+      "b8freq": 18000.0,
+      "b8gain": 0.0,
+      "b8q": 0.71,
+      "scale": 100,
+      "gain": 0.0
+     },
+     "id": 411
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -10.0,
+      "mix": 0.555
+     },
+     "id": 1
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "mix": 0.5
+     },
+     "id": 8
+    },
+    {
+     "type": "memory",
+     "on": true,
+     "params": {
+      "time": 20.0,
+      "tone": 3000.0,
+      "feedback": 0.54,
+      "width": 1.0,
+      "level": -8.0,
+      "mix": 0.5
+     },
+     "id": 410
+    }
+   ]
+  }
+ },
+ {
+  "name": "Six Sources",
+  "preset": "warm-drone",
+  "prompt": "slow ambient drone, warm analogue pads, no drums",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.1,
+   "pulse": 0.03
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "neuron block=3 n=373 op=scale value=6",
+    "on": true
+   },
+   {
+    "line": "erosion layer=6 bits=6 hold=1",
+    "on": true
+   },
+   {
+    "line": "reverb layer=6 decay=0.8 mix=0.2",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": 0.12
+    },
+    {
+     "src": "lfo1",
+     "tgt": "lowpass_hz",
+     "depth": -0.2
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 1.0,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -30.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0,
+      "autogain": 0,
+      "limit": 1,
+      "limthresh": -1.0,
+      "input": 0.0,
+      "output": 0.0,
+      "dist": 0,
+      "autorel": 0,
+      "detect": 0
+     },
+     "id": 311
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "size": 3.0,
+      "damp": 0.5,
+      "predelay": 20.0,
+      "mod": 0.5,
+      "mix": 0.25
+     },
+     "id": 312
+    }
+   ],
+   "ins": [
+    {
+     "type": "memory",
+     "on": true,
+     "params": {
+      "time": 8.0,
+      "tone": 3000.0,
+      "feedback": 0.0,
+      "width": 1.0,
+      "level": -8.0,
+      "mix": 0.5
+     },
+     "id": 301
+    },
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -10.0,
+      "mix": 0.5
+     },
+     "id": 302
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "original": 0.0,
+      "decay": -15.0,
+      "ratio": 1.0,
+      "slope": 1,
+      "listen": 0,
+      "mix": 0.5
+     },
+     "id": 303
+    },
+    {
+     "type": "cloud",
+     "on": true,
+     "params": {
+      "size": 150.0,
+      "density": 12.0,
+      "reach": 3.0,
+      "pitch": 0,
+      "scatter": 0.0,
+      "spread": 0.8,
+      "level": -10.0,
+      "mix": 0.5
+     },
+     "id": 304
+    },
+    {
+     "type": "wind",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": 2,
+      "freq": 800.0,
+      "colour": 0.5,
+      "reso": 0.5,
+      "drift": 0.4,
+      "rate": 0.08,
+      "width": 0.8,
+      "follow": 0.3,
+      "level": -12.0,
+      "mix": 0.5
+     },
+     "id": 305
+    },
+    {
+     "type": "harmonics",
+     "on": true,
+     "params": {
+      "notes": 0,
+      "hz": 110.0,
+      "voices": 3,
+      "octave": 0,
+      "glide": 1500.0,
+      "hold": 2000.0,
+      "width": 0.6,
+      "level": -12.0,
+      "count": 12,
+      "tilt": -6.0,
+      "even": 1.0,
+      "stretch": 1.0,
+      "shimmer": 0.3,
+      "follow": 0.5,
+      "mix": 0.5
+     },
+     "id": 306
+    }
+   ]
+  }
+ },
+ {
+  "name": "Harmonic Minus",
+  "preset": "piano",
+  "prompt": "solo felt piano, slow, intimate, sparse",
+  "seed": 1,
+  "sampling": {
+   "guidance": 3.0,
+   "temperature": 1.3,
+   "top_k": 40,
+   "key": "C min 3"
+  },
+  "doses": {
+   "brightness": 0.0033,
+   "pulse": 0.0013
+  },
+  "steer_on": true,
+  "steer_layer": 6,
+  "units": [
+   {
+    "line": "antisynthesis layer=6 decay=0.9 limit=0.5 amount=0.5 keepnorm=1",
+    "on": true
+   }
+  ],
+  "layers_on": true,
+  "mod": {
+   "sources": {
+    "lfo1": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo2": {
+     "shape": "sine",
+     "rate_hz": 0.1,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    },
+    "lfo3": {
+     "shape": "sine",
+     "rate_hz": 0.21,
+     "amount": 1.0,
+     "phase": 0.0,
+     "symmetry": 0.5,
+     "smooth": 0.0
+    }
+   },
+   "routes": [
+    {
+     "src": "lfo2",
+     "tgt": "dose:pulse",
+     "depth": 0.089
+    },
+    {
+     "src": "lfo3",
+     "tgt": "pfx:1:mix",
+     "depth": 0.5
+    },
+    {
+     "src": "lfo2",
+     "tgt": "ins:0:mix",
+     "depth": 0.323
+    },
+    {
+     "src": "lfo1",
+     "tgt": "dose:brightness",
+     "depth": -0.22
+    },
+    {
+     "src": "lfo2",
+     "tgt": "unit:0:amount",
+     "depth": 0.172
+    }
+   ]
+  },
+  "master": {
+   "on": true,
+   "level": true,
+   "lowpass_hz": 16000.0,
+   "limit": true,
+   "width": 1.0,
+   "spread": 0.0,
+   "dyn_on": false,
+   "dyn_fast": false,
+   "dyn_peak": false,
+   "declick": true,
+   "fx_fade": true,
+   "fx_on": true,
+   "ins_on": true,
+   "speed": 0.645,
+   "speed_mode": "tape",
+   "dyn_ratio": 4.0,
+   "dyn_thresh": -18.0,
+   "dyn_release": 0.3,
+   "gate_thresh": -80.0,
+   "fx": [
+    {
+     "type": "delay",
+     "on": true,
+     "params": {
+      "time": 375.0,
+      "feedback": 0.4,
+      "damp": 0.415,
+      "pingpong": 1,
+      "mix": 0.3
+     },
+     "id": 4
+    },
+    {
+     "type": "hall",
+     "on": true,
+     "params": {
+      "colour": 2,
+      "size": 4.0,
+      "damp": 0.55,
+      "predelay": 40.0,
+      "mod": 0.6,
+      "mix": 0.35
+     },
+     "id": 3
+    },
+    {
+     "type": "compressor",
+     "on": true,
+     "params": {
+      "thresh": -24.0,
+      "ratio": 3.0,
+      "attack": 5.0,
+      "release": 150.0,
+      "knee": 6.0,
+      "makeup": 4.0,
+      "mix": 1.0
+     },
+     "id": 7
+    }
+   ],
+   "ins": [
+    {
+     "type": "partials",
+     "on": true,
+     "params": {
+      "count": 12,
+      "hold": 2000.0,
+      "glide": 1500.0,
+      "shift": 0,
+      "stretch": 1.0,
+      "spread": 0.6,
+      "follow": 0.5,
+      "level": -10.0,
+      "mix": 0.555
+     },
+     "id": 1
+    },
+    {
+     "type": "sub",
+     "on": true,
+     "params": {
+      "mode": 0,
+      "octave": -1,
+      "band": 120.0,
+      "smooth": 0.5,
+      "drive": 3.0,
+      "swell": 60.0,
+      "follow": 1.0,
+      "glide": 300.0,
+      "hold": 1000.0,
+      "level": -6.0,
+      "mix": 0.5
+     },
+     "id": 8
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use Abliterator, please cite it as below."
+title: "Abliterator"
+abstract: "Abliterator is a new instrument that enables vector bending of a music AI model that is playable live and in realtime. It steers, squashes and turns the vectors Magenta RealTime 2 computes with, between its transformer layers, while it plays."
+type: software
+authors:
+  - family-names: "Berry"
+    given-names: "David M."
+    affiliation: "University of Sussex"
+    orcid: "https://orcid.org/0000-0002-7737-5586"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24517766
+    description: "Concept DOI (always resolves to the latest version)"
+version: "0.7.7"
+date-released: "2026-12-18"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/vector-lab-tools/abliterator"
+url: "https://vector-lab-tools.github.io/abliterator/"
+keywords:
+  - vector bending
+  - abliteration
+  - music generation
+  - interpretability
+  - Vector Lab

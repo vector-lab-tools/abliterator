@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ · Abliterator</title>
+  <meta name="description" content="Questions about Abliterator: what it is, what it needs, how it sounds, what breaks and why, and what happens to the sounds you make.">
+  <meta property="og:title" content="FAQ · Abliterator">
+  <meta property="og:description" content="Questions about Abliterator, an instrument for vector bending a music model while it plays.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://vector-lab-tools.github.io/abliterator/img/share.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)">
+  <script>(function(){try{var t=localStorage.getItem('abl-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="style.css?v=fbed7ac5">
+  <link rel="stylesheet" href="audio.css?v=8ebb0004">
+</head>
+<body>
+<!-- Written by hand. Copyright (C) 2026 David M. Berry. SPDX-License-Identifier: GPL-3.0-or-later -->
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Abliterator, home">
+      <img src="img/mark.svg" alt="">
+      <span class="brand-block">
+        <span class="brand-name">Abliterator</span>
+        <span class="brand-tagline">FAQ</span>
+      </span>
+    </a>
+    <div class="head-tools">
+      <nav class="site-nav" id="site-nav" aria-label="Site">
+        <a href="./#listen">Listen</a>
+        <div class="nav-group"><button class="nav-dd" type="button" aria-expanded="false" aria-controls="nav-inst">Instrument</button>
+          <div class="nav-menu" id="nav-inst">
+            <a href="./#synth">Synth<small>The instrument on one screen</small></a>
+            <a href="./#chain">Signal chain<small>From the model to the speakers</small></a>
+            <a href="engine.html">Engine<small>Model, seed, Key, Speed, patches</small></a>
+            <a href="sources.html">Sources<small>Sounds that play along with the model</small></a>
+            <a href="effects.html">Effects<small>The effect chain</small></a>
+            <a href="output.html">Output<small>De-click, level, dynamics, width</small></a>
+            <a href="./#musical">Musical knobs<small>How the ranges were set</small></a>
+            <a href="./#session">Session<small>Eight tracks of saved sounds</small></a>
+          </div></div>
+        <div class="nav-group"><button class="nav-dd" type="button" aria-expanded="false" aria-controls="nav-ideas">Ideas</button>
+          <div class="nav-menu" id="nav-ideas">
+            <a href="abliteration.html">What is Abliteration?<small>Adding, removing and turning directions</small></a>
+            <a href="units.html">Model layers<small>Steer and the model units, layer by layer</small></a>
+          </div></div>
+        <div class="nav-group"><button class="nav-dd here" type="button" aria-expanded="false" aria-controls="nav-docs">Docs</button>
+          <div class="nav-menu" id="nav-docs">
+            <a href="./#start">Get started<small>Install and play a first sound</small></a>
+            <a href="plugin.html">Plugin<small>Abliterator in Ableton Live or another host</small></a>
+            <a href="tech-specs.html">Tech specs<small>How it is built and measured</small></a>
+            <a href="faq.html" aria-current="page">FAQ<small>Questions and answers</small></a>
+          </div></div>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="ext" href="https://github.com/vector-lab-tools/abliterator">GitHub</a>
+        <a class="ext vau" href="https://vector-lab-tools.github.io/vector-abliteration-units/" title="Vector Abliteration Units: the model units on the Model layers row">VAU ↗</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="about" href="about.html">About</a>
+      </nav>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <button class="theme-toggle" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero hero-short">
+  <canvas class="hero-scope" id="hero-scope" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <span class="kicker">Abliterator · questions</span>
+    <h1><span class="glitch" id="title" data-text="FAQ">FAQ</span></h1>
+    <p class="tagline">What it is, what it needs, how it sounds, what breaks and why, and what happens to the sounds you make.</p>
+  </div>
+</section>
+
+<main class="content faq" id="main">
+  <section class="section wrap reveal">
+
+    <h3>What it is</h3>
+    <details open><summary>What is Abliterator?</summary><div>
+      <p>It is an instrument for vector bending. It plays a generative music model live, and while the model plays it lets you change the vectors that it computes with. You choose a style prompt and a seed and press play, and then you shape the sound with the Steer pad, with units between the model's layers, with sources that play along with it, with effects on its output, and with modulation. Takes you record are saved as clips with a recipe that replays them exactly, and can be opened, exported, and layered on eight tracks in Session.</p>
+    </div></details>
+    <details><summary>Are the sounds on this site live?</summary><div>
+      <p>No. They are recordings, made with the instrument on an Apple M5 and saved as MP3s: recorded clips, and renders from the measurement sweeps. A web page cannot run the model; it plays live only in the instrument, on your own machine. The spectrograms were computed from those recordings when the site was built; the scope and spectrum over the Listen cards are your browser's own analysis of what is playing.</p>
+    </div></details>
+    <details><summary>Is it an AI music generator?</summary><div>
+      <p>The model writes all of the audio, so in that sense yes. It is played the way a synthesiser is played: continuously, with knobs, and with what you hear about a tenth of a second after each move. There is no request and wait for a finished piece.</p>
+    </div></details>
+    <details><summary>What does “Abliterator” mean?</summary><div>
+      <p>The name comes from abliteration, removing a direction from a model's internal vectors, a technique first used to stop chat models refusing; the ending makes it an instrument, as oscillator, modulator and vocoder are. Abliterator uses the word for any change to a model's internal vectors while it runs, on a model that writes sound. <a href="abliteration.html">What is Abliteration?</a> has the history, and demonstrations of what it does to sound.</p>
+    </div></details>
+    <details><summary>Who made it?</summary><div>
+      <p>David M. Berry, at the University of Sussex, as a <a href="https://vector-lab-tools.github.io">Vector Lab</a> instrument. It is free software, GPL-3.0-or-later.</p>
+    </div></details>
+    <details><summary>How do I install it?</summary><div>
+      <p>The easiest way is the Mac app, for a Mac with Apple silicon and macOS 14 or later. Download <code>Abliterator-&lt;version&gt;.dmg</code> from the <a href="https://github.com/vector-lab-tools/abliterator/releases/latest">latest release</a>, open it and drag Abliterator to Applications. The app is not yet signed with a Developer ID, and so macOS will stop it the first time you open it. Choose Done, then in System Settings, Privacy &amp; Security, click Open Anyway and confirm. The first run installs Python 3.12 and the app's two environments (about 2.4 GB), and downloads the Magenta RT 2 small weights (2.5 GB, with each file checked against its published checksum) into <code>~/Documents/Magenta</code>, although any weights already there are kept. The model's streams are then measured once (this takes about two minutes). After that the app starts like any other. Your clips and sessions are kept in <code>~/Library/Application Support/Abliterator/data</code> (Help, Show Data Folder).</p>
+      <p>To run it from the source instead, clone the <a href="https://github.com/vector-lab-tools/abliterator">repository</a> and run <code>./setup.sh --mrt2</code>, then <code>./launch.sh</code>. <a href="index.html#start">Getting started</a> has both ways in full.</p>
+    </div></details>
+
+    <h3>Sound</h3>
+    <details><summary>Do the Model layers process audio?</summary><div>
+      <p>No. They act on the numbers the model computes with (its residual stream, 1,024 numbers per 40 ms frame), between and inside its transformer layers, before any audio exists. The effects are the part that processes audio, after the model; the Sources add sounds of their own to it, before the effects. <a href="units.html">Model layers</a> shows where each unit acts.</p>
+    </div></details>
+    <details><summary>Can it play at a different tempo?</summary><div>
+      <p>Not by asking. Magenta RT 2 has no tempo control, and if you write a tempo into the prompt it is ignored. In 30 renders of three beat presets, asked for tempos from 70 to 150 BPM, only 4 came out near the tempo asked for (about what you would get by chance), and Deep techno stayed at around 123 BPM whatever it was asked. What Abliterator can do is play the model's sound slower. The <b>Speed</b> control in the Engine panel goes down to an eighth. Tape lets the pitch fall, as a slowed tape would; Stretch keeps the pitch; and Smear keeps it but washes the sound out, for slow ambient. The model then writes only as fast as its sound is used.</p></div></details>
+    <details><summary>Why is there a small v in the units' help (vLookback, vNorm Shrink)?</summary><div>
+      <p>The v is VAU's mark for the units of its Core Collection, the vector effects the vau package ships. VAU names them for what they do to the stream: Lookback, Running Average, Norm Shrink and so on. Until VAU 0.2.3 they had studio names (vDelay, vReverb, vCompressor), which on an instrument with a real delay and reverb on its output would be taken for audio effects. A unit's card shows the name without the v. Frame Repeat is the one unit named differently here: VAU calls it Position Repeat, since its positions are tokens in a text model and frames of sound in this one.</p>
+    </div></details>
+    <details><summary>Can I play my own audio into it?</summary><div>
+      <p>Not in this version. The model plays from a style prompt and a seed.</p>
+    </div></details>
+    <details><summary>Can I write my own prompts?</summary><div>
+      <p>Yes. Type a style into the Prompt box, which is under the preset menu on the Engine panel, and press Enter. The engine makes the prompt's tokens (this takes about 90 ms) and plays it, or switches to it if the model is already playing. You will then find the prompt under <b>Your prompts</b> in the menu, and in <code>data/prompts.json</code>, and you can remove it with ✕. The fifty-two presets are themselves prompts, with sampler settings and seeds, and they are kept in <code>backend/config/presets.md</code> as a block you can edit. If you edit it, reload the page. The knobs' ranges were measured on the ambient presets, so a new style uses those ranges until it has been swept in Tune.</p>
+    </div></details>
+    <details><summary>Can I choose the key?</summary><div>
+      <p>Yes, with Magenta RT 2. The <b>Key</b> box is to the right of the prompt on the Engine panel: major or minor on any of the twelve notes, held Tight or Loose, with its home note in octave 1, 2 or 3. It is Off by default. The model is told which notes are outside the scale and still chooses what to play inside it, so a key is a strong pull and not a guarantee: held Tight, about nine tenths of the sound's energy fell on the scale in our measurements, and a unit or Steer can pull it further away. The key is the model's own: with Speed in Tape mode the pitch falls, and the key you hear falls with it. <a href="engine.html#key">The Engine page</a> has the figures.</p>
+    </div></details>
+    <details><summary>Can I save all my settings at once?</summary><div>
+      <p>Yes, as a <b>patch</b>. The amber ▾ at the top right of the Engine panel lists the patches: fifteen that come with Abliterator, and your own under User Patches. Save as… keeps everything you have set, apart from Volume, the Buffer and the scopes, and Export and Import move a patch between computers as a file. Your patches are in <code>data/patches.json</code>. The ▾ on a unit's or an effect's card is for that card alone.</p>
+    </div></details>
+    <details><summary>How do I modulate a knob?</summary><div>
+      <p>Drag a source's tile (an LFO, an envelope, a random source, or a macro from the Macros tab) onto the knob. A badge with the source's shape follows the pointer as you drag, and the knobs that can take it light up. With the source selected, each knob that it can move shows its send. Drag the knob up for more and down for less, and double-click it to unlink. Pressing Esc turns the knobs back into their values. You can modulate the Steer pushes, Strength, Temperature, the low-pass and the volume, as well as every knob of a Model layers unit, a source and an effect. An LFO's Amount scales every send from it at once.</p>
+    </div></details>
+    <details><summary>Why do some settings break the sound, and what are the ⚠ marks?</summary><div>
+      <p>A model's controls do not stay musical over the whole of their range. A Steer push of 0.4, for example, overdrives the Warm drone, and Lookback at a mix of 0.5 silences it. This is why every control and unit setting was swept on several presets and measured, so that each knob now keeps to the range in which the sound held. If you see a ⚠ on a unit's knob or placement, that setting broke the sound on at least one preset. The ranges were measured with each unit's old defaults, and with Keep size off. This means that where a card now starts outside them (as Lookback and Running Average do, with Keep size on), its knobs turn over the whole of their range and you will not see the marks. You can unlock the pushes with <b>Full range</b> on the Steer card. In the Tune view (◎) you can listen to every setting that was measured, and set a knob's range by ear.</p>
+    </div></details>
+    <details><summary>Where do the presets on a card come from?</summary><div>
+      <p>Each unit's ▾ menu lists five to eight presets. These were chosen from 163 settings measured on six seeds of the Warm drone, and twenty more for Anti-Synthesis and Antithesis, and then checked on ten other seeds. A preset was only kept if it broke the sound on none of those ten. Its tip names what moved on those seeds beyond chance, that is, brighter or darker, louder or quieter, the shape of the spectrum, or how alike neighbouring frames are. Each effect also has five to seven presets, measured on drones, a harp, a modular synth and a drum loop. In the same menu, under User Presets, Save preset… keeps a card's settings under a name, and the preset then appears on every card of that unit or effect; × deletes one. <a href="tech-specs.html#presets-and-held-out-seeds">Tech specs</a> has the figures for every preset.</p>
+    </div></details>
+    <details><summary>Why does it sometimes drop out?</summary><div>
+      <p>The model writes each 40 ms frame in about 25 ms on an Apple M5, and at the Buffer's default the engine keeps two frames (80 ms) ahead of the sound card. A dropout is a step that runs past what the frames in hand can cover, which is about 55 ms. On this instrument, the steps that do this are almost all caused by another program loading the computer (a browser starting up, a screenshot, another model on the GPU). These stretch a few steps out to 50 to 120 ms, while the rest stay at 25. If a step runs long, or the card runs dry, the engine now holds one to four more frames by itself, and gives them back one at a time once there has been a quiet minute (the Buffer knob shows them, as “80 +40 ms”). <b>GPU load</b> in the top bar shows whichever is slower, the steps' 95th percentile over ten seconds or the slowest step in the last two, so that a spike will show there. You can also give the model time in hand by running at a Speed below 1×, because it writes only as fast as its sound is used. With Smear or Stretch the sound card's callback does more work. Indeed, while a model step was running it took up to 16 ms of its 10.7 ms block. For this reason the card holds 40 ms of sound, so that a late callback is covered, since macOS plays silence for the shortfall and does not report an underflow. When a dropout does happen, the last block plays on, mirrored and fading over 30 ms, and the sound then crossfades back in over 5 ms, so you will not hear a click. Clips are taken from the frames the model wrote, which means a dropout you heard live will not be in them.</p>
+    </div></details>
+    <details><summary>Why do I hear clicks with some units?</summary><div>
+      <p>A unit that pushes the model hard can make it write short bursts, where a few samples swing up and down, and these sound like two pieces of audio that have been badly spliced. Neuron at a large scale and Quantise at 6 bits or fewer are the units that do this most. The clicks are in the model's output and do not come from the playback. The engine logs the sound card's underflows, and any jump between the blocks it sends, and neither of these appears when the clicks happen. <b>De-click</b> in Output (on by default) redraws each burst as a straight line between the samples on either side, with 1.3 ms of look-ahead. If you turn it off, you hear what the model wrote.</p>
+    </div></details>
+    <details><summary>Why does a unit's sound stay after I switch it off?</summary><div>
+      <p>The model writes each frame by reading back the frames it has just written. Each of its twelve layers looks at the last 41 frames (1.6 s), and together they reach back about 20 s. Frames made while a unit was on are therefore still in what the model reads after the unit goes off, so it goes on making that sound for a while, and it may settle somewhere new instead of returning to where it was. <b>Snap-back</b> (an on/off item on each unit's ▾ menu, on by default) keeps the model's state from the moment you switch the unit on. When you switch the unit off or remove it, Snap-back returns the model to that state, crossfaded over one 40 ms frame, and from that frame on the model goes on exactly as it would have if the unit had never played. Without Snap-back, the Warm drone was still brighter ten seconds after Abliterate went off (a spectral centroid of 229 Hz, against 138 before). Deep techno, which its prompt holds more firmly, was back within two seconds either way. To let a unit's effect fade instead, turn Snap-back off on its ▾ menu. Clips replay a snap-back as it was heard.</p>
+    </div></details>
+    <details><summary>How long from a move to the sound?</summary><div>
+      <p>With the default buffer of two frames it takes about 130 ms. Your move goes into the next frame that the model writes, and you hear it once that frame has come through the sound card, which adds about 49 ms (the 40 ms of sound it holds and the device's own latency).</p>
+    </div></details>
+    <details><summary>What is the scope?</summary><div>
+      <p>A meter you can put on the Model layers row. It draws the model's stream at its layer as the model plays: its shape, its bands, and how it moves, including its reading along the Brightness and Pulse directions. It changes nothing and is not saved with sounds.</p>
+    </div></details>
+
+    <h3>Clips and files</h3>
+    <details><summary>How do I record a take?</summary><div>
+      <p>With ◉ in the top bar. Press it before ▶ and it records from the take's first sound; press it while the model plays and it records from that moment. Press it again, or ■, and the recording is saved as a clip, listed under Clips in the browser on the left. The timer beside ◉ counts the sound you hear while it records, and then shows the length of the clip. Saving does not interrupt the sound: the output is kept as it plays, so ■ answers at once however long the take. <b>Save last</b> on the Engine panel keeps the last 4 to 60 seconds instead.</p>
+    </div></details>
+    <details><summary>What is in a clip's window?</summary><div>
+      <p>Double-click a clip. The window draws its waveform, left over right, and a spectrogram from 30 Hz to 20 kHz; click either to listen from that point, and closing the window stops it. Below are its level (peak, true peak, RMS, crest factor), its loudness to ITU-R BS.1770-4 (integrated, short-term and momentary maximum, loudness range), its stereo image (correlation, side against mid, balance, the change when summed to mono), its spectrum (centroid, roll-off, flatness, flux and the long-term spectrum), and the preset, prompt, seed, model, speed and units it was made with. Click the name at the top to rename it, and press Enter.</p>
+    </div></details>
+    <details><summary>What are Output 1-2 and Pre-Effect?</summary><div>
+      <p>The two versions kept for each clip. <b>Output 1-2</b> is the clip as you heard it: after the Sources, the effect chain, the output section (auto level, Dynamics, Width, the low-pass, the limiter) and Speed, with the Volume knob's fades kept: the clip is raised so that its loudest Volume setting is at full level, and a fade in or out made with the knob is in the clip. <b>Pre-Effect</b> is the model's own audio before any of that, and at its own speed, for processing elsewhere.</p>
+    </div></details>
+    <details><summary>How do I export a clip as MP3, FLAC or another format?</summary><div>
+      <p>In the clip's window, choose the format and level at the top and press Export. It asks where to save first, then shows a progress bar, and when it has finished offers to show the file in Finder. The formats are WAV (32-bit float, 24-bit, or 16-bit with dither), AIFF, FLAC (24 or 16-bit), Ogg Vorbis, Opus, AAC (M4A, 256 kbit/s, on macOS) and MP3 (320 or 192 kbit/s, encoded with LAME). The level can stay as it is, or be normalised to a peak of −1 dBFS, −14 LUFS (streaming) or −23 LUFS (broadcast); a loudness target is held under −1 dBTP. A five-minute take is about 13 MB as a 320 kbit/s MP3, against 126 MB as a 32-bit WAV. ⤓ on a clip's row downloads its Output 1-2 as WAV straight away.</p>
+    </div></details>
+    <details><summary>Can I get the same sound again?</summary><div>
+      <p>Yes. The same seed, preset, settings and moves give the same audio, sample for sample. Every clip keeps its recipe, and the engine renders it again from the recipe, sample for sample.</p>
+    </div></details>
+    <details><summary>What format are clips saved in, and where?</summary><div>
+      <p>WAV, 48 kHz stereo, 32-bit float, in <code>data/snapshots/</code> (in the app, under <code>~/Library/Application Support/Abliterator/data/</code>; Help, Show Data Folder opens it): Output 1-2 and Pre-Effect, with the recipe as JSON. A take you made a clip from (◉ or Save last) is also saved whole as a session in <code>data/sessions/</code>; a take you only played is not written to disk. Session exports a track or the mix as WAV to <code>data/exports/</code>.</p>
+    </div></details>
+    <details><summary>Sessions take a lot of room. How do I clear them?</summary><div>
+      <p>Settings (⚙), Storage shows how many files Sessions and Exports hold and how much room they take. Clear moves them into a <code>trash/</code> folder inside their own folder, so they can still be taken back; it is refused while the model plays, since a session is written as it plays. Clearing frees no room: Empty trash erases that folder for good, after a second question.</p>
+    </div></details>
+    <details><summary>Can I loop my own samples?</summary><div>
+      <p>Yes. Add Loop to the Sources row and press its load icon: a WAV, AIFF, FLAC, OGG or MP3 file up to a minute long is made 48 kHz stereo and kept in <code>data/samples/</code>, and the Loop list offers it beside the clips you have saved. <a href="sources.html">Sources</a> has the rest.</p>
+    </div></details>
+    <details><summary>Can I use it with my DAW? Is it a plug-in?</summary><div>
+      <p>Export the clip as WAV, AIFF or FLAC and bring it in. A plug-in for Ableton Live is planned, with the Synth panel as its interface, and not built. Abliterator is not affiliated with Ableton.</p>
+    </div></details>
+
+    <h3>Models and machines</h3>
+    <details><summary>Which models does it play?</summary><div>
+      <p>Magenta RealTime 2 small by default, in 8-bit on Apple's MLX. MusicGen small is a second engine, with Steer but without the model-layer units, and slower to answer (about 285 ms); it is chosen in Settings (⚙), Model. Both run through the same engine interface; adding another model means writing an engine for it.</p>
+    </div></details>
+    <details><summary>What do I need?</summary><div>
+      <p>A Mac with Apple silicon and macOS 14 or later. The app (a disk image on the <a href="https://github.com/vector-lab-tools/abliterator/releases/latest">latest release</a>) installs everything else on its first run; from the source you need Python 3.12 and uv or pip. Magenta RT 2's weights take 2.5 GB in the app (about 2.9 GB from the source, which also fetches files the app does not use) and are kept in <code>$MAGENTA_HOME</code>, by default <code>~/Documents/Magenta</code>. It has been built and measured on an Apple M5 with 24 GB; other machines have not been tested.</p>
+    </div></details>
+    <details><summary>Does it need the internet?</summary><div>
+      <p>To install it, and to fetch the models. After that it runs on your own machine.</p>
+    </div></details>
+    <details><summary>What licences apply?</summary><div>
+      <p>Abliterator is GPL-3.0-or-later. The models have their own: Magenta RealTime 2's weights are CC-BY 4.0 and its code Apache-2.0; MusicGen's weights are CC-BY-NC 4.0, which does not allow commercial use. Read them before you publish what you make. Abliterator is not affiliated with Google DeepMind or Meta.</p>
+    </div></details>
+
+    <h3>The units</h3>
+    <details><summary>What is VAU?</summary><div>
+      <p><a href="https://vector-lab-tools.github.io/vector-abliteration-units/">Vector Abliteration Units</a>, a standard and a Python package of small units that change, or read, what a model computes from inside. Abliterator installs the package and hosts its units on the Model layers row. Their PyTorch code is in the VAU package; this repository holds the host and MLX versions of Neuron, Quantise and Abliterate.</p>
+    </div></details>
+    <details><summary>Can I write my own unit?</summary><div>
+      <p>A unit is one Python file with a manifest, written to the VAU standard; the VAU repository describes how. Abliterator offers the units the installed VAU package provides.</p>
+    </div></details>
+
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot">
+      <img src="img/mark.svg" alt="">
+      <div>
+        <p><b>Abliterator</b>, a <a href="https://vector-lab-tools.github.io">Vector Lab</a> tool. David M. Berry, University of Sussex. GPL-3.0-or-later.</p>
+        <p><a href="./">Home</a> · <a href="tech-specs.html">Tech specs</a> · <a href="abliteration.html">What is Abliteration?</a> · <a href="units.html">Model layers</a> · <a href="https://github.com/vector-lab-tools/abliterator">Repository</a> · <a href="https://doi.org/10.5281/zenodo.24517766">DOI</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+<audio id="player" preload="none"></audio>
+<script src="site.js?v=1ecbb3d8"></script>
+</body>
+</html>

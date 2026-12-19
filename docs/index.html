@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abliterator</title>
+  <meta name="description" content="Abliterator is a new instrument that enables vector bending of a music AI model that is playable live and in realtime. It changes the vectors the model computes with, between its transformer layers, while it plays, and you hear the change a tenth of a second later. Recorded clips are layered on eight tracks. A Vector Lab tool.">
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Abliterator: vector bending for a music model">
+  <meta property="og:description" content="Abliterator is a new instrument that enables vector bending of a music AI model that is playable live and in realtime.">
+  <meta property="og:type" content="website">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:url" content="https://vector-lab-tools.github.io/abliterator/">
+  <meta property="og:image" content="https://vector-lab-tools.github.io/abliterator/img/share.png">
+  <script>(function(){try{var t=localStorage.getItem('abl-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="style.css?v=fbed7ac5">
+  <link rel="stylesheet" href="audio.css?v=8ebb0004">
+</head>
+<body>
+<!-- Written by hand. Copyright (C) 2026 David M. Berry. SPDX-License-Identifier: GPL-3.0-or-later -->
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Abliterator, home">
+      <img src="img/mark.svg" alt="">
+      <span class="brand-block">
+        <span class="brand-name">Abliterator</span>
+        <span class="brand-tagline">A Vector Lab instrument</span>
+      </span>
+    </a>
+    <div class="head-tools">
+      <nav class="site-nav" id="site-nav" aria-label="Site">
+        <a href="#listen">Listen</a>
+        <div class="nav-group"><button class="nav-dd" type="button" aria-expanded="false" aria-controls="nav-inst">Instrument</button>
+          <div class="nav-menu" id="nav-inst">
+            <a href="#synth">Synth<small>The instrument on one screen</small></a>
+            <a href="#chain">Signal chain<small>From the model to the speakers</small></a>
+            <a href="engine.html">Engine<small>Model, seed, Key, Speed, patches</small></a>
+            <a href="sources.html">Sources<small>Sounds that play along with the model</small></a>
+            <a href="effects.html">Effects<small>The effect chain</small></a>
+            <a href="output.html">Output<small>De-click, level, dynamics, width</small></a>
+            <a href="#musical">Musical knobs<small>How the ranges were set</small></a>
+            <a href="#session">Session<small>Eight tracks of saved sounds</small></a>
+          </div></div>
+        <div class="nav-group"><button class="nav-dd" type="button" aria-expanded="false" aria-controls="nav-ideas">Ideas</button>
+          <div class="nav-menu" id="nav-ideas">
+            <a href="abliteration.html">What is Abliteration?<small>Adding, removing and turning directions</small></a>
+            <a href="units.html">Model layers<small>Steer and the model units, layer by layer</small></a>
+          </div></div>
+        <div class="nav-group"><button class="nav-dd" type="button" aria-expanded="false" aria-controls="nav-docs">Docs</button>
+          <div class="nav-menu" id="nav-docs">
+            <a href="#start">Get started<small>Install and play a first sound</small></a>
+            <a href="plugin.html">Plugin<small>Abliterator in Ableton Live or another host</small></a>
+            <a href="tech-specs.html">Tech specs<small>How it is built and measured</small></a>
+            <a href="faq.html">FAQ<small>Questions and answers</small></a>
+          </div></div>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="ext" href="https://github.com/vector-lab-tools/abliterator">GitHub</a>
+        <a class="ext vau" href="https://vector-lab-tools.github.io/vector-abliteration-units/" title="Vector Abliteration Units: the model units on the Model layers row">VAU ↗</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="about" href="about.html">About</a>
+      </nav>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <button class="theme-toggle" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <canvas class="hero-scope" id="hero-scope" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <span class="kicker">Vector Lab · instrument · beta</span>
+    <h1><span class="glitch" id="title" data-text="Abliterator">Abliterator</span></h1>
+    <p class="tagline">Abliterator is a new instrument that enables vector bending of a music AI model that is playable live and in realtime. At every step the model writes a new frame of stereo audio, and Abliterator steers its residual stream, puts units between its transformer layers and runs what comes out through a synth's output section. What you record is kept as clips, which can be opened, exported and layered on eight tracks. Magenta RealTime 2 is the engine by default, with MusicGen as a second. The instrument talks to both of them through the same engine interface. This means that other models can be added too.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#listen">Listen</a>
+      <a class="btn" href="#chain">Signal chain</a>
+      <a class="btn" href="https://github.com/vector-lab-tools/abliterator">Source on GitHub</a>
+      <a class="btn" href="https://vector-lab-tools.github.io/vector-abliteration-units/">The VAU standard</a>
+    </div>
+    <figure class="hero-shot">
+      <a class="screen shot" href="img/make.webp" data-cap="The Synth view while it plays the Warm drone (seed 1, Speed 1×): the Engine with its scope, channel meters and stereo field; the Signal path; the Output section and the OUT meter; under Model layers, Steer (layer 6, Brightness +0.100, Pulse +0.030, moved by LFO 1), then Neuron, Quantise and Running Average, each with its live display, and a Scope at layer 6; the Sources row with Memory, Partials, Sub, Cloud, Wind and Harmonics, each with its picture; the Compressor and Hall on the effect chain; and the modulation sources, with the three LFOs and the knobs each one moves.">
+        <video src="img/make-live.mp4" poster="img/make-live-poster.jpg" width="1396" height="1678" autoplay muted loop playsinline preload="auto" aria-label="Abliterator playing, recorded in real time: the Harmonic Orbit patch, solo piano at 0.645× with Anti-Synthesis on the Model layers row, Partials and Sub in the Sources row, Delay, Hall and Compressor on the effect chain, and the modulation panel with the three LFOs and the settings each one moves. The Steer dot is dragged round a small loop on the XY pad, then the Key is changed from C minor to F minor, and the scope, meters, units and sources follow the sound."></video>
+        <span class="zoom">Zoom</span>
+      </a>
+      <button type="button" class="filmsound" id="filmsound" aria-pressed="false" title="Play the film from the beginning with its sound" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="spk" d="M3 6.2h2.4L8.6 3.4v9.2L5.4 9.8H3z"/><path class="no" d="M11 6.2l3.4 3.6M14.4 6.2L11 9.8"/><path class="yes" d="M10.8 6.1a2.9 2.9 0 010 3.8M12.7 4.5a5.2 5.2 0 010 7"/></svg><span>Sound</span></button>
+    </figure>
+    <div class="stats" aria-label="Abliterator in figures">
+      <div><b>40 ms</b><span>A frame of 48 kHz stereo per step, on Magenta RT 2</span></div>
+      <div><b>≈ 25 ms</b><span>To make it, on an Apple M5</span></div>
+      <div><b>≈ 130 ms</b><span>From a turn of a knob to the sound</span></div>
+      <div><b>2</b><span>Engines: Magenta RT 2 and MusicGen</span></div>
+      <div><b>13</b><span>VAU units between the model's layers</span></div>
+      <div><b>13</b><span>Effects, up to eight in a chain</span></div>
+    </div>
+  </div>
+</section>
+
+<main class="content" id="main">
+
+  <div class="wrap toc-strip" aria-label="On this page">
+    <a href="#what">Overview</a><a href="#listen">Listen</a><a href="#synth">Synth</a><a href="#chain">Signal chain</a><a href="#musical">Musical knobs</a><a href="#modulation">Modulation</a><a href="#session">Session</a><a href="#holes">Rabbit holes</a><a href="#start">Getting started</a><a href="#credits">Credits</a><a href="abliteration.html">What is Abliteration? ↗</a><a href="faq.html">FAQ ↗</a><a href="tech-specs.html">Tech specs ↗</a>
+  </div>
+
+  <!-- 01 -->
+  <section class="section wrap reveal" id="what">
+    <span class="num">01</span>
+    <h2>Overview</h2>
+    <p class="lede">Abliterator is an instrument for vector bending: it changes the vectors a music model computes with while it plays, and you hear the change about a tenth of a second after you make it. <a href="abliteration.html">What is Abliteration?</a> says where the name comes from and what vector bending means for sound design, with demonstrations.</p>
+    <p>The default engine is <a href="https://github.com/magenta/magenta-realtime">Magenta RealTime 2</a> small, running in 8-bit on Apple's MLX. MusicGen small (Meta) is a second engine, which has Steer but not the model-layer units, and other models can be added behind the same engine interface. Everything on this page is Magenta RT 2 unless it says otherwise. The model is given a style prompt (“slow ambient drone, warm analogue pads, no drums”) and a seed, and at each step it writes a 40 ms frame of 48 kHz stereo audio, reading what it has already played. Abliterator changes that step from the inside, in two ways:</p>
+    <ul>
+      <li><b>Steer</b> adds a direction to the model's residual stream at layer 6, a push of “brighter” or “darker”, “more pulse” or “beatless”, set on an XY pad. The directions come from pairs of prompts, written as editable Markdown.</li>
+      <li><b>Model layers</b> are <a href="https://vector-lab-tools.github.io/vector-abliteration-units/">Vector Abliteration Units</a> placed between the model's 12 transformer layers: Lookback, Running Average, Tanh Squash, Quantise, Rotate, Abliterate and the rest. They act on the stream of numbers the model thinks in, not on the audio.</li>
+    </ul>
+    <p>After the model come the things a synth has. There is auto level, a <b>Sources</b> row where a synth plays along with the model and is added to its sound, and an <b>effect chain</b> of up to eight effects in any order: reverb, plate and hall (each of these last two with a 2020s, 1980s or 1970s colour), delay, chorus, drive, tape, pan, a three-band EQ, EQ 8 (eight bands over the live spectrum), filter, crush, phaser, flanger, tremolo, compressor, resonator, freq shift, pitch, shimmer, freeze, trim (gain, width, phase and a mono check) and de-click. After the chain come a compressor and gate, stereo width, a low-pass, a limiter and a volume. Sixteen <b>modulation</b> sources (three LFOs, three envelopes, two random sources, Steps, the Follower, Drift, Chaos and four macros) can move the knobs while the model plays, including the knobs of the units and the effects as well as the model's own. <b>Key</b> holds the model to a major or minor scale, and a <b>patch</b> keeps every setting of the instrument under a name. <b>Record</b> (◉ in the top bar) saves a take as a clip: press it before ▶ to record from the first sound, or while it plays to record from then, and press it again, or ■, to stop. A timer beside it counts as it records. A clip is kept as you heard it, with a recipe that replays it exactly. A double click opens it in a window with its waveform, spectrogram and loudness, and exports it as WAV, FLAC, MP3 and other formats. Clips go to <b>Session</b>, where eight tracks loop and layer them.</p>
+    <div class="viz" id="viz-path" role="group" aria-label="Animated figure: the signal path from the prompt through the model's twelve layers, the codec and the output section, with switches for Steer, Model layers and Effects">
+      <svg viewBox="0 0 960 330" aria-hidden="true"></svg>
+      <div class="bar"><span class="lab">The signal path</span>
+        <button type="button" data-k="steer" aria-pressed="true">Steer</button>
+        <button type="button" data-k="layers" aria-pressed="true">Model layers</button>
+        <button type="button" data-k="fx" aria-pressed="true">Effects</button></div>
+      <div class="readout" aria-live="polite"></div>
+    </div>
+    <p class="viz-cap"><b>The signal path, sketched.</b> Steer and the Model layers change what the model writes; the Sources add sounds that play along with it, and the effects change the audio. The waveforms here are drawn, not recorded. Steer and Model layers have the same switches on the Synth panel, and a move of either is recorded in a saved sound's recipe.</p>
+  </section>
+
+  <!-- 02 -->
+  <section class="section wrap reveal" id="listen">
+    <span class="num">02</span>
+    <h2>Listen</h2>
+    <p>Tracks made with the instrument, played and recorded live, newest first, and below them four of the patches that come with it. Click a track's or a patch's waveform to listen from there. Each patch is 20 seconds of it as it was heard, after the Sources and the effects, and its card gives the preset and the prompt it starts from. Every sound here is a recording. This is because a web page cannot run the model, which plays live only in the instrument on a Mac with Apple silicon.</p>
+    <div class="scope-deck" id="scope-deck">
+      <canvas id="live-spec" aria-label="Spectrum of the sound playing"></canvas>
+      <div class="scope-label"><span id="now-playing">nothing playing</span><span class="raw">spectrum, 40 Hz to 20 kHz</span></div>
+    </div>
+    <div class="drops">
+      <div class="drops-h"><h3>Latest drops</h3><span>Tracks made with Abliterator</span><span class="drops-n" id="drops-n"></span></div>
+      <div class="pieces" id="pieces"></div>
+    </div>
+    <h3 class="listen-h">Patches</h3>
+    <div class="sounds patches" id="sounds"></div>
+    <p class="viz-cap" style="margin-top:0.6rem">Magenta RT 2 small, 8-bit MLX, 48 kHz stereo, on an Apple M5 with 24 GB. The model writes quietly (−28 to −41 dBFS), so for this page each patch is set to about −20 dBFS with a limiter, and every sweep render in the figures below by the same 12 dB. MP3 at 160 kbit/s; the instrument saves WAV.</p>
+  </section>
+
+  <!-- 03 -->
+  <section class="section wrap reveal" id="synth">
+    <span class="num">03</span>
+    <h2>Synth</h2>
+    <p>The Synth view is the instrument, and it is laid out as a synth's front panel, compact enough to fit on one laptop screen. Every knob sends while it is turning. Press <kbd>▶</kbd> (or the space bar) and the model will play the preset, and from then on everything on the panel changes the sound from the next frame. <b>Speed</b> is under the Engine's scope. It plays the model's sound slower, down to an eighth, and <b>Mode</b> decides how this is done. In <b>Off</b> it plays at 1× but the setting is kept; in <b>Tape</b> the pitch falls with it, as it would on a slowed tape. <b>Stretch</b> keeps the pitch (using a phase vocoder with locked phases), and <b>Smear</b> also keeps the pitch but washes the sound out over third-of-a-second windows, after Paulstretch, for slow ambient. The model writes only as fast as its sound is used, and a saved sound replays its speed exactly. There are fifty-two presets, in eight groups (ambient, synth, electronic, beats, acoustic, folk, orchestral, experimental). Or you can type a style of your own in the Prompt box, in which case the engine makes its tokens in about 90 ms and plays it (or switches to it, if it is already playing), and keeps the style under Your prompts. <b>Key</b>, beside the prompt, holds the model to a major or minor scale, closely or loosely; it is off until you choose one. The amber ▾ at the top right of the panel opens the <b>patches</b>, which keep every setting of the instrument under a name: ten come with it, seven of them from the tracks under Latest drops, and you can save your own.</p>
+    <div class="clips">
+      <figure class="clip tilt" style="--w:440px;--mw:560px">
+        <a class="shot" href="img/c-engine.webp" data-cap="The Engine while it plays. On the left: Magenta RT 2 small, the Open-tuned guitar preset and its prompt, with the Key beside it at C minor, the Prompt box for a style of your own with Strength beside it (how strongly the prompt steers the music), Seed with its die, Temperature and Top-k under SAMPLING, and Save last. On the right: the scope of the last three seconds with Wave and Spectrum, Mono and Stereo; Mode and Speed under SPEED CONTROL; Width and Spread under STEREO; the channel meters with the peak, RMS and correlation; and the stereo field with its correlation bar. The amber arrow at the top right opens the patches."><img src="img/c-engine.webp" width="1380" height="631" loading="lazy" alt="The Engine panel: on the left the preset Open-tuned guitar, its prompt in italics beside a Key button reading C min, a Prompt box with a small Strength knob, and knobs for Seed, Temperature and Top-k above a Save last button; on the right a blue waveform scope, knobs for Mode, Speed, Width and Spread under two small brackets, left and right meters, and a round stereo field."></a>
+        <figcaption><span class="tag">Engine</span>A preset or a prompt with its Strength, the seed and the sampler on the left; Speed, the stereo controls and the meters under the scope on the right.</figcaption>
+      </figure>
+      <figure class="clip blue tilt2" style="--w:260px;--mw:330px">
+        <a class="shot" href="img/c-signal.webp" data-cap="The Signal path while it plays: the stream enters from the Engine and goes through the model's twelve layers, drawn as columns, with a lane for Steer (amber, at layer 6) and one for each unit (green, a dot at each layer or block where it acts), lit by how much each changes the stream. Below, the codec, the model's sound, the three sources and the four effects, on to the Output panel beside it. Dots run along both paths while it plays, and a faint band sweeps the layers."><img src="img/c-signal.webp" width="895" height="706" loading="lazy" alt="The Signal path panel: a wide box labelled Model 12 layers, Steer and model units, with twelve columns, an amber dot near the top at layer 6 and green dots at the layers where units act, Quantise named on its lane; below it Codec SpectroStream, The model's sound with a thin waveform, and Effects with four lit cells reading 4 of 4 on, joined by lines with small arrows, and an arrow out to the right."></a>
+        <figcaption><span class="tag">Signal path</span>The route through the model and out as sound, live. A selected card lights its unit's lane. Its Meter switch turns it into the Vector meter: the model's layers, in one of six views.</figcaption>
+      </figure>
+      <figure class="clip green" style="--w:150px;--mw:190px">
+        <a class="shot" href="img/c-output.webp" data-cap="Output while it plays: a low-pass at 16 kHz, a buffer of 200 ms ahead of the sound card, Volume at 0.50 on the thin fader over the OUT meter, auto level, limiter and De-click on, Bypass off. Dynamics: a compressor at 20:1 from −30 dBFS with fast attack, the gate off. The rows show the compressor's and gate's reduction on LEDs (the compressor's green to 4 dB, yellow to 10, red above), auto level's gain and the limiter's pull. The OUT meter lights in cells, green, amber from −6 dB and red from −1 dB, with a hold line on each channel's peak."><img src="img/c-output.webp" width="371" height="625" loading="lazy" alt="The Output panel: knobs for Low-pass 16.0k and Buffer 200 ms; switches Bypass, Level, Limiter and De-click, two by two; Dyn, Fast and Peak switches over Ratio, Thresh, Release and Gate knobs; rows of LEDs for Comp, Gate, Auto and Limit with their readings; and a tall OUT meter of green cells with a thin fader cap on it, its Volume reading 0.50 above."></a>
+        <figcaption><span class="tag">Output</span>De-click, auto level, Dynamics (a compressor and gate), low-pass, limiter and volume, with Bypass to hear the model before them.</figcaption>
+      </figure>
+    </div>
+    <div class="clips">
+      <figure class="clip blue tilt2" style="--w:260px;--mw:330px">
+        <a class="shot" href="img/c-steer.webp" data-cap="Steer, the first card on the Model layers row: its Layer knob at 6, and an XY pad with Brightness across and Pulse up, each a push along a direction in the residual stream, as a share of the stream's size. Full range lets the push go where the sound breaks. Here LFO 1 moves Brightness about its knob (the gold dot; the white dot is the knob). Below, the pushes heard over the last ten seconds, modulation included."><img src="img/c-steer.webp" width="794" height="520" loading="lazy" alt="The Steer card: its power light, name and a fold button; an XY pad, dark to bright across and beatless to pulse up, with a white dot at the knobs' setting and a gold dot where LFO 1 has moved it; Layer 6, Brightness +0.100 and Pulse +0.030 knobs; a Centre button and a Full range checkbox; and a small chart of the pushes over the last ten seconds."></a>
+        <figcaption><span class="tag">Steer</span>Two directions on a pad, at layer 6 or any layer its Layer knob chooses. The knobs keep to the range the measurements found musical.</figcaption>
+      </figure>
+      <figure class="clip red" style="--w:150px;--mw:190px">
+        <a class="shot" href="img/c-layer.webp" data-cap="An Abliterate card on all twelve blocks, taking Pulse out of what attention and the MLPs write and turning it round (Strength 2.00), flat over the blocks, Projected on and Keep size off. Peak, Width and Edge are dimmed while the shape is flat. The ▾ menu by its name lists its presets (Remove · 1 to Far side · 6), your own presets, Snap-back and Remove."><img src="img/c-layer.webp" width="576" height="516" loading="lazy" alt="The Abliterate card: its power light, its name and a ▾ menu button; switches Projected (on) and Keep size (off); knobs for Block all, Direction pulse, Shape flat, MLP share 0.50 and Strength 2.00, with Peak 0.70, Width 0.40 and Edge 0.30 dimmed; a help button."></a>
+        <figcaption><span class="tag">Model layer</span>Abliterate on all blocks at strength 2. Its ▾ menu holds the presets, your own, Snap-back and Remove.</figcaption>
+      </figure>
+      <figure class="clip green" style="--w:520px;--mw:760px">
+        <a class="shot" href="img/chain/src-row.webp" data-cap="The Sources row while the Warm drone plays: Memory (8 s back), Partials, Sub (Octave Down, following at 86 Hz), Cloud, Wind (on B♭, 1,132 Hz) and Harmonics (on D, B♭ and B), each with its picture on the left and its lights in its header, between IN and OUT."><img src="img/chain/src-row.webp" width="2256" height="1376" loading="lazy" alt="The Sources panel with six cards, Memory, Partials, Sub, Cloud, Wind and Harmonics, each with a picture on its left and its knobs."></a>
+        <figcaption><span class="tag">Sources</span>Up to six sounds that play along with the model, added to it before the effects, each with lights of its own.</figcaption>
+      </figure>
+      <figure class="clip" style="--w:520px;--mw:760px">
+        <a class="shot" href="img/c-effects.webp" data-cap="An effect chain of four between IN and OUT while it plays: Tape, with its meter of how hard the tape is driven, at 7.5 inches a second; Abliterated, the heavy distortion, at Crunch 0.60, Edge 0.35 and Complicate 0.30, mixed in at 0.55, its Steer moved by Steps (the green ring); EQ 8 classic, with a low cut at 80 Hz, 400 Hz down 3 dB and 2.5 kHz up 2 dB, drawn as its curve; and Plate in its 1980s colour. The ✕ removes an effect, its name drags it to another place, a + in the gap between two adds one there, and the dashed + adds one at the end, up to eight in all."><img src="img/c-effects.webp" width="2628" height="539" loading="lazy" alt="The Effects panel between IN and OUT labels: Tape with a small row of drive cells, knobs for Drive 0.55, Wow 0.30, Flutter 0.10, Hiss 0.10 and Mix 1.00, and a Speed selector of 3.75, 7.5 (lit), 15 and 30; Abliterated with Crunch 0.60, Edge 0.35, Complicate 0.30, Steer 1.2k ringed in green, Tone 6.0k, Level 0.0 and Mix 0.55; EQ 8 classic with a response curve over eight knobs and a Slope of 12 or 24 dB; Plate with Decay 2.5 s, Size 1.00, Pre-delay 10 ms, Damp 0.30, Mod 0.50, Mix 0.25 and Colour set to 1980s; then a dashed + to add another."></a>
+        <figcaption><span class="tag">Effects</span>Up to eight effects on the audio, added in any gap, removed and dragged into order. A saved sound keeps them.</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <a class="shot" href="img/c-mod.webp" data-cap="Modulation: three LFOs, an envelope, two random sources, Steps, the Follower, Drift and Chaos along the top, each drawing what it does (ENV 2, ENV 3 and the macros appear once they move something); the Steps tab below, with eight steps drawn by hand at two a second, its Rate, Length, Glide and Amount, and its link to Abliterated's Steer at 0.30."><img src="img/c-mod.webp" width="2628" height="563" loading="lazy" alt="The modulation strip: tiles LFO 1, LFO 2, LFO 3, ENV 1, RAND 1, RAND 2, STEPS, FOLLOW, DRIFT and CHAOS, each with a small drawing of its signal; below them the tabs LFO, Envelope, Random, Steps, Follower, Wild and Macros, the Steps tab open: eight green bars above and below a centre line, and knobs for Rate 2.00 a second, Length 8, Glide 0 and Amount 100%, with a link to Abliterated Steer at 0.30."><span class="zoom">Zoom</span></a>
+      <figcaption><b>Modulation.</b> Sixteen sources: LFOs, envelopes, random sources, Steps, the Follower, Drift, Chaos and macros. Drag a source onto any knob that takes one: the Steer pushes, Strength, Temperature, the output's low-pass and volume, every knob of a Model layers unit and of an effect. Each source but the Follower is a function of the frame's time, and the Follower reads the model's own output, so a saved sound replays its modulation exactly.</figcaption>
+    </figure>
+    <figure class="clip" style="--w:280px;--mw:360px">
+      <a class="shot" href="img/c-send.webp" data-cap="LFO 1 selected: the Steer card's knobs have turned into its sends. Brightness, which it moves, is lit, its send +0.12 in gold from 12 o'clock; Pulse, which it could move, is dull at +0.00. The instructions show in the info bar at the foot of the page."><img src="img/c-send.webp" width="794" height="520" loading="lazy" alt="The Steer card with LFO 1 selected: the Brightness knob glowing gold with its send at +0.12, the Pulse knob in a dull yellow with its send at +0.00, beside the XY pad and the chart of the pushes."></a>
+      <figcaption><span class="tag">Sends</span>Click a source and the knobs it can move become its sends, lit where it already moves them. Click a knob to link it at 0.5, drag up for more, down for less, double-click to unlink. Its badge drops onto a knob to link it at 0.5.</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="img/c-listen.webp" data-cap="Listen (≋ in the top bar): the model's lane while it plays the Warm drone. Partway through, a Brightness push of 0.2 was set: the low drone fades and higher material comes in. A second lane shows the tracks' mix."><img src="img/c-listen.webp" width="1400" height="384" loading="lazy" alt="The Listen view: a wide spectrogram from 40 Hz to 20 kHz in violet, amber and white; on the left a strong band near 150 Hz with partials above it, on the right, after the Brightness move, the low band gone and bright partials between 500 Hz and 5 kHz."><span class="zoom">Zoom</span></a>
+      <figcaption><b>Listen</b> (≋) shows what you hear as a spectrogram while it plays: the model with its Sources, effects and output section on one lane, the tracks' mix on another, the last ten seconds of each, in the same colours and on the same scale as the spectrograms on this site. The Engine panel's scope switches between the waveform and the same spectrogram.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 04 -->
+  <section class="section wrap reveal" id="chain">
+    <span class="num">04</span>
+    <span id="how"></span>
+    <h2>Signal chain</h2>
+    <p class="lede">The sound goes one way through the instrument: the Engine's model writes it, Steer and the Model layers change it inside the model while it is written, Speed can play it slower, the Sources add sounds that play along with it, and the effects and the output section shape it on its way to the sound card. Each stage has a page of its own, with close-ups of its controls and figures of what it does.</p>
+    <div class="stagecards">
+      <a class="stagecard" href="engine.html"><span class="sc-img"><img src="img/chain/eng-card.webp" alt="" loading="lazy"></span><span class="sc-n">1</span><b>Engine</b><span class="sc-t">The model, its prompt, seed and sampler, writing 40 ms frames ahead of the sound card</span></a>
+      <a class="stagecard" href="units.html#steer"><span class="sc-img"><img src="img/c-steer.webp" alt="" loading="lazy"></span><span class="sc-n">2</span><b>Steer</b><span class="sc-t">A push along a direction, added to the stream at layer 6</span></a>
+      <a class="stagecard" href="#layers"><span class="sc-img"><img src="img/c-layer.webp" alt="" loading="lazy"></span><span class="sc-n">3</span><b>Model layers</b><span class="sc-t">VAU units between the twelve transformer layers</span></a>
+      <a class="stagecard" href="engine.html#speed"><span class="sc-img"><img src="img/chain/eng-speedpair.webp" alt="" loading="lazy"></span><span class="sc-n">4</span><b>Speed</b><span class="sc-t">The model's sound played slower, by Tape, Stretch or Smear, or Off</span></a>
+      <a class="stagecard" href="sources.html"><span class="sc-img"><img src="img/chain/src-partials.webp" alt="" loading="lazy"></span><span class="sc-n">5</span><b>Sources</b><span class="sc-t">Sounds that play along with the model: a synth, harmonics, partials, strings, a sub, glints, wind, a cloud, a memory, loops</span></a>
+      <a class="stagecard" href="effects.html"><span class="sc-img"><img src="img/chain/fx-eq8.webp" alt="" loading="lazy"></span><span class="sc-n">6</span><b>Effects</b><span class="sc-t">Up to eight effects on the sound of the model and the Sources</span></a>
+      <a class="stagecard" href="output.html"><span class="sc-img"><img src="img/chain/out-panel.webp" alt="" loading="lazy"></span><span class="sc-n">7</span><b>Output</b><span class="sc-t">De-click, auto level, Dynamics, width, low-pass, limiter, volume</span></a>
+    </div>
+
+    <h3 id="engine">1 · Engine: frame by frame</h3>
+    <p>Magenta RT 2 is an autoregressive transformer over audio tokens. At each step it writes the tokens of one 40 ms frame, reading the frames it has already written and a style embedding of the prompt, and a codec then turns the tokens into 1,920 stereo samples. On an Apple M5 a step takes about 25 ms. The engine keeps a few frames ahead of the sound card (two by default), which means that a move is heard about a tenth of a second after it is made. What it writes is shaped by Strength, the seed and the sampler (Temperature, Top-k). <a href="engine.html">The Engine in depth</a> covers the frames, the sampler, Speed and the meters, with figures.</p>
+    <span id="frames"></span>
+
+    <h3 id="steer">2 · Steer: a push along a direction</h3>
+    <p>A direction is made from pairs of prompts that differ in one quality. For example, “bright airy ambient pad, high shimmering tones, no drums” is set against the same piece asked for dark, low and muffled. The engine runs both lists through the model and takes the difference of the mean residual streams at each layer. Steer adds that difference after a block, layer 6 unless its Layer knob moves it, scaled by the push. The push is a share of the stream's typical size, so a push of 0.1 adds a tenth. The two directions that ship with the instrument, Brightness and Pulse, are kept as editable Markdown in <code>backend/config/contrasts/</code>.</p>
+    <p>On the Warm drone preset the brightness push takes the spectral centroid from about 140 Hz at 0 to 1.8 kHz at 0.2 and 2 kHz at 0.4. Below 0 the centroid hardly moves and the level rises instead, by 15 dB at −0.2. Pulse's measured range is narrower, 0 to 0.05. <a href="units.html#steer">Steer in depth</a>.</p>
+
+    <h3 id="layers">3 · Model layers: units between the transformer layers</h3>
+    <p>The model-layer units are <a href="https://vector-lab-tools.github.io/vector-abliteration-units/">Vector Abliteration Units</a>. VAU names its Core units for what they do to the vectors, with a small v before the name (vLookback, vNorm Shrink) to mark them as vector effects. A unit's help gives that name, and its card gives the name without the v, in VAU's short form (Shrink for Norm Shrink, Average for Running Average, Clamp for Component Clamp). One unit has a name of its own here: VAU's Position Repeat is Frame Repeat, since on this engine its positions are 40 ms frames of sound, and its help gives VAU's name. A unit at layer 6 changes what layers 6 to 11 read. Steer is the first card on the row and acts at layer 6 unless its Layer knob moves it, since it acts there in the same way, adding a direction to the stream, scaled by the stream's size and the push. In its old place at the top, the Signal path draws the route live. It runs from the Engine through the twelve layers (Steer and each unit are marked where they act) and the codec, and then as sound through the Sources and the effects and on to the Output panel beside it. While the model plays, each card shows what its unit is doing, drawn from 32 of the stream's values read going in and coming out at the unit's layer, and from the stream's size after against before. Quantise and Component Clamp list the values, Sparsify shows pixels, Tanh Squash shows out against in, and Running Average a trace. There are gain LEDs for Norm Shrink, Band Shrink and Principal Bands, lit taps for Lookback, a lamp for each repeat in Frame Repeat and an arc for Rotate, and for Neuron there is a cell that swells and fires with the value it leaves in the neuron it changes most. A unit without a display of its own has a green light that breathes while it acts.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Unit</th><th>What it does to the stream</th></tr></thead>
+        <tbody>          <tr><td><a href="units.html#u-abliterate">Abliterate</a></td><td>Removes a direction from what attention and the MLPs write</td></tr>
+          <tr><td><a href="units.html#u-antisynthesis">Anti-Synthesis</a></td><td>Pushes each frame away from a decaying average of the frames before it</td></tr>
+          <tr><td><a href="units.html#u-antithesis">Antithesis</a></td><td>Turns the stream to its opposite along its first principal directions</td></tr>
+          <tr><td><a href="units.html#u-multiband">Band Shrink</a></td><td>The same, on three bands of principal directions separately</td></tr>
+          <tr><td><a href="units.html#u-limiter">Component Clamp</a></td><td>Clamps the largest components at a quantile ceiling</td></tr>
+          <tr><td><a href="units.html#u-beatrepeat">Frame Repeat</a></td><td>Replays the stream of the frames just before over the last few of each run</td></tr>
+
+          <tr><td><a href="units.html#u-delay">Lookback</a></td><td>Adds the stream from a few frames back, with feedback</td></tr>
+          <tr><td><a href="units.html#u-neuron">Neuron</a></td><td>Edits named MLP neurons: scale, add, set, zero</td></tr>
+          <tr><td><a href="units.html#u-compressor">Norm Shrink</a></td><td>Above a threshold, reduces the stream's size by a ratio</td></tr>
+          <tr><td><a href="units.html#u-eq">Principal Bands</a></td><td>Scales three bands of the stream's principal directions</td></tr>
+          <tr><td><a href="units.html#u-erosion">Quantise</a></td><td>Rounds the stream to fewer levels</td></tr>
+          <tr><td><a href="units.html#u-shifter">Rotate</a></td><td>Rotates the stream in the plane of two directions</td></tr>
+          <tr><td><a href="units.html#u-reverb">Running Average</a></td><td>Adds a decaying average of the earlier frames</td></tr>
+          <tr><td><a href="units.html#u-gate">Sparsify</a></td><td>Keeps each position's largest components and zeroes the rest</td></tr>
+          <tr><td><a href="units.html#u-saturator">Tanh Squash</a></td><td>Soft-clips each dimension, harder as the drive rises</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="unit-desk-note">Each unit as a card on the Model layers row, at the defaults measured on this engine, with the display it shows while the model plays. The displays here are drawn from simulated readings, so the page could be captured without the engine. Scroll along the row; a name opens the unit's card, with its whole sweep to listen to.</p>
+    <div class="unit-desk" tabindex="0" aria-label="The fifteen units' strips; scroll sideways for more">
+        <figure class="ucard">
+          <a class="shot" href="img/strips/abliterate.webp" data-cap="Abliterate on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/abliterate.webp" width="576" height="516" loading="lazy" alt="The Abliterate strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-abliterate">Abliterate</a></b><span class="uwhat">Removes a direction from what attention and MLPs write, with a strength that peaks at one block and tapers</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/antisynthesis.webp" data-cap="Anti-Synthesis on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/antisynthesis.webp" width="288" height="516" loading="lazy" alt="The Anti-Synthesis strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-antisynthesis">Anti-Synthesis</a></b><span class="uwhat">Pushes each position away from a decaying average of the positions before it</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/antithesis.webp" data-cap="Antithesis on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/antithesis.webp" width="288" height="516" loading="lazy" alt="The Antithesis strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-antithesis">Antithesis</a></b><span class="uwhat">Turns the stream into its opposite along its first principal directions</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/multiband.webp" data-cap="Band Shrink on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/multiband.webp" width="288" height="516" loading="lazy" alt="The Band Shrink strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-multiband">Band Shrink</a></b><span class="uwhat">Compresses the stream separately in three bands of its principal directions: low, mid, high</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/limiter.webp" data-cap="Component Clamp on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/limiter.webp" width="288" height="516" loading="lazy" alt="The Component Clamp strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-limiter">Component Clamp</a></b><span class="uwhat">Clamps each position's largest components at a ceiling set by a quantile of their sizes</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/beatrepeat.webp" data-cap="Frame Repeat on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/beatrepeat.webp" width="288" height="516" loading="lazy" alt="The Frame Repeat strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-beatrepeat">Frame Repeat</a></b><span class="uwhat">In every run of positions, replays the stream of the few positions before over the last few: a stutter</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/delay.webp" data-cap="Lookback on the Model layers row at its default, the Feedback Loop preset: time 8 frames, feedback 0.7, mix 0.8, Keep size on. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/delay.webp" width="288" height="516" loading="lazy" alt="The Lookback card at its default: Keep size on, Layer 6, Time 8, Feedback 0.70, Mix 0.80, and its row of taps reading 8 frames, 320 ms."></a>
+          <figcaption><b><a href="units.html#u-delay">Lookback</a></b><span class="uwhat">Adds the stream from some positions back: an echo, with feedback</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/neuron.webp" data-cap="Neuron on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/neuron.webp" width="576" height="516" loading="lazy" alt="The Neuron strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-neuron">Neuron</a></b><span class="uwhat">Scales, adds to, sets, zeroes, flips or clamps single MLP neurons in one block</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/compressor.webp" data-cap="Norm Shrink on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/compressor.webp" width="288" height="516" loading="lazy" alt="The Norm Shrink strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-compressor">Norm Shrink</a></b><span class="uwhat">Above a threshold, reduces the stream's size at each position by a ratio</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/eq.webp" data-cap="Principal Bands on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/eq.webp" width="288" height="516" loading="lazy" alt="The Principal Bands strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-eq">Principal Bands</a></b><span class="uwhat">Scales three bands of the stream's principal directions: low, mid, high</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/erosion.webp" data-cap="Quantise on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/erosion.webp" width="288" height="516" loading="lazy" alt="The Quantise strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-erosion">Quantise</a></b><span class="uwhat">Quantises the stream to few levels, or holds it over several positions</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/shifter.webp" data-cap="Rotate on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/shifter.webp" width="288" height="516" loading="lazy" alt="The Rotate strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-shifter">Rotate</a></b><span class="uwhat">Rotates the stream in the plane of two directions</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/reverb.webp" data-cap="Running Average on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/reverb.webp" width="288" height="516" loading="lazy" alt="The Running Average strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-reverb">Running Average</a></b><span class="uwhat">Adds a decaying average of the earlier positions</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/gate.webp" data-cap="Sparsify on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/gate.webp" width="288" height="516" loading="lazy" alt="The Sparsify strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-gate">Sparsify</a></b><span class="uwhat">Keeps only each position's largest components and zeroes the rest, making the stream sparse</span></figcaption>
+        </figure>
+        <figure class="ucard">
+          <a class="shot" href="img/strips/saturator.webp" data-cap="Tanh Squash on the Model layers row, at the defaults measured on this engine. Its card on the Model layers page has its sweep to listen to."><img src="img/strips/saturator.webp" width="288" height="516" loading="lazy" alt="The Tanh Squash strip at its defaults."></a>
+          <figcaption><b><a href="units.html#u-saturator">Tanh Squash</a></b><span class="uwhat">Soft-clips each dimension of the stream, harder as the drive rises</span></figcaption>
+        </figure>
+    </div>
+    <p>The fourteenth VAU unit, vMorph, needs texts to fit itself to, and it is not offered yet. The units' code is written in PyTorch while the model runs on MLX, so a bridge hands each unit the stream at its layer for the one position being written and then hands the change back. Each crossing makes the GPU wait for the CPU. For this reason Neuron and Quantise, which act value by value, and Abliterate run instead as MLX versions of the same arithmetic, checked against VAU's own units. Neuron in all twelve blocks now adds under a millisecond to a step (the bridge added nine), and Abliterate on all blocks no longer stalls each step 24 times.</p>
+    <p><a href="units.html"><b>Model layers</b></a> has a page of its own. It explains where the units' code lives and how Abliterator hosts it, and it has a diagram of where each unit acts inside the model, with its measured placements. There is also a card for each unit, with a drawing of what it does and its whole sweep to listen to, and the scope.</p>
+
+    <h3 id="speed">4 · Speed</h3>
+    <p>Speed plays the model's sound slower, down to an eighth, and <b>Mode</b> sets how it does so. <b>Tape</b> lets the pitch fall with it. <b>Stretch</b> keeps the pitch (it is a phase vocoder with locked phases). <b>Smear</b> keeps it as well, but it washes the sound out over windows of a third of a second, after Paulstretch. <b>Off</b> plays at 1× and keeps the setting. The model only writes as fast as its sound is used, and so a saved sound will replay its speed exactly. <a href="engine.html#speed">Speed in depth</a>.</p>
+
+    <h3 id="sources">5 · Sources</h3>
+    <p>Before the effects, the Sources row adds sounds that play along with the model and are added to its sound, up to six, so that the effects work on both. Each takes its notes, its loudness or its material from what the model plays.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Source</th><th>What it adds to the sound</th></tr></thead>
+        <tbody>
+          <tr><td><a href="sources.html#s-synth">Oscillators</a></td><td>Plays the notes it hears in the model, or a frequency you set, on a subtractive voice</td></tr>
+          <tr><td><a href="sources.html#s-harmonics">Harmonics</a></td><td>Builds an additive voice of sine harmonics on the notes it hears in the model</td></tr>
+          <tr><td><a href="sources.html#s-partials">Partials</a></td><td>Resynthesises the model's strongest partials as sines that glide</td></tr>
+          <tr><td><a href="sources.html#s-strings">Strings</a></td><td>Plays the model's chord as an orchestral string section: violins, violas, cellos and basses</td></tr>
+          <tr><td><a href="sources.html#s-sub">Sub</a></td><td>Adds a sub-bass an octave or two under the model's bass, or its harmonics above it</td></tr>
+          <tr><td><a href="sources.html#s-crystal">Crystal</a></td><td>Adds glints on the model's notes, high up, or harmonics above its top end</td></tr>
+          <tr><td><a href="sources.html#s-wind">Wind</a></td><td>Adds noise through a resonant band on the model's root note</td></tr>
+          <tr><td><a href="sources.html#s-cloud">Cloud</a></td><td>Scatters grains of the model's own last seconds</td></tr>
+          <tr><td><a href="sources.html#s-memory">Memory</a></td><td>Plays back what the model played up to two minutes ago</td></tr>
+          <tr><td><a href="sources.html#s-loop">Loop</a></td><td>Loops a saved clip, or a sample loaded from disk</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="unit-desk-note">Each source as a card on the Sources row while the model plays, its lights showing what it does. Scroll along the row; a name opens its entry on the Sources page.</p>
+    <div class="unit-desk" tabindex="0" aria-label="The sources' cards; scroll sideways for more">
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-synth.webp" data-cap="Oscillators on the Sources row, at its defaults while the model plays. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-synth.webp" width="848" height="475" loading="lazy" alt="The Oscillators card on the Sources row, at its defaults."></a>
+          <figcaption><b><a href="sources.html#s-synth">Oscillators</a></b><span class="uwhat">A subtractive voice on the notes the model plays, or at a frequency you set, through a Moog-style ladder</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-harmonics.webp" data-cap="Harmonics on the Sources row at its defaults while the model plays, building a chord of D, B♭ and B from the model, its harmonics drawn on the left from its knobs. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-harmonics.webp" width="1112" height="406" loading="lazy" alt="The Harmonics card on the Sources row, with its picture of the harmonics."></a>
+          <figcaption><b><a href="sources.html#s-harmonics">Harmonics</a></b><span class="uwhat">An additive voice of up to sixteen sine harmonics on the model's notes, tilted, hollowed, stretched and shimmering</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-partials.webp" data-cap="Partials on the Sources row at its defaults while the model plays: its picture shows the model's spectrum and the partials it plays. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-partials.webp" width="896" height="360" loading="lazy" alt="The Partials card on the Sources row, with its picture of the spectrum and the partials."></a>
+          <figcaption><b><a href="sources.html#s-partials">Partials</a></b><span class="uwhat">The model's strongest partials played back as sines that glide, shifted or stretched apart</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-strings.webp" data-cap="Strings on the Sources row, with its Full Section preset, while the model plays, the section on a chord of E, E♭ and D taken from the model. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-strings.webp" width="960" height="383" loading="lazy" alt="The Strings card on the Sources row, with its Full Section preset."></a>
+          <figcaption><b><a href="sources.html#s-strings">Strings</a></b><span class="uwhat">An orchestral string section on the model's chord: violins, violas, cellos and basses, each a section of players</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-sub.webp" data-cap="Sub on the Sources row, with its Octave Down preset in Follow mode while the model plays: the graph of the model's bass and the sub, Band under it, and the Original and Sub faders with the OUT meter. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-sub.webp" width="1144" height="518" loading="lazy" alt="The Sub card on the Sources row, with its Octave Down preset: a graph, the Band slider, Mode, the Sub and Dynamics knobs, and the Levels faders."></a>
+          <figcaption><b><a href="sources.html#s-sub">Sub</a></b><span class="uwhat">A sub-bass under the model's bass, note for note or on its root, or its harmonics above it (Lift), so small speakers carry it</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-crystal.webp" data-cap="Crystal on the Sources row, with its Sparkle preset while the model plays. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-crystal.webp" width="736" height="429" loading="lazy" alt="The Crystal card on the Sources row, with its Sparkle preset."></a>
+          <figcaption><b><a href="sources.html#s-crystal">Crystal</a></b><span class="uwhat">Bell-like glints on the model's notes, high up, or new harmonics from its own top end</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-wind.webp" data-cap="Wind on the Sources row at its defaults while the model plays, its band on the root note (B♭, 1,132 Hz) drawn on the left. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-wind.webp" width="1000" height="406" loading="lazy" alt="The Wind card on the Sources row, with its picture of the band."></a>
+          <figcaption><b><a href="sources.html#s-wind">Wind</a></b><span class="uwhat">Noise from brown to white through a resonant band on the model's root note, drifting slowly</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-cloud.webp" data-cap="Cloud on the Sources row at its defaults while the model plays: its picture shows the last grains by how far back they reach and their pitch. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-cloud.webp" width="776" height="518" loading="lazy" alt="The Cloud card on the Sources row, with its picture of the grains."></a>
+          <figcaption><b><a href="sources.html#s-cloud">Cloud</a></b><span class="uwhat">Grains of the model's own last ten seconds, transposed and scattered across the stereo field</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-memory.webp" data-cap="Memory on the Sources row, playing from 8 s back while the model plays: its picture shows the last two minutes' level and where it reads. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-memory.webp" width="664" height="360" loading="lazy" alt="The Memory card on the Sources row, with its picture of the last two minutes."></a>
+          <figcaption><b><a href="sources.html#s-memory">Memory</a></b><span class="uwhat">What the model played up to two minutes ago, quiet and dulled, under what it plays now</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/src-loop.webp" data-cap="Loop on the Sources row, with a saved clip chosen while the model plays. Its entry on the Sources page has how it works and its controls."><img src="img/chain/src-loop.webp" width="624" height="395" loading="lazy" alt="The Loop card on the Sources row, with a saved clip chosen."></a>
+          <figcaption><b><a href="sources.html#s-loop">Loop</a></b><span class="uwhat">A saved clip, or a sample loaded from disk, looped under the model with its join crossfaded</span></figcaption>
+        </figure>
+    </div>
+    <p><a href="sources.html"><b>Sources</b></a> has a page of its own, with how each one works and its controls.</p>
+
+    <h3 id="effects">6 · Effects</h3>
+    <p>A chain of up to eight effects on the sound, in any order. They are written for this instrument and give the same output at any block size, and a change to the chain dips the output for a moment rather than clicking.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Effect</th><th>What it does to the sound</th></tr></thead>
+        <tbody>
+          <tr><td><a href="effects.html#reverb">Reverb</a></td><td>An eight-line feedback delay network</td></tr>
+          <tr><td><a href="effects.html#plate">Plate</a></td><td>Dattorro's plate: a dense, bright tail</td></tr>
+          <tr><td><a href="effects.html#hall">Hall</a></td><td>A larger network whose delays drift slowly at random</td></tr>
+          <tr><td><a href="effects.html#delay">Delay</a></td><td>Repeats, with feedback and ping-pong</td></tr>
+          <tr><td><a href="effects.html#shimmer">Shimmer</a></td><td>A reverb whose tail is pitch-shifted on each pass</td></tr>
+          <tr><td><a href="effects.html#chorus">Chorus</a></td><td>A modulated short delay</td></tr>
+          <tr><td><a href="effects.html#phaser">Phaser</a></td><td>A chain of allpass filters swept by an LFO, with feedback</td></tr>
+          <tr><td><a href="effects.html#flanger">Flanger</a></td><td>A short delay swept by an LFO, with feedback</td></tr>
+          <tr><td><a href="effects.html#tremolo">Tremolo</a></td><td>The level swung by an LFO</td></tr>
+          <tr><td><a href="effects.html#pan">Pan</a></td><td>Places the sound left or right, or swings it with an auto-pan; in Bands mode it places the low, mid and high on their own</td></tr>
+          <tr><td><a href="effects.html#peq">EQ 8</a></td><td>Eight bands to drag over the live spectrum: cuts, shelves, bells and a notch</td></tr>
+          <tr><td><a href="effects.html#eq">EQ</a></td><td>Three bands</td></tr>
+          <tr><td><a href="effects.html#filter">Filter</a></td><td>Low-, high- or band-pass with resonance</td></tr>
+          <tr><td><a href="effects.html#tape">Tape</a></td><td>A tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss</td></tr>
+          <tr><td><a href="effects.html#resonator">Resonator</a></td><td>Tuned comb filters that ring at a root note and a chord</td></tr>
+          <tr><td><a href="effects.html#pitch">Pitch</a></td><td>A delay-line pitch shifter with two crossfaded read heads</td></tr>
+          <tr><td><a href="effects.html#freqshift">Freq Shift</a></td><td>Moves every frequency up or down by the same number of hertz</td></tr>
+          <tr><td><a href="effects.html#freeze">Freeze</a></td><td>A spectral hold of the last moment of sound</td></tr>
+          <tr><td><a href="effects.html#drive">Drive</a></td><td>Saturation with a tone control</td></tr>
+          <tr><td><a href="effects.html#crush">Crush</a></td><td>Fewer bits and a lower rate</td></tr>
+          <tr><td><a href="effects.html#abliterated">Abliterated</a></td><td>Heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer</td></tr>
+          <tr><td><a href="effects.html#compressor">Compressor</a></td><td>Turns the loud parts down above a threshold, by a ratio</td></tr>
+          <tr><td><a href="effects.html#trim">Trim</a></td><td>Gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter</td></tr>
+          <tr><td><a href="effects.html#declick">De-click</a></td><td>Redraws the few-sample bursts a unit can make the model write</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="unit-desk-note">Each effect as a card on the effect chain. Scroll along the row; a name opens its entry on the Effects page.</p>
+    <div class="unit-desk" tabindex="0" aria-label="The effects' cards; scroll sideways for more">
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-reverb.webp" data-cap="Reverb on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-reverb.webp" width="480" height="436" loading="lazy" alt="The Reverb card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#reverb">Reverb</a></b><span class="uwhat">An eight-line feedback delay network</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-plate.webp" data-cap="Plate on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-plate.webp" width="480" height="436" loading="lazy" alt="The Plate card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#plate">Plate</a></b><span class="uwhat">Dattorro's plate: a dense, bright tail</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-hall.webp" data-cap="Hall on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-hall.webp" width="480" height="436" loading="lazy" alt="The Hall card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#hall">Hall</a></b><span class="uwhat">A larger network whose delays drift slowly at random</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-delay.webp" data-cap="Delay on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-delay.webp" width="480" height="436" loading="lazy" alt="The Delay card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#delay">Delay</a></b><span class="uwhat">Repeats, with feedback and ping-pong</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-shimmer.webp" data-cap="Shimmer on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-shimmer.webp" width="480" height="381" loading="lazy" alt="The Shimmer card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#shimmer">Shimmer</a></b><span class="uwhat">A reverb whose tail is pitch-shifted on each pass</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-chorus.webp" data-cap="Chorus on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-chorus.webp" width="480" height="436" loading="lazy" alt="The Chorus card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#chorus">Chorus</a></b><span class="uwhat">A modulated short delay</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-phaser.webp" data-cap="Phaser on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-phaser.webp" width="480" height="381" loading="lazy" alt="The Phaser card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#phaser">Phaser</a></b><span class="uwhat">A chain of allpass filters swept by an LFO, with feedback</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-flanger.webp" data-cap="Flanger on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-flanger.webp" width="480" height="335" loading="lazy" alt="The Flanger card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#flanger">Flanger</a></b><span class="uwhat">A short delay swept by an LFO, with feedback</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-tremolo.webp" data-cap="Tremolo on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-tremolo.webp" width="480" height="257" loading="lazy" alt="The Tremolo card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#tremolo">Tremolo</a></b><span class="uwhat">The level swung by an LFO</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-pan.webp" data-cap="Pan on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-pan.webp" width="308" height="469" loading="lazy" alt="The Pan card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#pan">Pan</a></b><span class="uwhat">Places the sound left or right, or swings it with an auto-pan; in Bands mode it places the low, mid and high on their own</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-peq.webp" data-cap="EQ 8 on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-peq.webp" width="1120" height="464" loading="lazy" alt="The EQ 8 card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#peq">EQ 8</a></b><span class="uwhat">Eight bands to drag over the live spectrum: cuts, shelves, bells and a notch</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-eq.webp" data-cap="EQ on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-eq.webp" width="480" height="436" loading="lazy" alt="The EQ card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#eq">EQ</a></b><span class="uwhat">Three bands</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-filter.webp" data-cap="Filter on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-filter.webp" width="480" height="436" loading="lazy" alt="The Filter card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#filter">Filter</a></b><span class="uwhat">Low-, high- or band-pass with resonance</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-tape.webp" data-cap="Tape on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-tape.webp" width="480" height="469" loading="lazy" alt="The Tape card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#tape">Tape</a></b><span class="uwhat">A tape machine's colour: saturation, wow and flutter, head bump and roll-off by speed (inches a second), hiss</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-resonator.webp" data-cap="Resonator on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-resonator.webp" width="480" height="381" loading="lazy" alt="The Resonator card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#resonator">Resonator</a></b><span class="uwhat">Tuned comb filters that ring at a root note and a chord</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-pitch.webp" data-cap="Pitch on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-pitch.webp" width="480" height="335" loading="lazy" alt="The Pitch card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#pitch">Pitch</a></b><span class="uwhat">A delay-line pitch shifter with two crossfaded read heads</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-freqshift.webp" data-cap="Freq Shift on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-freqshift.webp" width="480" height="335" loading="lazy" alt="The Freq Shift card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#freqshift">Freq Shift</a></b><span class="uwhat">Moves every frequency up or down by the same number of hertz</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-freeze.webp" data-cap="Freeze on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-freeze.webp" width="480" height="257" loading="lazy" alt="The Freeze card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#freeze">Freeze</a></b><span class="uwhat">A spectral hold of the last moment of sound</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-drive.webp" data-cap="Drive on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-drive.webp" width="308" height="436" loading="lazy" alt="The Drive card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#drive">Drive</a></b><span class="uwhat">Saturation with a tone control</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-crush.webp" data-cap="Crush on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-crush.webp" width="480" height="469" loading="lazy" alt="The Crush card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#crush">Crush</a></b><span class="uwhat">Fewer bits and a lower rate</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-abliterated.webp" data-cap="Abliterated on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-abliterated.webp" width="480" height="469" loading="lazy" alt="The Abliterated card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#abliterated">Abliterated</a></b><span class="uwhat">Heavy distortion: two clipping stages (Crunch), a wavefolder (Edge), an octave and a ring modulator (Complicate), aimed by Steer</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-compressor.webp" data-cap="Compressor on the effect chain with its Vocal Level preset and the Limiter on, while the model plays: Input and Output faders beside the IN and OUT meters, the gain reduction on the needle (−8.1 dB), Threshold, Ratio and Make Up with Auto gain, Knee, Attack and Release with the Release and Detect switches, and the Limiter, Distortion and Mix. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-compressor.webp" width="1200" height="557" loading="lazy" alt="The Compressor card: Input and Output faders beside the IN and OUT meters, a Meter and Graph display with a needle, Threshold, Ratio and Make Up with Auto gain, Knee, Attack and Release with Release and Detect switches, and the Limiter, Distortion and Mix on the right."></a>
+          <figcaption><b><a href="effects.html#compressor">Compressor</a></b><span class="uwhat">Turns the loud parts down above a threshold, by a ratio</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-trim.webp" data-cap="Trim on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-trim.webp" width="480" height="519" loading="lazy" alt="The Trim card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#trim">Trim</a></b><span class="uwhat">Gain, balance and the stereo field: width, a phase flip on each side, channel swap, bass mono, a mono check and a DC filter</span></figcaption>
+        </figure>
+        <figure class="ucard src">
+          <a class="shot" href="img/chain/fx-declick.webp" data-cap="De-click on the effect chain. Its entry on the Effects page has how it works and its controls."><img src="img/chain/fx-declick.webp" width="308" height="469" loading="lazy" alt="The De-click card on the effect chain."></a>
+          <figcaption><b><a href="effects.html#declick">De-click</a></b><span class="uwhat">Redraws the few-sample bursts a unit can make the model write</span></figcaption>
+        </figure>
+    </div>
+    <p><a href="effects.html"><b>Effects</b></a> has a page of its own, with how each one works, its controls, and figures of EQ 8 classic, Tape, Pan, Trim and Abliterated.</p>
+
+    <h3 id="output">7 · Output</h3>
+    <p>De-click and auto level come before the Sources and the effects; Dynamics (a compressor and gate), Width and Spread, a low-pass, a peak limiter and the volume after them. A dropout is covered by the last block played on, mirrored and fading, so it makes no click. <a href="output.html">Output in depth</a> has each stage, with figures of De-click, Dynamics and the dropout cover.</p>
+  </section>
+
+  <!-- 05 -->
+  <section class="section wrap reveal" id="musical">
+    <span class="num">05</span>
+    <h2>Musical knobs</h2>
+    <p>A synth such as Arturia's MiniFreak spends its knob travel where the sound is good. A model's controls do not come that way: a Steer push of 0.4 overdrives the Warm drone, a Lookback mix of 0.5 silences it. So every control was swept on several presets, each render measured, and each knob's travel shaped so that most of it falls where the sound holds.</p>
+    <ul>
+      <li><b>The sweep.</b> Each control at a range of settings, everything else at its default: 260 renders on the four ambient presets for the engine's controls, and 725 six-second renders on two of them for the model-layer units' settings and placements. The other presets, and styles typed in, use these ranges until they have been swept too.</li>
+      <li><b>The measures.</b> Level, clipping, silence, spectral centroid, flatness, a long-term spectrum in 48 bands and spectral flux. A setting counts as broken if it clips more than 0.1% of samples, goes silent, drops 24 dB, overdrives above −12 dBFS, or turns to noise.</li>
+      <li><b>The noise floor.</b> A sampler that changes at all takes a different path from then on, so each preset was also played at its defaults on six more seeds. Seeds alone move the spectrum about 8 dB; a control's change counts only beyond that.</li>
+      <li><b>The curve.</b> The knob's ends are the measured safe range; 40% of its travel is shared out evenly over the steps and the rest by how far each step moves the sound beyond the seeds' spread.</li>
+    </ul>
+    <div class="viz" id="viz-knob" role="group" aria-label="Interactive figure: the Brightness knob with its measured range and travel curve; turning it plays the real three-second render at the nearest swept push and shows its spectrum">
+      <svg viewBox="0 0 960 400" aria-hidden="true"></svg>
+      <div class="bar"><span class="lab">Brightness on Warm drone · seed 1 · real renders</span>
+        <button type="button" data-act="listen" aria-pressed="false">Listen while turning</button>
+        <button type="button" data-act="full" aria-pressed="false">Full range</button></div>
+      <div class="readout" aria-live="polite"></div>
+    </div>
+    <p class="viz-cap"><b>Turn the knob</b> (drag it, scroll over it, or use the arrow keys). Each step is a real three-second render from the sweep; the bars are its long-term spectrum and the line its centroid. Red marks the pushes that broke on this preset; outside the lit arc, pushes broke on another preset. With Full range off the knob keeps to the measured range, −0.2 to 1, and about half its travel lies between −0.05 and 0.15.</p>
+    <figure>
+      <a class="shot" href="img/c-tune.webp" data-cap="Tune: the brightness sweep on four presets. Each cell is three seconds; the upper figure is the level against the default, in dB, the lower how far the spectrum moved with the level taken out. Red cells broke. The selects below set the knob's range by ear."><img src="img/c-tune.webp" width="1300" height="337" loading="lazy" alt="The Tune grid for Steer: Brightness: four rows of presets (Warm drone, Shimmering pad, Dark field, Glass chords) against pushes from −1 to 1, each cell with two figures; the cells at −1 and −0.6 are red, the default column outlined in blue; below, selects reading −0.2 to 1 and buttons Set this range and Back to the measured range."><span class="zoom">Zoom</span></a>
+      <figcaption><b>Tune</b> (◎ in the top bar) lays every sweep out as a grid of clips. Click a cell to hear it. The measures are a first pass; the range a knob keeps to can be set by ear here, and the ear's range wins.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 06 -->
+  <section class="section wrap reveal" id="modulation">
+    <span class="num">06</span>
+    <h2>Modulation</h2>
+    <div class="split">
+      <div>
+        <p>A link from a source to a knob has a send. You link a source by dragging its tile onto the knob. With the source selected, the knob shows the send instead of its value, and dragging the knob up raises the send and dragging it down lowers it (below zero, the movement is turned over). The source does not add to the knob's value. It moves the knob along its travel. An LFO on Brightness therefore swings through the calibrated curve and spends its time where the knob does: in the musical part of the range, slowing where the sound changes fastest.</p>
+        <p>Sources are functions of the frame's time, with the exception of the Follower. An LFO has five shapes, and it has a rate, an amount (its amplitude, which scales every knob it moves), a phase, a symmetry and smoothing. Each of the three envelopes runs through Attack and Decay from ▶ and then holds at Sustain. With <b>Loop</b> on, it holds for the length of Hold, falls to zero over Release and starts again. A random source holds a new value at its rate and can glide to it. <b>Steps</b> plays up to sixteen values that you draw, at a rate, with a glide between them. The <b>Follower</b> follows the loudness of the model's own output, from the frames that have already been written, with an attack, a release and a floor (the floor is the level it reads as 0, and 30 dB above it reads as 1). In this way the sound can move its own controls. On the <b>Wild</b> tab, <b>Drift</b> wanders slowly (it is smooth noise, with faster layers set by Roughness), and <b>Chaos</b> runs along a Lorenz or Rössler attractor, so that it is smooth and never repeats. The tile row shows only one envelope; ENV 2 and ENV 3 appear once they move something. A recipe records the links and the curves, so a saved sound replays its modulation frame for frame. The Follower is rebuilt from the model's output, exactly at Speed 1.</p>
+        <p>A Model layers unit's knob can be modulated too. The unit fixes its settings when it is attached, so the engine attaches it again whenever the source moves the knob by a step (a 512th of its travel), handing it the memory it had: Lookback's echoes carry on through the movement. Live play and a render do this at the same frames, and two renders of a modulated unit match bit for bit.</p>
+      </div>
+      <div>
+        <div class="viz" id="viz-lfo" role="group" aria-label="Animated figure: an LFO moving the Brightness knob along its calibrated travel">
+          <svg viewBox="0 0 520 330" aria-hidden="true"></svg>
+          <div class="bar"><span class="lab">LFO 1 → Brightness</span>
+            <button type="button" data-shape="sine" aria-pressed="true">sine</button>
+            <button type="button" data-shape="tri" aria-pressed="false">triangle</button>
+            <button type="button" data-shape="square" aria-pressed="false">square</button>
+            <label>depth <input type="range" min="0" max="1" step="0.01" value="0.35" data-k="depth"><output>0.35</output></label></div>
+          <div class="readout" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="section wrap reveal" id="session">
+    <span class="num">07</span>
+    <h2>Session</h2>
+    <p id="clips"><b>Clips.</b> What you record is listed under Clips in the browser on the left, with its length and when it was made. A double click on a clip opens its window: the waveform, left over right, and a spectrogram, either of which you can click to listen from there (closing the window stops it); its level (peak, true peak, RMS, crest factor) and loudness to ITU-R BS.1770-4 (integrated, short-term and momentary maximum, loudness range); its stereo image (correlation, width, balance, the change when summed to mono); its spectrum (centroid, roll-off, flatness, flux and the long-term spectrum); and the preset, prompt, seed, speed and units it was made with. Click the name to rename it. <b>Output 1-2</b> is the clip after the Sources, the effects, the output section and Speed, as you heard it; <b>Pre-Effect</b> is the model's own audio. <b>Export</b>, at the top of the window, asks where to save, then writes WAV (32-bit float, 24-bit or 16-bit dithered), AIFF, FLAC, Ogg Vorbis, Opus, AAC or MP3 (320 or 192 kbit/s), as it is or normalised to −1 dBFS peak, −14 LUFS or −23 LUFS, with a progress bar. ⤓ on a clip's row downloads its WAV.</p>
+    <div class="shots">
+      <figure>
+        <a class="shot" href="img/c-clip.webp" data-cap="The clip window for Celtic harp, seed 1: Output 1-2 and Pre-Effect, the waveform and spectrogram, level and loudness, stereo and spectrum, and the export at the top."><img src="img/c-clip.webp" width="1150" height="1099" loading="lazy" alt="The clip window for Celtic harp, seed 1: the name, the date, and MP3 320 kbit/s, As it is and Export in the top bar; Output 1-2 and Pre-Effect; the waveform, left over right, and a spectrogram from 30 Hz to 20 kHz; level and loudness (peak −6.2 dBFS, true peak −6.1 dBTP, integrated −18.1 LUFS, loudness range 2.5 LU); stereo and spectrum, with the long-term spectrum; and how it was made."><span class="zoom">Zoom</span></a>
+        <figcaption><b>A clip, opened.</b> Its waveform and spectrogram, level and loudness, stereo image, spectrum and recipe; Export at the top.</figcaption>
+      </figure>
+    </div>
+    <p>Session is the other side: eight tracks of clips. Drag a clip from the browser onto a track; click a clip to start it and again to stop it. A clip loops or plays once. Tracks play on their own stream beside the live model, so you can play the instrument over them.</p>
+    <div class="shots">
+      <figure>
+        <a class="shot" href="img/c-grid.webp" data-cap="The Session grid: eight tracks, five holding clips; Track 2 holds two clips, one at a time."><img src="img/c-grid.webp" width="1300" height="255" loading="lazy" alt="The session grid: tracks Drone, Track 2 to Track 8; clips such as Warm drone, Dark field, Glass chords and a frozen Glass chords; plus and stop buttons under each."><span class="zoom">Zoom</span></a>
+        <figcaption><b>The grid.</b> One clip plays per track at a time, as in a clip launcher.</figcaption>
+      </figure>
+      <figure>
+        <a class="shot" href="img/c-mixer.webp" data-cap="The mixer as console channel strips: per track, pan, mute, solo, export, effects (gain, high-pass, low-pass, delay, reverb), and a fader with a ladder of LEDs from OL to −36 and a Hold button, reading the track's peak after its effects and fader, beside a scale from 10 to ∞ on a console's taper."><img src="img/c-mixer.webp" width="875" height="487" loading="lazy" alt="Five channel strips: Drone at −4.0 dB, Track 2 at −7.0 dB panned L40, Tracks 3 to 5 at 0.0 dB; each with Pan, M, S and export buttons, an Effects fold, a metal fader cap in a black slot with a 10 to ∞ scale, and a column of LEDs labelled OL, 0, −3, −6, −12, −18, −27, −36 under a Hold button, the lower green ones lit on the tracks that are playing."><span class="zoom">Zoom</span></a>
+        <figcaption><b>The mixer.</b> Channel strips: pan, mute, solo, effects, and a fader with LEDs and Hold reading each track's peak; a limiter and LEDs on the mix; exports of a track or the mix. The foot of a fader is silence.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="section wrap reveal" id="holes">
+    <span class="num">08</span>
+    <h2>Rabbit holes</h2>
+    <p>Things the measurements turned up. The sounds are the sweep's own renders.</p>
+    <div class="cards">
+      <div class="card hole"><h3>Lookback at VAU's own mix</h3>
+        <span class="chain">delay layer=6 time=4 feedback=0.3 mix=0.5</span>
+        <div class="lookback" id="lookback"></div>
+        <p>Lookback at VAU's default mix of 0.5, on layer 6, silences the music model. That is, the Warm drone falls from −28 to −49 dBFS, with 96% of its 40 ms frames silent, and at 0.4 it reaches −60 and the Shimmering pad goes entirely silent. In fact every mix measured above 0.2 stayed mostly silent. These sweeps had Keep size off, however. Keep size scales the stream back to its size before the echo was added, and with it on Lookback now starts at a mix of 0.8 (the Feedback Loop preset). That setting broke on none of ten seeds the preset search never used.</p></div>
+      <div class="card hole"><h3>A push of −1</h3>
+        <p>At a Brightness of −1, the Warm drone clips 0.4% of its samples, at −8 dBFS RMS (the model's own level runs from −28 to −41). On the dark side the sound gets louder and no darker. From 0 to −0.2 the level rises by 15 dB, while the centroid stays between 80 and 140 Hz. The knob stops at −0.2.</p></div>
+      <div class="card hole"><h3>As far as a seed</h3>
+        <p>Strength, Temperature and Top-k each move the spectrum about as far as changing the seed does. They change the music without moving its timbre in one direction, which is why they are not on the Steer pad.</p></div>
+      <div class="card hole"><h3>Lookback with and without Keep size</h3>
+        <p>With Keep size off, the only values of Lookback's time and feedback that held up on both presets were 4 frames and 0.3 (its old defaults). Every other value broke one of them. With Keep size on it now starts at a time of 8 frames, with feedback at 0.7 and the mix at 0.8, and that held on all ten held-out seeds. Since the old ranges and their ⚠ marks were measured with Keep size off, its knobs now turn over their whole range, without the marks. <a href="tech-specs.html#presets-and-held-out-seeds">Tech specs</a> has the figures.</p></div>
+      <div class="card hole"><h3>Principal Bands at layer 8</h3>
+        <p>Principal Bands breaks the sound at layers 2 to 6 and holds at 8. The placement menu marks the layers that broke.</p></div>
+      <div class="card hole"><h3>Brightness by numbers</h3>
+        <p>On the Warm drone the centroid goes from 137 Hz at a push of 0 to 942 Hz at 0.1 and 1.71 kHz at 0.15, then flattens near 2 kHz from 0.4. Most of the change is in the first 0.15, which is where the knob spends its travel.</p></div>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section class="section wrap reveal" id="start">
+    <span class="num">09</span>
+    <h2>Getting started</h2>
+    <p><b>As an app.</b> Download <code>Abliterator-&lt;version&gt;.dmg</code> from the <a href="https://github.com/vector-lab-tools/abliterator/releases/latest">latest release</a> and drag Abliterator to Applications. You will need a Mac with Apple silicon and macOS 14 or later. Because the app is not yet signed with a Developer ID, macOS will stop it the first time you open it. When that happens, choose Done, then go to System Settings, Privacy &amp; Security, click Open Anyway and confirm. On its first run the app installs Python 3.12 and its two environments from pinned, hash-checked lock files (about 2.4 GB). It also downloads the Magenta RT 2 small weights from Hugging Face (2.5 GB, with each file checked against its published checksum) into <code>~/Documents/Magenta</code>, and it keeps any weights that are already there. Your sounds, sessions and exports are stored in <code>~/Library/Application Support/Abliterator/data</code> (Help, Show Data Folder).</p>
+    <p><b>From the source.</b> Requirements: a Mac with Apple silicon (Magenta RT 2 runs on MLX), Python 3.12, and <a href="https://github.com/astral-sh/uv">uv</a> or pip. The model's weights (about 2.9 GB) are not in this repository; <code>magenta-rt</code> keeps them in <code>$MAGENTA_HOME</code>, by default <code>~/Documents/Magenta</code>.</p>
+    <div class="term"><div class="label"><span>Install and run</span><span class="raw">port 8775</span></div><pre><code><span class="in">git clone https://github.com/vector-lab-tools/abliterator</span>
+<span class="in">cd abliterator</span>
+<span class="in">./setup.sh --mrt2</span>   <span class="c"># .venv for the server, .venv-mrt2 for the engine (MLX)</span>
+<span class="in">./launch.sh</span>          <span class="c"># starts the server on http://127.0.0.1:8775/ and opens the page</span>
+<span class="in">.venv/bin/python -m pytest -q</span>         <span class="c"># the app's tests</span>
+<span class="in">.venv-mrt2/bin/python -m pytest -q tests/test_mrt2.py</span>   <span class="c"># the engine's</span></code></pre></div>
+    <p>The server listens on this machine only and refuses writes without its own header. Sound goes to the default output device through <code>sounddevice</code>. The page is a control surface: it sends moves and reads the engine's state a few times a second, and plays nothing itself. MusicGen small is offered as a second engine, slower to answer (about 285 ms) and without the model-layer units.</p>
+    <p>The calibration the knobs use ships in <code>data/calibration/mrt2_small.json</code>. To measure again on your own machine: <code>bench/sweep.py</code>, <code>bench/sweep_units.py</code>, then <code>python -m abliterator.calibrate</code>.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="section wrap reveal" id="vau">
+    <span class="num">10</span>
+    <h2>Vector Lab</h2>
+    <div class="links">
+      <a href="https://github.com/vector-lab-tools/abliterator"><b>Abliterator on GitHub</b><span>The backend, the page, the bench scripts and the tests</span></a>
+      <a href="abliteration.html"><b>What is Abliteration?</b><span>Abliteration, and what it means for sound design</span></a>
+      <a href="faq.html"><b>FAQ</b><span>Questions people ask about it</span></a>
+      <a href="https://vector-lab-tools.github.io/vector-abliteration-units/"><b>VAU</b><span>The unit standard this instrument hosts</span></a>
+      <a href="https://vector-lab-tools.github.io"><b>Vector Lab</b><span>The other tools and the map</span></a>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="section wrap reveal" id="credits">
+    <span class="num">11</span>
+    <h2>Credits</h2>
+    <ul>
+      <li><b>Terence Broad</b>: the instrument took shape after his Sussex AI seminar, “Expanding the generative space”, at the University of Sussex on 14 October 2026. His network bending, transformations inserted into a trained generative network while it runs, is what the Model layers do to a music model (Broad, Berns, Colton and Grierson 2021, <a href="https://arxiv.org/abs/2107.05599">arXiv:2107.05599</a>; Broad, Leymarie and Grierson 2021, <a href="https://arxiv.org/abs/2005.12420">arXiv:2005.12420</a>).</li>
+      <li><b>Magenta RealTime 2</b> by Google DeepMind's Magenta team: the model (weights CC-BY 4.0, code Apache-2.0), used through its <code>magenta-rt</code> package. Its weights are not redistributed here.</li>
+      <li><b>MusicGen</b> small (Meta; weights CC-BY-NC 4.0), the second engine, through Hugging Face Transformers, and likewise not redistributed.</li>
+      <li><b>Paulstretch</b>, by Paul Nasca, for Smear; Laroche and Dolson's phase locking for Stretch. The code is this project's.</li>
+      <li><b>Signalsmith Audio</b>'s “Let's write a reverb”, for the shape of the reverb. The code is this project's.</li>
+      <li>Inspiration for Abliterator comes from <b>Arturia's MiniFreak</b> and <b>Ableton Live</b>. Abliterator is not affiliated with either company.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot">
+      <img src="img/mark.svg" alt="">
+      <div>
+        <p><b>Abliterator</b>, a <a href="https://vector-lab-tools.github.io">Vector Lab</a> tool. David M. Berry, University of Sussex. Free software under the GNU General Public License, version 3 or later (GPL-3.0-or-later).</p>
+        <p><a href="tech-specs.html">Tech specs</a> · <a href="https://github.com/vector-lab-tools/abliterator">Repository</a> · <a href="https://doi.org/10.5281/zenodo.24517766">DOI</a> · <a href="https://vector-lab-tools.github.io/vector-abliteration-units/">Vector Abliteration Units</a></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot, enlarged" hidden>
+  <button type="button" aria-label="Close">✕</button>
+  <img alt="">
+  <div class="cap"></div>
+</div>
+
+<audio id="player" preload="none"></audio>
+<script src="spec-index.js?v=08df95e0"></script>
+<script src="media.js?v=0fea8176"></script>
+<script src="pieces-media.js?v=f744fd86"></script>
+<script src="site.js?v=1ecbb3d8"></script>
+</body>
+</html>
